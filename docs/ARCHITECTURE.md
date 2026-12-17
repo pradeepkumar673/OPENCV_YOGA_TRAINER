@@ -1,0 +1,57 @@
+# System Architecture — AI Yoga Therapy Coach
+
+## 1. High-Level Architecture
+
+The repository is structured as a single npm-workspaces TypeScript monorepo:
+
+```text
+OPENCV_YOGA_TRAINER/
+├── apps/
+│   ├── web/              # React 19 + Vite + TypeScript + Tailwind CSS v4 frontend
+│   └── api/              # Node.js + Express 5 + TypeScript REST API
+├── packages/
+│   └── shared/           # Shared Zod schemas, domain types, and API DTOs (@yoga/shared)
+├── prisma/               # PostgreSQL schema, migrations, and idempotent seed scripts (Step 02)
+├── docs/                 # Product spec, safety, privacy, API contract, UI map, handovers
+├── e2e/                  # Playwright end-to-end tests
+└── scripts/              # Verification & workspace helper scripts
+```
+
+---
+
+## 2. Technology Baseline
+
+| Layer                     | Choice                                                                                     | Role                                                                               |
+| :------------------------ | :----------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| **Frontend (`apps/web`)** | React 19, Vite 6, TypeScript, Tailwind CSS v4                                              | Responsive UI, camera overlay, SVG muscle map, session player                      |
+| **State & Routing**       | React Router, Zustand, TanStack Query, React Hook Form + Zod                               | Added incrementally in Steps 03–04                                                 |
+| **Motion & Reference UI** | Custom Sanctuary CSS tokens, Framer Motion (`motion`), `prefers-reduced-motion`            | Reproduces PC Specs visual/interaction system (Step 03)                            |
+| **Vision (Client-Local)** | MediaPipe Tasks Vision Pose Landmarker, `getUserMedia`, Canvas 2D, `requestAnimationFrame` | Local 33-landmark pose estimation; zero video upload (Steps 06–07)                 |
+| **Voice**                 | Browser `SpeechSynthesis` API                                                              | Bilingual Tamil/English single-cue speech with text fallback (Step 08)             |
+| **Backend (`apps/api`)**  | Node.js 20+, Express 5, TypeScript, Helmet, CORS, Zod                                      | REST API, deterministic planner, server-side safety gates, Gemini proxy            |
+| **Database & Auth**       | Supabase PostgreSQL, Prisma ORM, Supabase Auth, Supabase Storage                           | Relational persistence, identity verification, RLS, private PDF storage (Step 02+) |
+| **AI Explanations**       | Gemini API (server-side only)                                                              | Plain-language English/Tamil explanation of approved pose/metric data (Step 12)    |
+| **Testing & CI**          | Vitest, React Testing Library, Supertest, Playwright, ESLint, Prettier, GitHub Actions     | Automated unit, integration, contract, UI, and CI verification                     |
+
+---
+
+## 3. Architectural Boundaries & Invariants
+
+1. **Deterministic Safety & Planning Core**
+   - Red-flag screening, pregnancy/post-surgery clearance gates, pose eligibility filtering, 15–20-minute session construction, joint-angle evaluation, and conservative progression live in deterministic TypeScript modules with full unit test coverage.
+   - The optional Gemini integration (Step 12) runs strictly downstream of deterministic rules and **cannot** alter safety decisions, thresholds, pose eligibility, or progression.
+
+2. **Local-Only Camera Processing**
+   - Webcam streams stay inside the browser tab. Canvas rendering and MediaPipe landmark inference execute client-side.
+   - Only derived numeric metrics (e.g., smoothed joint angles, form status counts, hold durations, safety interruption events) are persisted to the backend after explicit user consent.
+
+3. **Shared Contract Layer (`@yoga/shared`)**
+   - All request/response schemas (starting with `HealthResponseSchema` in Step 01) are defined once with Zod in `packages/shared` and consumed by both `apps/api` and `apps/web`.
+
+4. **Server-Side Ownership Enforcement**
+   - Every protected API endpoint validates the caller's Supabase Auth identity server-side and scopes all Prisma queries/mutations by authenticated `userId`, reinforced by PostgreSQL Row-Level Security (RLS) policies for direct client/storage paths.
+
+5. **Deployment Topology (Target Step 14)**
+   - **Frontend:** Vercel (`apps/web` static/SPA build)
+   - **Backend:** Render (`apps/api` Node/Express service)
+   - **Data & Auth:** Supabase Managed PostgreSQL + Auth + Storage

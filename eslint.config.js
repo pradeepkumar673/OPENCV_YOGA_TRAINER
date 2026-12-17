@@ -19,7 +19,12 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['apps/api/**/*.{ts,js}', 'packages/shared/**/*.{ts,js}', 'scripts/**/*.{ts,js}', 'playwright.config.ts'],
+    files: [
+      'apps/api/**/*.{ts,js}',
+      'packages/shared/**/*.{ts,js}',
+      'scripts/**/*.{ts,js}',
+      'playwright.config.ts',
+    ],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',
@@ -50,7 +55,10 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^[A-Z]' }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^[A-Z]' },
+      ],
     },
   },
   {

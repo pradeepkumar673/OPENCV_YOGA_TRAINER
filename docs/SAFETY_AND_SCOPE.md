@@ -1,0 +1,60 @@
+# Safety, Clinical Scope & Limitations
+
+## 1. Non-Medical Wellness Prototype Disclosure
+
+AI Yoga Therapy Coach is an **educational and wellness prototype**. It is **not** a medical device, diagnostic system, physiotherapy service, or substitute for personalised evaluation by a qualified physician, physiotherapist, or certified yoga therapist.
+
+The application must never:
+
+- Diagnose any injury, pathology, or medical condition.
+- Claim that passing the intake questionnaire means exercise is medically cleared.
+- Claim that a webcam or MediaPipe landmark stream can determine whether a posture is medically safe.
+- Encourage a user to push through pain, numbness, dizziness, or breathlessness.
+
+---
+
+## 2. Vision & Sensor Limitations
+
+MediaPipe Pose Landmarker estimates 33 approximate 2D/3D body landmarks from a standard RGB camera feed. It **cannot**:
+
+- Detect internal joint inflammation, disc stress, ligament strain, or surgical healing status.
+- Measure pain, fatigue, blood pressure, or dizziness.
+- Measure real muscle activation (electromyography / EMG).
+  - _Rule:_ The human muscle map's opacity/intensity indicator must always be labelled as an **estimated pose-depth indicator** derived from joint geometry, never as measured muscle activation.
+
+---
+
+## 3. Red-Flag & Clinician-Clearance Gates
+
+1. **Red-Flag Screening Gate**
+   - Examples of red-flag indicators include acute severe/radiating pain, sudden numbness/tingling/weakness, recent unexplained falls or trauma, chest pain, severe dizziness/fainting, or fever/unexplained systemic symptoms.
+   - Any positive red-flag response immediately blocks automated session planning on **both** frontend and backend API (`403` / blocked assessment state).
+   - The UI displays calm, non-alarmist guidance to stop and consult an appropriate healthcare professional (and contact local emergency services if experiencing urgent or severe symptoms).
+
+2. **Pregnancy & Post-Surgery Gate**
+   - Users reporting pregnancy or post-surgery recovery require explicit clinician-clearance confirmation before any personalised routine is generated.
+   - Without documented user-confirmed clinician clearance, automated session generation remains blocked with clear next-step guidance.
+
+---
+
+## 4. Condition Rules & Provenance Governance
+
+- Every pose and condition-specific joint-angle constraint carries explicit provenance metadata: `source`, `version`, `effectiveDate`, `reviewerName`, `reviewerRole`, `reviewStatus` (`draft` / `demo_only` / `reviewed`), `severity`, and `rationale`.
+- Unreviewed or heuristic condition thresholds **must not** be presented as clinically validated or approved. They remain disabled in production safety enforcement or explicitly labelled as `demo_only` non-clinical rules.
+- Conservative defaults govern every rule: if landmark visibility is low or ambiguous, the angle engine marks feedback as uncertain/paused rather than issuing false confidence.
+
+---
+
+## 5. Stop-Session & Conservative Progression Rules
+
+- During every live session, **Pause** and **Stop Session** controls remain immediately accessible.
+- Users are explicitly instructed to stop immediately upon experiencing new or worsening sharp pain, tingling, dizziness, chest discomfort, or breathlessness.
+- Safety interruptions or rising post-session pain ratings automatically suppress difficulty upgrades and trigger conservative downward intensity/variant adjustments.
+
+---
+
+## 6. AI (Gemini) Safety Isolation
+
+- Gemini is strictly optional and limited to generating plain-language explanations (English/Tamil) of already-approved pose metadata and numeric session summaries.
+- Gemini prompts enforce strict Zod input/output schemas with PII redaction.
+- Gemini never generates pose plans, modifies condition restrictions, alters angle thresholds, overrides red-flag blocks, or issues medical advice.

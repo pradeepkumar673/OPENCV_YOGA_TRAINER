@@ -1,0 +1,20 @@
+import 'dotenv/config';
+import { createApp } from './app.js';
+import { getEnvConfig } from './config/env.js';
+
+const config = getEnvConfig(process.env);
+const app = createApp({ envSource: process.env });
+
+const server = app.listen(config.port, () => {
+  console.log(`[api] AI Yoga Therapy API listening on http://localhost:${config.port}`);
+});
+
+function shutdown(signal: string) {
+  console.log(`[api] Received ${signal}, shutting down gracefully...`);
+  server.close(() => {
+    process.exit(0);
+  });
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));

@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: dark;
+  --color-dark-forest: #14231b;
+  --color-deep-forest: #203b2b;
+  --color-forest-green: #294c36;
+  --color-moss-green: #718a5d;
+  --color-parchment: #f1e8d2;
+  --color-aged-paper: #e5d7b9;
+  --color-warm-ivory: #faf6ec;
+  --color-ink-black: #211f1b;
+  --color-antique-gold: #aa8950;
+  --color-vermilion: #a94c36;
+  --color-blossom-pink: #e9a6b7;
+  --color-soft-petal: #f4c8d2;
+
+  --font-display: 'Chakra Petch', 'Space Grotesk', 'Noto Sans Tamil', sans-serif;
+  --font-sans: 'Space Grotesk', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+  --font-numeric: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-dark-forest);
+    color: var(--color-warm-ivory);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.03em;
+  }
+
+  .font-numeric {
+    font-family: var(--font-numeric);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--color-blossom-pink);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
