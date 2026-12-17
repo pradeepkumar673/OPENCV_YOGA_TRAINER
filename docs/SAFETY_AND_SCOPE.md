@@ -21,6 +21,7 @@ MediaPipe Pose Landmarker estimates 33 approximate 2D/3D body landmarks from a s
 - Measure pain, fatigue, blood pressure, or dizziness.
 - Measure real muscle activation (electromyography / EMG).
   - _Rule:_ The human muscle map's opacity/intensity indicator must always be labelled as an **estimated pose-depth indicator** derived from joint geometry, never as measured muscle activation.
+  - _Catalog Validation & Depth Guard (Step 09):_ All starter muscle IDs validate cleanly against `MUSCLE_CATALOG` (`packages/shared/src/anatomy.ts`); unknown muscle IDs fail safely in diagnostic notices, and `PoseDepthProxyTracker` refuses to update when landmark tracking is unavailable.
 - **Angle Geometry, Smoothing & Coverage Honesty (Step 07):**
   - Pure joint-angle math (`packages/shared/src/biomechanics.ts`) tracks anatomical left/right MediaPipe landmarks (`11/12`, `13/14`, `15/16`, `23/24`, `25/26`, `27/28`), ignores NaN/degenerate/low-visibility landmarks (`unavailable`, coloured muted slate rather than red), clears rolling smoother history after sustained tracking loss, and applies condition-specific angle overrides only when `reviewStatus === 'reviewed'` and `enabledInProduction === true`.
   - Hold timers begin accumulating only after `500 ms` of stable aligned visibility, pause on tracking loss or red alignment drift, and expose visible `coveragePct` alongside descriptive non-clinical consistency (`N/A` at 0% coverage).

@@ -6,6 +6,7 @@ import {
   evaluatePoseFrameConstraints,
   GuidedSessionController,
   HoldEligibilityEngine,
+  PoseDepthProxyTracker,
   RollingAngleSmoother,
   SafetyInterruptionStateMachine,
   slotsFromPlannedItems,
@@ -18,6 +19,7 @@ import {
   type GuidedSessionSnapshot,
   type HoldProgressSnapshot,
   type JointRuleEvaluation,
+  type PoseDepthProxySnapshot,
   type PoseDto,
   type PoseVariantDto,
   type SafetyInterruptionSnapshot,
@@ -158,6 +160,7 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
   const calibrationRef = useRef(new CalibrationTracker(6));
   const holdEngineRef = useRef(new HoldEligibilityEngine({ stabilityDelayMs: 500 }));
   const safetyMachineRef = useRef(new SafetyInterruptionStateMachine({ redThresholdMs: 3500 }));
+  const depthProxyRef = useRef(new PoseDepthProxyTracker(0.25));
 
   const [sessionSnapshot, setSessionSnapshot] = useState<GuidedSessionSnapshot>(() =>
     new GuidedSessionController({
@@ -179,6 +182,9 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
   );
   const [safetyInterruption, setSafetyInterruption] = useState<SafetyInterruptionSnapshot>(() =>
     new SafetyInterruptionStateMachine({ redThresholdMs: 3500 }).getSnapshot()
+  );
+  const [depthProxy, setDepthProxy] = useState<PoseDepthProxySnapshot>(() =>
+    new PoseDepthProxyTracker(0.25).update([])
   );
 
   const [cameraStatus, setCameraStatus] = useState<CameraStatus>(() =>
@@ -376,11 +382,13 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
     setActiveVariant(selectedVariant);
     smootherRef.current.reset();
     holdEngineRef.current.reset();
+    depthProxyRef.current.reset();
     safetyMachineRef.current.resetForNewPose();
     correctionQueueRef.current.clearAll();
     cancelAllSpeech();
     setActiveCaption(null);
     setHoldProgress(holdEngineRef.current.step(0, 'unavailable', false));
+    setDepthProxy(depthProxyRef.current.update([]));
     setSafetyInterruption(safetyMachineRef.current.getSnapshot());
     setSessionSnapshot(snapshot);
   }, []);
@@ -415,6 +423,7 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
         evalResult.overallFormStatus,
         safetySnapshot.state !== 'active'
       );
+      const depthSnapshot = depthProxyRef.current.update(evalResult.evaluations);
 
       if (prevSafetyState === 'active' && safetySnapshot.state === 'interrupted') {
         sessionControllerRef.current.pause();
@@ -437,6 +446,7 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
         setTrackingQuality(evalResult.trackingQuality);
         setCalibration(calSnapshot);
         setHoldProgress(holdSnapshot);
+        setDepthProxy(depthSnapshot);
         setSafetyInterruption(safetySnapshot);
         setSessionSnapshot(tickRes.snapshot);
 
@@ -640,11 +650,13 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
     setActiveVariant(null);
     smootherRef.current.reset();
     holdEngineRef.current.reset();
+    depthProxyRef.current.reset();
     safetyMachineRef.current.resetForNewPose();
     correctionQueueRef.current.clearAll();
     cancelAllSpeech();
     setActiveCaption(null);
     setHoldProgress(holdEngineRef.current.step(0, 'unavailable', false));
+    setDepthProxy(depthProxyRef.current.update([]));
     setSafetyInterruption(safetyMachineRef.current.getSnapshot());
   }, []);
 
@@ -871,6 +883,7 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
     trackingQuality,
     calibration,
     holdProgress,
+    depthProxy,
     safetyInterruption,
     selectActivePoseSlug,
     startGuidedSession,

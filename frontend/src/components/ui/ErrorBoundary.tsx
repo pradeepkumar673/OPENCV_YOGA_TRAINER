@@ -6,7 +6,10 @@ interface ErrorBoundaryState {
   errorMessage: string;
 }
 
-export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryState> {
+export class ErrorBoundary extends Component<
+  { children: ReactNode; fallback?: ReactNode },
+  ErrorBoundaryState
+> {
   state: ErrorBoundaryState = {
     hasError: false,
     errorMessage: '',
@@ -25,6 +28,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
 
   render() {
     if (this.state.hasError) {
+      if (this.props.fallback) {
+        return this.props.fallback;
+      }
       return (
         <div className="flex min-h-screen items-center justify-center bg-[#14231B] p-6">
           <div className="w-full max-w-lg">

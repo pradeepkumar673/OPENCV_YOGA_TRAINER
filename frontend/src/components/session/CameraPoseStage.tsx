@@ -32,6 +32,7 @@ import {
 } from '../../vision/landmarkFixtures';
 import { MEDIAPIPE_ASSETS } from '../../vision/types';
 import { Alert, Badge, Button, Dialog, Select, useToast } from '../ui';
+import { MuscleAnatomyPanel } from './MuscleAnatomyPanel';
 
 const READINESS_BADGE_MAP: Record<
   string,
@@ -65,6 +66,7 @@ const FRAMING_TIPS = [
 export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
   const { showToast } = useToast();
   const [confirmEndOpen, setConfirmEndOpen] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState<'all' | 'camera' | 'anatomy'>('all');
 
   const voiceMuted = useVoiceStore((s) => s.muted);
   const voiceVolume = useVoiceStore((s) => s.volume);
@@ -107,6 +109,7 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
     trackingQuality,
     calibration,
     holdProgress,
+    depthProxy,
     safetyInterruption,
     selectActivePoseSlug,
     startGuidedSession,
@@ -458,9 +461,45 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
         </Alert>
       )}
 
+      {/* Mobile panel filter strip — safety & player above always remain visible */}
+      <div
+        className="flex flex-wrap items-center gap-2 lg:hidden"
+        role="group"
+        aria-label="Mobile view layout"
+      >
+        <Button
+          variant={mobilePanel === 'all' ? 'primary' : 'outline'}
+          surface="light"
+          size="sm"
+          onClick={() => setMobilePanel('all')}
+        >
+          Show All
+        </Button>
+        <Button
+          variant={mobilePanel === 'camera' ? 'primary' : 'outline'}
+          surface="light"
+          size="sm"
+          onClick={() => setMobilePanel('camera')}
+        >
+          Live Camera
+        </Button>
+        <Button
+          variant={mobilePanel === 'anatomy' ? 'primary' : 'outline'}
+          surface="light"
+          size="sm"
+          onClick={() => setMobilePanel('anatomy')}
+        >
+          Muscle Anatomy Map
+        </Button>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Left / Main Viewport */}
-        <div className="space-y-4 lg:col-span-2">
+        <div
+          className={`space-y-4 lg:col-span-2 ${
+            mobilePanel === 'anatomy' ? 'hidden lg:block' : ''
+          }`}
+        >
           <div className="rounded-xl border-2 border-[#211F1B] bg-[#14231B] p-4 text-[#FAF6EC] shadow-[6px_7px_0_rgba(170,137,80,0.45)]">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex flex-wrap items-center gap-2">
@@ -736,8 +775,10 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
           </div>
         </div>
 
-        {/* Right / Calibration, Hold Timer & Framing Guidance */}
-        <div className="space-y-4">
+        {/* Right / Anatomy Map, Calibration, Hold Timer & Framing Guidance */}
+        <div className={`space-y-4 ${mobilePanel === 'camera' ? 'hidden lg:block' : ''}`}>
+          <MuscleAnatomyPanel pose={activePose} depthProxy={depthProxy} />
+
           {/* Hold Eligibility & Coverage-Aware Consistency Card */}
           <div className="rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-5 text-[#211F1B] shadow-[4px_5px_0_rgba(170,137,80,0.4)]">
             <div className="flex items-center justify-between gap-2">

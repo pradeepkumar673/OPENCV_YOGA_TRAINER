@@ -1,0 +1,16 @@
+# Step 09 Handover — SVG Human Muscle Anatomy Map & Pose-to-Muscle Explanation
+
+## Completed Deliverables
+
+- **Typed Muscle Catalog, Diagnostics & Pose-Depth Proxy (`@yoga/shared`)**:
+  - [anatomy.ts](file:///e:/projects/OPENCV_YOGA_TRAINER/packages/shared/src/anatomy.ts) exported via [index.ts](file:///e:/projects/OPENCV_YOGA_TRAINER/packages/shared/src/index.ts):
+    - `MUSCLE_CATALOG` mapping all starter muscle region IDs (`trapezius_upper`, `cervical_extensors`, `deltoids`, `serratus_anterior`, `erector_spinae`, `latissimus_dorsi`, `rectus_abdominis`, `core_transverse`, `obliques`, `diaphragm_respiratory`, `hip_flexors`, `gluteus_maximus`, `gluteus_medius`, `quadriceps`, `hamstrings`, `calves_gastrocnemius`) to English/Tamil display names, view orientations, region groups, and plain-language explanations without unsupported clinical claims.
+    - `resolveAndValidatePoseMuscles` and `validateCatalogMuscleMappings` catching unknown muscle IDs safely with structured diagnostic warnings instead of crashing rendering.
+    - `PoseDepthProxyTracker` computing a clamped, smoothed `[0.15..1.0]` target-range proximity proxy strictly from valid joint evaluations, explicitly refusing updates when landmarks are missing or invalid, and labelled as **Estimated Position / Target-Range Proximity (Not EMG Activation)**.
+- **Interactive Front/Back Anatomy SVG & Session UI (`@yoga/web`)**:
+  - [AnatomySilhouetteSvg.tsx](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/components/session/AnatomySilhouetteSvg.tsx): Original repository-owned (MIT/project-licensed) interactive front/back SVG anatomy silhouettes with semantic region IDs, primary (`#E06D53`) vs secondary (`#E5C98F`) highlighting, keyboard Tab/Enter/Space selection, and reduced-motion support.
+  - [MuscleAnatomyPanel.tsx](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/components/session/MuscleAnatomyPanel.tsx) & [ErrorBoundary.tsx](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/components/ui/ErrorBoundary.tsx): Front/Back view toggle, primary/secondary legend, accessible text-list fallback (under `Text List View`, `prefers-reduced-motion`, or SVG fallback), diagnostic banner for unknown muscle IDs, and explicit non-EMG limitation disclosure.
+  - Integrated into [useCameraPoseStream.ts](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/hooks/useCameraPoseStream.ts) and [CameraPoseStage.tsx](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/components/session/CameraPoseStage.tsx) with narrow-screen layout switcher tabs that always keep safety warnings and guided session/camera controls visible.
+- **Tests & Docs**:
+  - Added [anatomy.test.ts](file:///e:/projects/OPENCV_YOGA_TRAINER/packages/shared/test/anatomy.test.ts), [MuscleAnatomyMap.test.tsx](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/test/MuscleAnatomyMap.test.tsx), and [muscle-anatomy.spec.ts](file:///e:/projects/OPENCV_YOGA_TRAINER/e2e/muscle-anatomy.spec.ts).
+  - Updated [ARCHITECTURE.md](file:///e:/projects/OPENCV_YOGA_TRAINER/docs/ARCHITECTURE.md), [SAFETY_AND_SCOPE.md](file:///e:/projects/OPENCV_YOGA_TRAINER/docs/SAFETY_AND_SCOPE.md), and [ROADMAP.md](file:///e:/projects/OPENCV_YOGA_TRAINER/docs/ROADMAP.md).
