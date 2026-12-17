@@ -13,7 +13,7 @@
 | **09** | Anatomy visualization    | Front/back human muscle anatomy SVG map & estimated pose-depth visual indicator             | **Completed**                                    |
 | **10** | Persistence & adaptation | Session persistence, pain logs, streaks and conservative adaptive progression               | **Completed**                                    |
 | **11** | Analytics & insights     | Dashboard, analytics, session history and responsive charts from real persisted data        | **Completed**                                    |
-| **12** | AI & clinical handoff    | Constrained Gemini explanations, Tamil content layer and one-page non-diagnostic PDF report | Pending                                          |
+| **12** | AI & clinical handoff    | Constrained Gemini explanations, Tamil content layer and one-page non-diagnostic PDF report | **Completed**                                    |
 | **13** | Quality & privacy        | End-to-end integration, accessibility, mobile UX and privacy export/deletion controls       | Pending                                          |
 | **14** | Production readiness     | Security hardening, full automated test suite, performance & Vercel/Render deployment       | Pending                                          |
 | **15** | Release                  | Final acceptance audit, real-device demo rehearsal, documentation & `v1.0.0` release        | Pending                                          |

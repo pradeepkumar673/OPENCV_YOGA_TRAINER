@@ -99,6 +99,13 @@ Requires authenticated session plus `admin` or `clinical_reviewer` role (`403 FO
 - `GET /api/progress/trends?range=...&timezone=...`: Validates range (`400 VALIDATION_ERROR` on invalid range) and returns user-entered pre/post/check-in pain trends and session form/coverage trends with `null` gaps preserved (never interpolated).
 - `GET /api/sessions?status=...&from=YYYY-MM-DD&to=YYYY-MM-DD&timezone=...`: Filters caller sessions cleanly and attaches owned `sessionPlanTitle`.
 
+#### `POST /api/ai/explain`, `POST /api/ai/feedback`, `GET|POST|DELETE /api/reports/...` (Authenticated — Implemented in Step 12)
+
+- `POST /api/ai/explain`: Accepts strictly bounded approved pose/session/dashboard facts + target locale (`en` | `ta`), redacts PII before prompt construction, enforces a sliding-window per-user rate limit & `4500ms` Gemini HTTPS timeout, rejects unsafe clinical/diagnostic claims or dropped numeric facts, and falls back deterministically to reviewed English/Tamil templates (`source: 'gemini_ai' | 'template_fallback'`).
+- `POST /api/ai/feedback`: Logs user flags on explanations to `AuditEvent`.
+- `POST /api/reports/wellness-pdf`: Requires `nonDiagnosticDisclaimerAck: true`, computes exact period metrics from PostgreSQL records, renders a single-page A4 PDF (`pdfkit`), uploads privately to Supabase Storage (`private-wellness-reports/{userId}/{reportId}.pdf`) or authorized fallback cache, and returns short-lived signed/scoped download URLs.
+- `GET /api/reports`, `GET /api/reports/:id`, `GET /api/reports/:id/download`, `DELETE /api/reports/:id`: Strict caller ownership checks (`404 NOT_FOUND` across accounts) + private storage cleanup on delete.
+
 ### Standard Error Envelope (All Endpoints)
 
 ```json
@@ -125,5 +132,5 @@ Endpoints below are locked by the product specification and will be implemented 
 | **Step 05** | Session Planner       | `POST /api/plans/preview`, `POST /api/plans`, `GET /api/plans`, `GET /api/plans/:id` (Implemented)                                                                                                                                |
 | **Step 10** | Sessions & Logs       | `POST/GET /api/sessions`, `GET/PATCH/DELETE /api/sessions/:id`, `POST /api/sessions/:id/complete`, `POST /api/sessions/:id/safety-events`, `GET/POST/PATCH/DELETE /api/pain-logs`, `PATCH /api/progress/preference` (Implemented) |
 | **Step 11** | Progress & Analytics  | `GET /api/progress/summary`, `GET /api/progress/trends`, filtered `GET /api/sessions` (Implemented)                                                                                                                               |
-| **Step 12** | Explanations & Report | `POST /api/ai/explain`, `POST /api/reports/wellness-pdf`, `GET /api/reports/:id`                                                                                                                                                  |
+| **Step 12** | Explanations & Report | `POST /api/ai/explain`, `POST /api/ai/feedback`, `GET                                                                                                                                                                             | DELETE /api/reports/:id`, `POST /api/reports/wellness-pdf`, `GET /api/reports/:id/download` (Implemented) |
 | **Step 13** | Privacy Controls      | `GET /api/privacy/export`, `DELETE /api/privacy/account`                                                                                                                                                                          |

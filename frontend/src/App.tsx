@@ -12,12 +12,12 @@ import { HistoryPage } from './pages/HistoryPage';
 import { LandingPage } from './pages/LandingPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { PoseLibraryPage } from './pages/PoseLibraryPage';
+import { ReportPage } from './pages/ReportPage';
 import { SessionDetailPage } from './pages/SessionDetailPage';
 import { SessionPage } from './pages/SessionPage';
 import { SessionPlannerPage } from './pages/SessionPlannerPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SignInPage } from './pages/SignInPage';
-import { ReportPage } from './pages/WorkflowRoutePages';
 import { useAuthStore } from './store/useAuthStore';
 import type { UiLanguage } from './theme/yogaCopy';
 

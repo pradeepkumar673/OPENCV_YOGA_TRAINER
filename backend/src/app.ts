@@ -14,6 +14,7 @@ import {
   createRequireIdentityMiddleware,
   type ProfileResolver,
 } from './middleware/auth.js';
+import { createAiRouter, createReportsRouter } from './routes/aiAndReports.routes.js';
 import { createHealthRouter } from './routes/health.routes.js';
 import { createIntakeRouter } from './routes/intake.routes.js';
 import { createMeRouter } from './routes/me.routes.js';
@@ -88,6 +89,8 @@ export function createApp({
   app.use('/api/sessions', createSessionsRouter(prisma, requireAuth));
   app.use('/api/pain-logs', createPainLogsRouter(prisma, requireAuth));
   app.use('/api/progress', createProgressRouter(prisma, requireAuth));
+  app.use('/api/ai', createAiRouter(prisma, requireAuth, { envSource }));
+  app.use('/api/reports', createReportsRouter(prisma, supabaseAdmin, requireAuth));
   app.use('/api', createPlanningGateRouter(prisma, requireAuth));
 
   app.use((_req, res) => {
