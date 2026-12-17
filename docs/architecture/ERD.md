@@ -64,5 +64,5 @@ erDiagram
 
 ## 4. Dual-Layer Ownership Enforcement (API + RLS)
 
-1. **Privileged Server Role Reality:** Prisma connects using the server-side PostgreSQL `DATABASE_URL`. Because privileged database roles bypass RLS, **every** Express route and repository helper in `apps/api/src/services/ownership.ts` MUST resolve `req.auth.userId` from a verified Supabase Auth JWT and explicitly filter every query/mutation by `userId` + `deletedAt: null`.
+1. **Privileged Server Role Reality:** Prisma connects using the server-side PostgreSQL `DATABASE_URL`. Because privileged database roles bypass RLS, **every** Express route and repository helper in `backend/src/services/ownership.ts` MUST resolve `req.auth.userId` from a verified Supabase Auth JWT and explicitly filter every query/mutation by `userId` + `deletedAt: null`.
 2. **PostgreSQL RLS Defense-in-Depth:** Migration `20261217000100_rls_and_guards` enables Row-Level Security on all 23 tables and restricts `authenticated` database sessions via `auth.uid()` and `public.is_profile_owner("userId")`.

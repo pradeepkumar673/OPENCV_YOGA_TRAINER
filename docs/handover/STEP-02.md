@@ -89,7 +89,7 @@ Step 02 of 15 — Supabase PostgreSQL Schema, Prisma Migrations, Seed Data and R
 
 ## Current folder structure
 
-Added `prisma/{migrations,schema.prisma,seed.ts}`, `scripts/db-reset-dev.mjs`, `docs/architecture/ERD.md`, `apps/api/src/{db,lib,middleware,services}`, and `packages/shared/src/safety.ts`.
+Top-level separate `frontend/` (`@yoga/web`) and `backend/` (`@yoga/api`) workspaces alongside `packages/shared`, `prisma/{migrations,schema.prisma,seed.ts}`, `scripts/db-reset-dev.mjs`, and `docs/{architecture,handover}`. (Renamed from `apps/web` and `apps/api` at user request.)
 
 ## How to run
 
@@ -100,7 +100,7 @@ Added `prisma/{migrations,schema.prisma,seed.ts}`, `scripts/db-reset-dev.mjs`, `
 ## How to test
 
 - Static & unit/Supertest suite: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`
-- Live PostgreSQL + RLS tests (with `DATABASE_URL` configured): `$env:REQUIRE_DB_TESTS='1'; npm.cmd --workspace=apps/api run test`
+- Live PostgreSQL + RLS tests (with `DATABASE_URL` configured): `$env:REQUIRE_DB_TESTS='1'; npm.cmd --workspace=backend run test`
 
 ## Test results (commands and actual pass/fail counts)
 
@@ -124,7 +124,7 @@ To clear the **BLOCKED** local DB verification gate:
    npm.cmd run db:migrate:deploy
    npm.cmd run db:seed
    npm.cmd run db:seed
-   $env:REQUIRE_DB_TESTS='1'; npm.cmd --workspace=apps/api run test
+   $env:REQUIRE_DB_TESTS='1'; npm.cmd --workspace=backend run test
    ```
 3. Verify GitHub Actions CI (`postgres:16`) passes on `origin/main` in GitHub.
 

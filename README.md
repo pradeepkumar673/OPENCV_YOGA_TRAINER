@@ -10,12 +10,11 @@ Condition-aware AI yoga wellness coach prototype featuring safety-gated intake, 
 
 ```text
 .
-├── apps/
-│   ├── api/            # Express 5 + TypeScript REST API
-│   └── web/            # React 19 + Vite 6 + Tailwind CSS v4 frontend
+├── frontend/           # React 19 + Vite 6 + Tailwind CSS v4 frontend (@yoga/web)
+├── backend/            # Express 5 + TypeScript REST API (@yoga/api)
 ├── packages/
 │   └── shared/         # Shared Zod schemas and TypeScript contracts (@yoga/shared)
-├── prisma/             # Database schema & migrations (Step 02)
+├── prisma/             # Database schema & migrations
 ├── docs/               # Product, architecture, safety, privacy, UI map & step handovers
 ├── e2e/                # Playwright end-to-end tests
 └── scripts/            # Workspace tooling scripts

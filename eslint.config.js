@@ -20,7 +20,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     files: [
-      'apps/api/**/*.{ts,js}',
+      'backend/**/*.{ts,js}',
       'packages/shared/**/*.{ts,js}',
       'prisma/**/*.{ts,js}',
       'scripts/**/*.{ts,js,mjs}',
@@ -38,7 +38,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/web/**/*.{ts,tsx}'],
+    files: ['frontend/**/*.{ts,tsx}'],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',

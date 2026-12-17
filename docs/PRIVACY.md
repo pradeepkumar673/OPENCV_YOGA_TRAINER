@@ -20,7 +20,7 @@
 ## 2. Authentication, Authorization & Secret Hygiene
 
 - **Identity:** Supabase Auth handles registration, sign-in, session tokens, and password recovery. No custom password hashing or parallel auth store is maintained.
-- **Server-Side Ownership:** Every protected Express route verifies the user's Supabase JWT server-side (`apps/api/src/middleware/auth.ts`) and filters all Prisma queries by the authenticated `userId` (`apps/api/src/services/ownership.ts`). We never rely solely on RLS for privileged Prisma connections.
+- **Server-Side Ownership:** Every protected Express route verifies the user's Supabase JWT server-side (`backend/src/middleware/auth.ts`) and filters all Prisma queries by the authenticated `userId` (`backend/src/services/ownership.ts`). We never rely solely on RLS for privileged Prisma connections.
 - **RLS Defense-in-Depth:** PostgreSQL Row-Level Security (RLS) policies (`prisma/migrations/20261217000100_rls_and_guards/migration.sql`) are enforced on all user-owned tables and private Supabase Storage bucket (`private-wellness-reports`, accessed only via short-lived server-generated signed URLs).
 - **Secret Segregation:**
   - Browser (`VITE_*`): Only `VITE_API_BASE_URL` (and later public `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`).

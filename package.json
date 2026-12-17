@@ -5,16 +5,17 @@
   "type": "module",
   "description": "Condition-aware AI Yoga Therapy Coach wellness prototype with MediaPipe posture guidance, muscle map, Tamil/English voice, and conservative progression.",
   "workspaces": [
-    "apps/*",
+    "frontend",
+    "backend",
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm --workspace=packages/shared run build && concurrently -n API,WEB -c cyan,gold \"npm --workspace=apps/api run dev\" \"npm --workspace=apps/web run dev\"",
-    "build": "npm --workspace=packages/shared run build && npm --workspace=apps/api run build && npm --workspace=apps/web run build",
+    "dev": "npm --workspace=packages/shared run build && concurrently -n API,WEB -c cyan,gold \"npm --workspace=backend run dev\" \"npm --workspace=frontend run dev\"",
+    "build": "npm --workspace=packages/shared run build && npm --workspace=backend run build && npm --workspace=frontend run build",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "npm --workspace=packages/shared run build && npm --workspace=apps/api run typecheck && npm --workspace=apps/web run typecheck",
-    "test": "npm --workspace=packages/shared run build && npm --workspace=packages/shared run test && npm --workspace=apps/api run test && npm --workspace=apps/web run test",
+    "typecheck": "npm --workspace=packages/shared run build && npm --workspace=backend run typecheck && npm --workspace=frontend run typecheck",
+    "test": "npm --workspace=packages/shared run build && npm --workspace=packages/shared run test && npm --workspace=backend run test && npm --workspace=frontend run test",
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

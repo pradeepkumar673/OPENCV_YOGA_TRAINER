@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { Client } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { runSeed } from '../../../prisma/seed.js';
+import { runSeed } from '../../prisma/seed.js';
 
 const hasDatabase = Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0);
 const requireDbTests = process.env.REQUIRE_DB_TESTS === '1';
