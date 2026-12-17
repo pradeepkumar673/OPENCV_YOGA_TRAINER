@@ -35,7 +35,21 @@ Returns live service status, version, environment, timestamp, uptime, and non-se
 
 #### `GET /api/health/ready`
 
-Checks service readiness (and database connectivity once Prisma/Supabase is wired in Step 02). Returns `200` when ready or `503` when degraded/unconfigured.
+Checks service readiness and real PostgreSQL database connectivity (`SELECT 1` with latency measurement). Returns `200` when ready or `503` when degraded/unconfigured.
+
+### Safety Rules & Ownership Foundation (Implemented in Step 02)
+
+#### `GET /api/safety-rules`
+
+Returns `activeClinicalRules` (strictly `reviewStatus = 'reviewed'`, `enabledInProduction = true`, `isDemoOnly = false`) and, only when `?includeDemo=true`, explicitly separated `demoOnlyRules`. Draft/unreviewed rules are never returned as active clinical rules.
+
+#### `GET /api/me/profile` (Authenticated — Bearer Supabase JWT)
+
+Returns the authenticated caller's `UserProfile` scoped strictly by `req.auth.userId`.
+
+#### `GET|POST /api/me/pain-logs`, `GET|PATCH|DELETE /api/me/pain-logs/:id` (Authenticated — Bearer Supabase JWT)
+
+CRUD endpoints for the caller's own `PainLog` records (`0–10` validated scale). All queries and mutations enforce ownership (`userId = req.auth.userId`, `deletedAt: null`) and return `404` for records owned by other users.
 
 ### Standard Error Envelope (All Endpoints)
 

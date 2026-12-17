@@ -1,17 +1,41 @@
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
+import type { PrismaClient } from '@prisma/client';
 import { ApiErrorResponseSchema } from '@yoga/shared';
 import { getEnvConfig } from './config/env.js';
+import { createSupabaseTokenVerifier, type TokenVerifier } from './lib/supabase.js';
+import { createRequireAuthMiddleware, type ProfileResolver } from './middleware/auth.js';
 import { createHealthRouter } from './routes/health.routes.js';
+import { createMeRouter } from './routes/me.routes.js';
+import { createSafetyRulesRouter } from './routes/safetyRules.routes.js';
+import { createProfileResolver } from './services/ownership.js';
 
 export interface CreateAppOptions {
   envSource?: NodeJS.ProcessEnv;
+  prisma?: PrismaClient | null;
+  verifyToken?: TokenVerifier;
+  resolveProfile?: ProfileResolver;
 }
 
-export function createApp({ envSource = process.env }: CreateAppOptions = {}) {
+export function createApp({
+  envSource = process.env,
+  prisma = null,
+  verifyToken,
+  resolveProfile,
+}: CreateAppOptions = {}) {
   const app = express();
   const config = getEnvConfig(envSource);
+
+  const tokenVerifier = verifyToken ?? createSupabaseTokenVerifier(envSource);
+  const profileResolver: ProfileResolver =
+    resolveProfile ??
+    (prisma ? createProfileResolver(prisma) : async (_supabaseAuthId: string) => null);
+
+  const requireAuth = createRequireAuthMiddleware({
+    verifyToken: tokenVerifier,
+    resolveProfile: profileResolver,
+  });
 
   app.disable('x-powered-by');
   app.use(helmet());
@@ -23,7 +47,9 @@ export function createApp({ envSource = process.env }: CreateAppOptions = {}) {
   );
   app.use(express.json({ limit: '1mb' }));
 
-  app.use('/api/health', createHealthRouter({ envSource }));
+  app.use('/api/health', createHealthRouter({ envSource, prisma }));
+  app.use('/api/safety-rules', createSafetyRulesRouter(prisma));
+  app.use('/api/me', createMeRouter(prisma, requireAuth));
 
   app.use((_req, res) => {
     const body = ApiErrorResponseSchema.parse({
@@ -44,9 +70,19 @@ export function createApp({ envSource = process.env }: CreateAppOptions = {}) {
         ? (err as { status: number }).status
         : 500;
 
+    const code =
+      typeof err === 'object' &&
+      err !== null &&
+      'code' in err &&
+      typeof (err as { code: unknown }).code === 'string'
+        ? (err as { code: string }).code
+        : status >= 500
+          ? 'INTERNAL_ERROR'
+          : 'REQUEST_ERROR';
+
     const body = ApiErrorResponseSchema.parse({
       error: {
-        code: status >= 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR',
+        code,
         message:
           status >= 500
             ? 'An unexpected server error occurred.'

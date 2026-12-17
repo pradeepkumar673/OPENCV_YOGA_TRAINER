@@ -1,0 +1,631 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Enums
+// ============================================================================
+
+enum PreferredLanguage {
+  en
+  ta
+}
+
+enum MeasurementUnit {
+  metric
+  imperial
+}
+
+enum ConsentType {
+  camera
+  data_processing
+  clinician_clearance_ack
+}
+
+enum ConditionCategory {
+  wellness_goal
+  musculoskeletal
+  pregnancy_post_surgery
+  stress_recovery
+}
+
+enum PoseCategory {
+  warmup
+  standing
+  seated
+  supine
+  balance
+  cooldown
+}
+
+enum DifficultyTier {
+  gentle
+  moderate
+  restorative
+}
+
+enum CameraView {
+  front
+  side
+  either
+}
+
+enum MuscleInvolvementRole {
+  primary
+  secondary
+}
+
+enum ReviewStatus {
+  draft
+  demo_only
+  reviewed
+}
+
+enum RuleSeverity {
+  info
+  caution
+  hard_stop
+}
+
+enum ConditionSuitability {
+  include
+  caution_modify
+  avoid
+  needs_clinician_review
+}
+
+enum PlanStatus {
+  draft
+  confirmed
+  completed
+  blocked
+  archived
+}
+
+enum SessionStatus {
+  in_progress
+  paused
+  completed
+  stopped_safety
+  abandoned
+}
+
+enum SessionPhase {
+  warmup
+  main
+  cooldown
+}
+
+enum SessionPoseStatus {
+  pending
+  active
+  completed
+  skipped
+  stopped_safety
+}
+
+enum PainTiming {
+  pre_session
+  post_session
+  check_in
+}
+
+enum SafetyEventType {
+  red_flag_block
+  clinician_clearance_block
+  user_stopped_pain
+  user_stopped_dizziness
+  form_safety_pause
+  low_visibility_pause
+}
+
+enum ReportType {
+  physiotherapist_summary_pdf
+  privacy_json_export
+}
+
+enum AuditActorRole {
+  user
+  system
+  admin_reviewer
+}
+
+// ============================================================================
+// User Identity, Consent & Intake
+// ============================================================================
+
+model UserProfile {
+  id                 String            @id @default(uuid()) @db.Uuid
+  supabaseAuthId     String            @unique @db.Uuid
+  displayName        String            @db.VarChar(100)
+  ageRange           String?           @db.VarChar(32)
+  preferredLanguage  PreferredLanguage @default(en)
+  units              MeasurementUnit   @default(metric)
+  reducedMotion      Boolean           @default(false)
+  highContrast       Boolean           @default(false)
+  primaryGoal        String?           @db.VarChar(120)
+  retentionExpiresAt DateTime?
+  deletedAt          DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  consentRecords         ConsentRecord[]
+  conditionSelections    UserConditionSelection[]
+  redFlagResponses       RedFlagResponse[]
+  sessionPlans           SessionPlan[]
+  sessions               Session[]
+  posePerformanceMetrics PosePerformanceMetric[]
+  painLogs               PainLog[]
+  safetyEvents           SafetyEvent[]
+  progressState          ProgressState?
+  voicePreference        VoicePreference?
+  generatedReports       GeneratedReport[]
+  auditEvents            AuditEvent[]
+
+  @@index([deletedAt])
+}
+
+model ConsentRecord {
+  id             String      @id @default(uuid()) @db.Uuid
+  userId         String      @db.Uuid
+  consentType    ConsentType
+  consentVersion String      @db.VarChar(32)
+  granted        Boolean
+  grantedAt      DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, consentType, consentVersion])
+  @@index([userId, consentType])
+}
+
+model HealthCondition {
+  id                        String            @id @default(uuid()) @db.Uuid
+  slug                      String            @unique @db.VarChar(64)
+  nameEn                    String            @db.VarChar(120)
+  nameTa                    String            @db.VarChar(160)
+  category                  ConditionCategory
+  requiresClinicianClearance Boolean          @default(false)
+  descriptionEn             String            @db.Text
+  descriptionTa             String            @db.Text
+  isActive                  Boolean           @default(true)
+  isDemoSeed                Boolean           @default(false)
+  createdAt                 DateTime          @default(now())
+  updatedAt                 DateTime          @updatedAt
+
+  userSelections       UserConditionSelection[]
+  conditionConstraints ConditionConstraint[]
+  contraindications    Contraindication[]
+
+  @@index([category, isActive])
+}
+
+model UserConditionSelection {
+  id                          String    @id @default(uuid()) @db.Uuid
+  userId                      String    @db.Uuid
+  conditionId                 String    @db.Uuid
+  severityNote                String?   @db.VarChar(240)
+  clinicianClearanceConfirmed Boolean   @default(false)
+  clearanceConfirmedAt        DateTime?
+  isActive                    Boolean   @default(true)
+  deletedAt                   DateTime?
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
+
+  user      UserProfile     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  condition HealthCondition @relation(fields: [conditionId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, conditionId])
+  @@index([userId, isActive])
+}
+
+model RedFlagResponse {
+  id                     String    @id @default(uuid()) @db.Uuid
+  userId                 String    @db.Uuid
+  flagCode               String    @db.VarChar(64)
+  promptKey              String    @db.VarChar(120)
+  responsePositive       Boolean
+  blockedSessionPlanning Boolean   @default(false)
+  assessedAt             DateTime  @default(now())
+  notes                  String?   @db.VarChar(300)
+  deletedAt              DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, assessedAt])
+  @@index([userId, responsePositive])
+}
+
+// ============================================================================
+// Pose Library, Anatomy, Constraints & Safety-Rule Governance
+// ============================================================================
+
+model Pose {
+  id                     String         @id @default(uuid()) @db.Uuid
+  slug                   String         @unique @db.VarChar(80)
+  sanskritName           String         @db.VarChar(120)
+  commonNameEn           String         @db.VarChar(120)
+  commonNameTa           String         @db.VarChar(160)
+  category               PoseCategory
+  difficulty             DifficultyTier
+  defaultDurationSeconds Int
+  requiredCameraView     CameraView     @default(either)
+  requiredLandmarks      Json
+  instructionsEn         String         @db.Text
+  instructionsTa         String         @db.Text
+  breathingCueEn         String         @db.VarChar(240)
+  breathingCueTa         String         @db.VarChar(280)
+  provenanceSource       String         @db.VarChar(160)
+  provenanceStatus       ReviewStatus   @default(demo_only)
+  reviewerName           String?        @db.VarChar(120)
+  reviewerRole           String?        @db.VarChar(120)
+  reviewedAt             DateTime?
+  isDemoSeed             Boolean        @default(false)
+  isEnabled              Boolean        @default(true)
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+
+  variants             PoseVariant[]
+  muscles              PoseMuscle[]
+  defaultConstraints   DefaultPoseConstraint[]
+  conditionConstraints ConditionConstraint[]
+  contraindications    Contraindication[]
+  sessionPoses         SessionPose[]
+  safetyEvents         SafetyEvent[]
+
+  @@index([category, difficulty, isEnabled])
+  @@index([provenanceStatus])
+}
+
+model PoseVariant {
+  id                    String   @id @default(uuid()) @db.Uuid
+  parentPoseId          String   @db.Uuid
+  slug                  String   @db.VarChar(80)
+  titleEn               String   @db.VarChar(120)
+  titleTa               String   @db.VarChar(160)
+  easierLevel           Int      @default(1)
+  substitutionRationale String   @db.Text
+  instructionsEn        String   @db.Text
+  instructionsTa        String   @db.Text
+  targetAngleOverrides  Json?
+  isDemoSeed            Boolean  @default(false)
+  isEnabled             Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  parentPose   Pose          @relation(fields: [parentPoseId], references: [id], onDelete: Cascade)
+  sessionPoses SessionPose[]
+
+  @@unique([parentPoseId, slug])
+  @@index([parentPoseId, easierLevel])
+}
+
+model PoseMuscle {
+  id              String                @id @default(uuid()) @db.Uuid
+  poseId          String                @db.Uuid
+  muscleRegionId  String                @db.VarChar(64)
+  muscleNameEn    String                @db.VarChar(100)
+  muscleNameTa    String                @db.VarChar(140)
+  involvementRole MuscleInvolvementRole
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  pose Pose @relation(fields: [poseId], references: [id], onDelete: Cascade)
+
+  @@unique([poseId, muscleRegionId])
+  @@index([muscleRegionId])
+}
+
+model SafetyRuleMetadata {
+  id                  String       @id @default(uuid()) @db.Uuid
+  ruleCode            String       @unique @db.VarChar(80)
+  source              String       @db.VarChar(160)
+  version             String       @db.VarChar(32)
+  effectiveDate       DateTime
+  reviewerName        String?      @db.VarChar(120)
+  reviewerRole        String?      @db.VarChar(120)
+  reviewStatus        ReviewStatus @default(draft)
+  severity            RuleSeverity @default(caution)
+  rationale           String       @db.Text
+  enabledInProduction Boolean      @default(false)
+  isDemoOnly          Boolean      @default(true)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  conditionConstraints ConditionConstraint[]
+  contraindications    Contraindication[]
+
+  @@index([reviewStatus, enabledInProduction])
+}
+
+model DefaultPoseConstraint {
+  id               String       @id @default(uuid()) @db.Uuid
+  poseId           String       @db.Uuid
+  jointName        String       @db.VarChar(64)
+  landmarkTriplet  Json
+  minAngleDeg      Float
+  maxAngleDeg      Float
+  amberToleranceDeg Float       @default(12)
+  minVisibility    Float        @default(0.55)
+  cueEn            String       @db.VarChar(240)
+  cueTa            String       @db.VarChar(280)
+  provenanceSource String       @db.VarChar(160)
+  reviewStatus     ReviewStatus @default(demo_only)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  pose Pose @relation(fields: [poseId], references: [id], onDelete: Cascade)
+
+  @@unique([poseId, jointName])
+}
+
+model ConditionConstraint {
+  id                  String   @id @default(uuid()) @db.Uuid
+  conditionId         String   @db.Uuid
+  poseId              String   @db.Uuid
+  safetyRuleId        String   @db.Uuid
+  jointName           String   @db.VarChar(64)
+  overrideMinAngleDeg Float?
+  overrideMaxAngleDeg Float?
+  holdLimitSeconds    Int?
+  cautionPromptEn     String   @db.VarChar(260)
+  cautionPromptTa     String   @db.VarChar(300)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  condition  HealthCondition    @relation(fields: [conditionId], references: [id], onDelete: Cascade)
+  pose       Pose               @relation(fields: [poseId], references: [id], onDelete: Cascade)
+  safetyRule SafetyRuleMetadata @relation(fields: [safetyRuleId], references: [id], onDelete: Restrict)
+
+  @@unique([conditionId, poseId, jointName])
+  @@index([safetyRuleId])
+}
+
+model Contraindication {
+  id           String               @id @default(uuid()) @db.Uuid
+  poseId       String               @db.Uuid
+  conditionId  String               @db.Uuid
+  safetyRuleId String               @db.Uuid
+  suitability  ConditionSuitability
+  avoidTag     String?              @db.VarChar(80)
+  rationale    String               @db.Text
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  pose       Pose               @relation(fields: [poseId], references: [id], onDelete: Cascade)
+  condition  HealthCondition    @relation(fields: [conditionId], references: [id], onDelete: Cascade)
+  safetyRule SafetyRuleMetadata @relation(fields: [safetyRuleId], references: [id], onDelete: Restrict)
+
+  @@unique([poseId, conditionId])
+  @@index([conditionId, suitability])
+}
+
+// ============================================================================
+// Planning, Live Sessions, Telemetry, Pain & Progress
+// ============================================================================
+
+model SessionPlan {
+  id                String     @id @default(uuid()) @db.Uuid
+  userId            String     @db.Uuid
+  title             String     @db.VarChar(160)
+  plannerVersion    String     @db.VarChar(32)
+  status            PlanStatus @default(draft)
+  targetDurationMin Int
+  actualDurationMin Int
+  blockedReason     String?    @db.VarChar(260)
+  isDemoSeed        Boolean    @default(false)
+  planPayload       Json
+  deletedAt         DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  user     UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions Session[]
+
+  @@index([userId, createdAt])
+  @@index([userId, status])
+}
+
+model Session {
+  id                 String        @id @default(uuid()) @db.Uuid
+  userId             String        @db.Uuid
+  sessionPlanId      String?       @db.Uuid
+  status             SessionStatus @default(in_progress)
+  startedAt          DateTime      @default(now())
+  endedAt            DateTime?
+  completedPoseCount Int           @default(0)
+  plannedPoseCount   Int           @default(0)
+  overallFormScore   Float?
+  isDemoSeed         Boolean       @default(false)
+  notes              String?       @db.VarChar(400)
+  deletedAt          DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  user         UserProfile   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionPlan  SessionPlan?  @relation(fields: [sessionPlanId], references: [id], onDelete: SetNull)
+  sessionPoses SessionPose[]
+  painLogs     PainLog[]
+  safetyEvents SafetyEvent[]
+
+  @@index([userId, startedAt])
+  @@index([userId, status])
+}
+
+model SessionPose {
+  id             String            @id @default(uuid()) @db.Uuid
+  sessionId      String            @db.Uuid
+  poseId         String            @db.Uuid
+  variantId      String?           @db.Uuid
+  sequenceOrder  Int
+  phase          SessionPhase
+  plannedSeconds Int
+  actualSeconds  Int               @default(0)
+  status         SessionPoseStatus @default(pending)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  session            Session                 @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  pose               Pose                    @relation(fields: [poseId], references: [id], onDelete: Restrict)
+  variant            PoseVariant?            @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  performanceMetrics PosePerformanceMetric[]
+
+  @@unique([sessionId, sequenceOrder])
+  @@index([sessionId, status])
+}
+
+model PosePerformanceMetric {
+  id                  String   @id @default(uuid()) @db.Uuid
+  sessionPoseId       String   @db.Uuid
+  userId              String   @db.Uuid
+  greenPercent        Float
+  amberPercent        Float
+  redPercent          Float
+  avgAngleDeg         Float?
+  estimatedDepthRatio Float?
+  lowVisibilityRatio  Float    @default(0)
+  calibrationBaseline Json?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  sessionPose SessionPose @relation(fields: [sessionPoseId], references: [id], onDelete: Cascade)
+  user        UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([sessionPoseId])
+}
+
+model PainLog {
+  id         String     @id @default(uuid()) @db.Uuid
+  userId     String     @db.Uuid
+  sessionId  String?    @db.Uuid
+  timing     PainTiming
+  painRating Int
+  bodyArea   String?    @db.VarChar(80)
+  notes      String?    @db.VarChar(300)
+  isDemoSeed Boolean    @default(false)
+  loggedAt   DateTime   @default(now())
+  deletedAt  DateTime?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  user    UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Session?    @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, loggedAt])
+}
+
+model SafetyEvent {
+  id         String          @id @default(uuid()) @db.Uuid
+  userId     String          @db.Uuid
+  sessionId  String?         @db.Uuid
+  poseId     String?         @db.Uuid
+  eventType  SafetyEventType
+  severity   RuleSeverity    @default(caution)
+  details    String          @db.VarChar(300)
+  occurredAt DateTime        @default(now())
+  deletedAt  DateTime?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  user    UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Session?    @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  pose    Pose?       @relation(fields: [poseId], references: [id], onDelete: SetNull)
+
+  @@index([userId, occurredAt])
+  @@index([userId, eventType])
+}
+
+model ProgressState {
+  id                        String         @id @default(uuid()) @db.Uuid
+  userId                    String         @unique @db.Uuid
+  currentStreakDays         Int            @default(0)
+  longestStreakDays         Int            @default(0)
+  totalCompletedSessions    Int            @default(0)
+  lastSessionAt             DateTime?
+  currentDifficultyTier     DifficultyTier @default(gentle)
+  progressionLockedBySafety Boolean        @default(false)
+  lastAdjustmentReason      String?        @db.VarChar(240)
+  createdAt                 DateTime       @default(now())
+  updatedAt                 DateTime       @updatedAt
+
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VoicePreference {
+  id                 String            @id @default(uuid()) @db.Uuid
+  userId             String            @unique @db.Uuid
+  language           PreferredLanguage @default(en)
+  isMuted            Boolean           @default(false)
+  speechRate         Float             @default(0.95)
+  selectedVoiceName  String?           @db.VarChar(120)
+  cueCooldownSeconds Int               @default(6)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ============================================================================
+// Reports, Audit & Localization
+// ============================================================================
+
+model GeneratedReport {
+  id                        String     @id @default(uuid()) @db.Uuid
+  userId                    String     @db.Uuid
+  storageBucket             String     @db.VarChar(80)
+  storageObjectPath         String     @db.VarChar(240)
+  reportType                ReportType
+  nonDiagnosticDisclaimerAck Boolean   @default(true)
+  periodStart               DateTime
+  periodEnd                 DateTime
+  generatedAt               DateTime   @default(now())
+  expiresAt                 DateTime?
+  deletedAt                 DateTime?
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime   @updatedAt
+
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, generatedAt])
+}
+
+model AuditEvent {
+  id           String         @id @default(uuid()) @db.Uuid
+  userId       String?        @db.Uuid
+  actorRole    AuditActorRole @default(user)
+  action       String         @db.VarChar(80)
+  resourceType String         @db.VarChar(64)
+  resourceId   String?        @db.VarChar(80)
+  metadata     Json?
+  createdAt    DateTime       @default(now())
+
+  user UserProfile? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([resourceType, createdAt])
+}
+
+model ContentTranslation {
+  id             String            @id @default(uuid()) @db.Uuid
+  namespace      String            @db.VarChar(64)
+  translationKey String            @db.VarChar(120)
+  locale         PreferredLanguage
+  textValue      String            @db.Text
+  reviewStatus   ReviewStatus      @default(demo_only)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@unique([namespace, translationKey, locale])
+  @@index([namespace, locale])
+}

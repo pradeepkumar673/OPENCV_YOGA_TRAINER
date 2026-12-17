@@ -8,8 +8,27 @@ on:
 
 jobs:
   verify:
-    name: Format, Lint, Typecheck, Test and Build
+    name: Format, Lint, Typecheck, DB Migrate, Seed, Test and Build
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_postgres_password
+          POSTGRES_DB: yoga_therapy_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:ci_postgres_password@localhost:5432/yoga_therapy_ci?schema=public
+      REQUIRE_DB_TESTS: '1'
 
     steps:
       - name: Checkout repository
@@ -24,6 +43,17 @@ jobs:
       - name: Install dependencies from lockfile
         run: npm ci
 
+      - name: Generate Prisma client and apply migrations
+        run: |
+          npm run db:generate
+          npm run db:migrate:deploy
+          npm run db:status
+
+      - name: Verify idempotent development seed
+        run: |
+          npm run db:seed
+          npm run db:seed
+
       - name: Check formatting
         run: npm run format:check
 
@@ -33,7 +63,7 @@ jobs:
       - name: Run TypeScript typecheck
         run: npm run typecheck
 
-      - name: Run unit and API integration tests
+      - name: Run unit, API, and PostgreSQL integration tests
         run: npm run test
 
       - name: Run production build

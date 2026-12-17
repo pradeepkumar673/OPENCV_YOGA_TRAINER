@@ -1,14 +1,18 @@
 import { Router } from 'express';
+import type { PrismaClient } from '@prisma/client';
 import { HealthReadyResponseSchema, HealthResponseSchema } from '@yoga/shared';
 import { checkEnvSummary, getEnvConfig } from '../config/env.js';
+import { checkDatabaseHealth } from '../db/prisma.js';
 
 export interface HealthRouterOptions {
   envSource?: NodeJS.ProcessEnv;
+  prisma?: PrismaClient | null;
   version?: string;
 }
 
 export function createHealthRouter({
   envSource = process.env,
+  prisma = null,
   version = '0.1.0',
 }: HealthRouterOptions = {}) {
   const router = Router();
@@ -30,11 +34,11 @@ export function createHealthRouter({
     res.status(200).json(payload);
   });
 
-  router.get('/ready', (_req, res) => {
+  router.get('/ready', async (_req, res) => {
     const config = getEnvConfig(envSource);
     const envSummary = checkEnvSummary(envSource);
-    const dbStatus = 'unconfigured' as const;
-    const ready = envSummary.ready && dbStatus !== 'unconfigured';
+    const dbCheck = await checkDatabaseHealth(prisma);
+    const ready = envSummary.ready && dbCheck.status === 'ok';
 
     const payload = HealthReadyResponseSchema.parse({
       status: ready ? 'ready' : 'degraded',
@@ -42,10 +46,7 @@ export function createHealthRouter({
       version,
       environment: config.nodeEnv,
       timestamp: new Date().toISOString(),
-      database: {
-        status: dbStatus,
-        latencyMs: null,
-      },
+      database: dbCheck,
       env: envSummary,
     });
 

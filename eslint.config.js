@@ -22,7 +22,8 @@ export default tseslint.config(
     files: [
       'apps/api/**/*.{ts,js}',
       'packages/shared/**/*.{ts,js}',
-      'scripts/**/*.{ts,js}',
+      'prisma/**/*.{ts,js}',
+      'scripts/**/*.{ts,js,mjs}',
       'playwright.config.ts',
     ],
     languageOptions: {

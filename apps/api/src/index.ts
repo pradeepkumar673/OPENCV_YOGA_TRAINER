@@ -1,9 +1,11 @@
 import 'dotenv/config';
 import { createApp } from './app.js';
 import { getEnvConfig } from './config/env.js';
+import { getPrismaClient } from './db/prisma.js';
 
 const config = getEnvConfig(process.env);
-const app = createApp({ envSource: process.env });
+const prisma = getPrismaClient();
+const app = createApp({ envSource: process.env, prisma });
 
 const server = app.listen(config.port, () => {
   console.log(`[api] AI Yoga Therapy API listening on http://localhost:${config.port}`);
@@ -11,7 +13,10 @@ const server = app.listen(config.port, () => {
 
 function shutdown(signal: string) {
   console.log(`[api] Received ${signal}, shutting down gracefully...`);
-  server.close(() => {
+  server.close(async () => {
+    if (prisma) {
+      await prisma.$disconnect().catch(() => {});
+    }
     process.exit(0);
   });
 }

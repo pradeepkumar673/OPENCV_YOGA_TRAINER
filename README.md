@@ -57,13 +57,19 @@ Condition-aware AI yoga wellness coach prototype featuring safety-gated intake, 
 
 ## Workspace Scripts
 
-| Command                | Description                                                                 |
-| :--------------------- | :-------------------------------------------------------------------------- |
-| `npm run dev`          | Builds `@yoga/shared` and starts API (`:5000`) + Web (`:5173`) concurrently |
-| `npm run build`        | Builds `@yoga/shared`, `@yoga/api`, and `@yoga/web`                         |
-| `npm run lint`         | Runs ESLint across all TypeScript/JS files                                  |
-| `npm run typecheck`    | Runs TypeScript type-checking across all workspaces                         |
-| `npm run test`         | Runs Vitest unit/integration tests in `shared`, `api`, and `web`            |
-| `npm run test:e2e`     | Runs Playwright browser tests in `e2e/`                                     |
-| `npm run format`       | Formats repository files with Prettier                                      |
-| `npm run format:check` | Checks formatting without modifying files                                   |
+| Command                     | Description                                                                 |
+| :-------------------------- | :-------------------------------------------------------------------------- |
+| `npm run dev`               | Builds `@yoga/shared` and starts API (`:5000`) + Web (`:5173`) concurrently |
+| `npm run build`             | Builds `@yoga/shared`, `@yoga/api`, and `@yoga/web`                         |
+| `npm run lint`              | Runs ESLint across all TypeScript/JS files                                  |
+| `npm run typecheck`         | Runs TypeScript type-checking across all workspaces                         |
+| `npm run test`              | Runs Vitest unit/integration tests in `shared`, `api`, and `web`            |
+| `npm run test:e2e`          | Runs Playwright browser tests in `e2e/`                                     |
+| `npm run format`            | Formats repository files with Prettier                                      |
+| `npm run format:check`      | Checks formatting without modifying files                                   |
+| `npm run db:generate`       | Generates Prisma Client from `prisma/schema.prisma`                         |
+| `npm run db:migrate`        | Creates and applies development migrations (`prisma migrate dev`)           |
+| `npm run db:migrate:deploy` | Applies committed migrations cleanly (`prisma migrate deploy`)              |
+| `npm run db:status`         | Prints Prisma migration status                                              |
+| `npm run db:seed`           | Runs idempotent demo seed (`prisma/seed.ts`)                                |
+| `npm run db:reset`          | Local development reset only (refuses `NODE_ENV=production` & remote hosts) |

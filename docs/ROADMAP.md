@@ -2,8 +2,8 @@
 
 | Step   | Phase                    | Title                                                                                       | Status          |
 | :----- | :----------------------- | :------------------------------------------------------------------------------------------ | :-------------- |
-| **01** | Foundation               | Repository foundation, product contract, architecture, UI reference map, health check & CI  | **In Progress** |
-| **02** | Data foundation          | Supabase PostgreSQL schema, Prisma migrations, idempotent seed data and RLS                 | Pending         |
+| **01** | Foundation               | Repository foundation, product contract, architecture, UI reference map, health check & CI  | **Completed**   |
+| **02** | Data foundation          | Supabase PostgreSQL schema, Prisma migrations, idempotent seed data and RLS                 | **In Progress** |
 | **03** | Visual foundation        | PC Specs UI/UX transfer, design system, Sanctuary intro, and responsive application shell   | Pending         |
 | **04** | User entry & safety      | Authentication, onboarding, health intake, consent and deterministic red-flag safety gate   | Pending         |
 | **05** | Yoga intelligence        | Pose library, condition metadata, variants and deterministic 15–20-minute session planner   | Pending         |
