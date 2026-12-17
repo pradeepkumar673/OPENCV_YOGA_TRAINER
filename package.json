@@ -1,0 +1,39 @@
+{
+  "name": "ai-yoga-therapy-coach",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Condition-aware AI Yoga Therapy Coach wellness prototype with MediaPipe posture guidance, muscle map, Tamil/English voice, and conservative progression.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm --workspace=packages/shared run build && concurrently -n API,WEB -c cyan,gold \"npm --workspace=apps/api run dev\" \"npm --workspace=apps/web run dev\"",
+    "build": "npm --workspace=packages/shared run build && npm --workspace=apps/api run build && npm --workspace=apps/web run build",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "npm --workspace=packages/shared run build && npm --workspace=apps/api run typecheck && npm --workspace=apps/web run typecheck",
+    "test": "npm --workspace=packages/shared run build && npm --workspace=packages/shared run test && npm --workspace=apps/api run test && npm --workspace=apps/web run test",
+    "test:e2e": "playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@playwright/test": "^1.52.0",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.4",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "prettier": "^3.7.4",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.32.1"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
