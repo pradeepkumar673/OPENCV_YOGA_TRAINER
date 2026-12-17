@@ -1,5 +1,6 @@
 import { Camera } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import type { GeneratedPlan } from '@yoga/shared';
 import { PageShell } from '../components/layout/PageShell';
 import { CameraPoseStage } from '../components/session/CameraPoseStage';
 import { Badge, Button } from '../components/ui';
@@ -11,6 +12,12 @@ interface SessionPageProps {
 }
 
 export function SessionPage({ language, onToggleLanguage }: SessionPageProps) {
+  const location = useLocation();
+  const statePlan =
+    location.state && typeof location.state === 'object' && 'generatedPlan' in location.state
+      ? ((location.state as { generatedPlan?: GeneratedPlan }).generatedPlan ?? null)
+      : null;
+
   return (
     <PageShell language={language} onToggleLanguage={onToggleLanguage}>
       <section className="forest-surface border-b border-[#AA8950]/25 py-12">
@@ -21,19 +28,18 @@ export function SessionPage({ language, onToggleLanguage }: SessionPageProps) {
                 <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#AA8950] bg-[#14231B] text-[#E9A6B7]">
                   <Camera className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <Badge variant="gold">Local Browser Vision</Badge>
-                <Badge variant="blossom">33 MediaPipe Landmarks</Badge>
+                <Badge variant="gold">Guided Live Coaching</Badge>
+                <Badge variant="blossom">EN / தமிழ் Voice & Captions</Badge>
               </div>
               <h1 className="font-display mt-4 text-3xl font-bold text-[#FAF6EC] sm:text-4xl">
                 Guided Yoga Session & Posture Sanctuary
               </h1>
               <p className="font-tamil mt-1 text-sm font-semibold text-[#E9A6B7]">
-                நேரடி கேமரா வழிகாட்டுதல் மற்றும் தோரணை நிலைச் சோதனை
+                நேரடி கேமரா வழிகாட்டுதல் மற்றும் தமிழ் / ஆங்கில குரல் பயிற்சி
               </p>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#C9D2C4]">
-                Local MediaPipe Pose Landmarker tracking with mirrored canvas overlay, framing
-                readiness indicators, and instant camera stop controls. Angle scoring activates in
-                Step 07.
+                Follow step-by-step postures with valid-hold countdowns, calmer variant switching,
+                and single-cue Tamil/English spoken coaching backed by accessible text captions.
               </p>
             </div>
 
@@ -48,7 +54,7 @@ export function SessionPage({ language, onToggleLanguage }: SessionPageProps) {
 
       <section className="parchment-surface py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <CameraPoseStage />
+          <CameraPoseStage initialPlan={statePlan} />
         </div>
       </section>
     </PageShell>

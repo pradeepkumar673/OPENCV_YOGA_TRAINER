@@ -1,14 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  buildDefaultGuidedSlots,
   CalibrationTracker,
+  CorrectionQueueController,
   evaluatePoseFrameConstraints,
+  GuidedSessionController,
   HoldEligibilityEngine,
   RollingAngleSmoother,
   SafetyInterruptionStateMachine,
+  slotsFromPlannedItems,
   STARTER_POSE_CATALOG,
   type CalibrationSnapshot,
   type ConditionAngleOverlay,
+  type CorrectionRuleEntry,
   type FormTrafficLight,
+  type GeneratedPlan,
+  type GuidedSessionSnapshot,
   type HoldProgressSnapshot,
   type JointRuleEvaluation,
   type PoseDto,
@@ -16,6 +23,8 @@ import {
   type SafetyInterruptionSnapshot,
   type TrackingQuality,
 } from '@yoga/shared';
+import { cancelAllSpeech, speakCueText, type SpeechDispatchResult } from '../audio/speechService';
+import { useVoiceStore } from '../store/useVoiceStore';
 import { evaluateFramingReadiness } from '../vision/framingReadiness';
 import {
   SYNTHETIC_LANDMARK_SEQUENCES,
@@ -38,6 +47,7 @@ import type {
 
 export interface UseCameraPoseStreamOptions {
   landmarkerFactory?: () => Promise<LocalPoseLandmarkerHandle>;
+  initialPlan?: GeneratedPlan | null;
 }
 
 function classifyMediaError(err: unknown): { status: CameraStatus; message: string } {
@@ -94,12 +104,52 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
   const lastUiSyncRef = useRef(0);
   const lastFrameTsRef = useRef(0);
 
-  const defaultPose =
-    STARTER_POSE_CATALOG.find((p) => p.slug === 'tadasana-mountain') ?? STARTER_POSE_CATALOG[0]!;
-  const [activePose, setActivePose] = useState<PoseDto>(defaultPose);
-  const [activeVariant, setActiveVariant] = useState<PoseVariantDto | null>(null);
-  const activePoseRef = useRef<PoseDto>(defaultPose);
-  const activeVariantRef = useRef<PoseVariantDto | null>(null);
+  const voiceMuted = useVoiceStore((s) => s.muted);
+  const voiceVolume = useVoiceStore((s) => s.volume);
+  const voiceLanguage = useVoiceStore((s) => s.voiceLanguage);
+  const selectedVoiceURI = useVoiceStore((s) => s.selectedVoiceURI);
+  const autoSpeakCues = useVoiceStore((s) => s.autoSpeakCues);
+
+  const voicePrefsRef = useRef({
+    muted: voiceMuted,
+    volume: voiceVolume,
+    language: voiceLanguage,
+    selectedVoiceURI,
+    autoSpeakCues,
+  });
+
+  useEffect(() => {
+    voicePrefsRef.current = {
+      muted: voiceMuted,
+      volume: voiceVolume,
+      language: voiceLanguage,
+      selectedVoiceURI,
+      autoSpeakCues,
+    };
+    if (voiceMuted) {
+      cancelAllSpeech();
+    }
+  }, [autoSpeakCues, selectedVoiceURI, voiceLanguage, voiceMuted, voiceVolume]);
+
+  const initialSlots = options.initialPlan?.items?.length
+    ? slotsFromPlannedItems(options.initialPlan.items, STARTER_POSE_CATALOG)
+    : buildDefaultGuidedSlots();
+
+  const sessionControllerRef = useRef(
+    new GuidedSessionController({
+      title: options.initialPlan?.title ?? 'Guided Sanctuary Routine',
+      slots: initialSlots,
+    })
+  );
+  const correctionQueueRef = useRef(new CorrectionQueueController({ minUtteranceGapMs: 2400 }));
+
+  const firstSlot = initialSlots[0]!;
+  const [activePose, setActivePose] = useState<PoseDto>(firstSlot.pose);
+  const [activeVariant, setActiveVariant] = useState<PoseVariantDto | null>(
+    firstSlot.selectedVariant
+  );
+  const activePoseRef = useRef<PoseDto>(firstSlot.pose);
+  const activeVariantRef = useRef<PoseVariantDto | null>(firstSlot.selectedVariant);
   const overlaysRef = useRef<readonly ConditionAngleOverlay[]>([]);
 
   const smootherRef = useRef(
@@ -108,6 +158,15 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
   const calibrationRef = useRef(new CalibrationTracker(6));
   const holdEngineRef = useRef(new HoldEligibilityEngine({ stabilityDelayMs: 500 }));
   const safetyMachineRef = useRef(new SafetyInterruptionStateMachine({ redThresholdMs: 3500 }));
+
+  const [sessionSnapshot, setSessionSnapshot] = useState<GuidedSessionSnapshot>(() =>
+    new GuidedSessionController({
+      title: options.initialPlan?.title ?? 'Guided Sanctuary Routine',
+      slots: initialSlots,
+    }).getSnapshot()
+  );
+  const [activeCaption, setActiveCaption] = useState<CorrectionRuleEntry | null>(null);
+  const [lastSpeechStatus, setLastSpeechStatus] = useState<SpeechDispatchResult | null>(null);
 
   const [jointEvaluations, setJointEvaluations] = useState<JointRuleEvaluation[]>([]);
   const [overallFormStatus, setOverallFormStatus] = useState<FormTrafficLight>('unavailable');
@@ -270,6 +329,62 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
     []
   );
 
+  const dispatchVoiceRule = useCallback((ruleId: string, nowMs: number) => {
+    const dispatch = correctionQueueRef.current.enqueue(ruleId, nowMs);
+    if (dispatch.shouldCancelPrevious) {
+      cancelAllSpeech();
+    }
+    if (dispatch.activeCaption) {
+      setActiveCaption(dispatch.activeCaption);
+    }
+    if (dispatch.dispatched) {
+      const prefs = voicePrefsRef.current;
+      const result = speakCueText({
+        textEn: dispatch.dispatched.entry.textEn,
+        textTa: dispatch.dispatched.entry.textTa,
+        targetLanguage: prefs.language,
+        muted: prefs.muted || !prefs.autoSpeakCues,
+        volume: prefs.volume,
+        preferredVoiceURI: prefs.selectedVoiceURI,
+        cancelPrevious: true,
+        onEnd: () => {
+          const next = correctionQueueRef.current.markSpeechEnded(performance.now());
+          if (next.dispatched) {
+            const p = voicePrefsRef.current;
+            const followUp = speakCueText({
+              textEn: next.dispatched.entry.textEn,
+              textTa: next.dispatched.entry.textTa,
+              targetLanguage: p.language,
+              muted: p.muted || !p.autoSpeakCues,
+              volume: p.volume,
+              preferredVoiceURI: p.selectedVoiceURI,
+              cancelPrevious: false,
+            });
+            setLastSpeechStatus(followUp);
+          }
+        },
+      });
+      setLastSpeechStatus(result);
+    }
+  }, []);
+
+  const syncAfterPoseTransition = useCallback((snapshot: GuidedSessionSnapshot) => {
+    const { pose, selectedVariant } = snapshot.currentSlot;
+    activePoseRef.current = pose;
+    activeVariantRef.current = selectedVariant;
+    setActivePose(pose);
+    setActiveVariant(selectedVariant);
+    smootherRef.current.reset();
+    holdEngineRef.current.reset();
+    safetyMachineRef.current.resetForNewPose();
+    correctionQueueRef.current.clearAll();
+    cancelAllSpeech();
+    setActiveCaption(null);
+    setHoldProgress(holdEngineRef.current.step(0, 'unavailable', false));
+    setSafetyInterruption(safetyMachineRef.current.getSnapshot());
+    setSessionSnapshot(snapshot);
+  }, []);
+
   const processFrame = useCallback(
     (
       landmarks: readonly PoseLandmark[],
@@ -289,6 +404,7 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
       );
 
       const calSnapshot = calibrationRef.current.update(landmarks);
+      const prevSafetyState = safetyMachineRef.current.getSnapshot().state;
       const safetySnapshot = safetyMachineRef.current.observeFrame(
         deltaMs,
         evalResult.overallFormStatus,
@@ -300,6 +416,18 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
         safetySnapshot.state !== 'active'
       );
 
+      if (prevSafetyState === 'active' && safetySnapshot.state === 'interrupted') {
+        sessionControllerRef.current.pause();
+        dispatchVoiceRule('safety_interruption', performance.now());
+      }
+
+      const canAccumulateHold = holdSnapshot.timerActive && safetySnapshot.state === 'active';
+      const tickRes = sessionControllerRef.current.tick(deltaMs, canAccumulateHold);
+
+      if (tickRes.poseChanged) {
+        syncAfterPoseTransition(tickRes.snapshot);
+      }
+
       renderLandmarksFrame(landmarks, videoW, videoH, 'contain', evalResult.evaluations);
 
       if (syncUiNow) {
@@ -310,9 +438,24 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
         setCalibration(calSnapshot);
         setHoldProgress(holdSnapshot);
         setSafetyInterruption(safetySnapshot);
+        setSessionSnapshot(tickRes.snapshot);
+
+        // Emit at most one prioritised bilingual voice cue on active session running frames
+        if (tickRes.snapshot.status === 'running' && safetySnapshot.state === 'active') {
+          if (evalResult.trackingQuality === 'tracking_lost') {
+            dispatchVoiceRule('tracking_low_visibility', performance.now());
+          } else {
+            const attentionRule =
+              evalResult.evaluations.find((e) => e.status === 'red') ??
+              evalResult.evaluations.find((e) => e.status === 'amber');
+            if (attentionRule) {
+              dispatchVoiceRule(attentionRule.jointName, performance.now());
+            }
+          }
+        }
       }
     },
-    [renderLandmarksFrame]
+    [dispatchVoiceRule, renderLandmarksFrame, syncAfterPoseTransition]
   );
 
   const ensureLandmarker = useCallback(async () => {
@@ -498,39 +641,120 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
     smootherRef.current.reset();
     holdEngineRef.current.reset();
     safetyMachineRef.current.resetForNewPose();
+    correctionQueueRef.current.clearAll();
+    cancelAllSpeech();
+    setActiveCaption(null);
     setHoldProgress(holdEngineRef.current.step(0, 'unavailable', false));
     setSafetyInterruption(safetyMachineRef.current.getSnapshot());
   }, []);
+
+  const startGuidedSession = useCallback(() => {
+    const next = sessionControllerRef.current.start();
+    setSessionSnapshot(next);
+  }, []);
+
+  const pauseGuidedSession = useCallback(() => {
+    const next = sessionControllerRef.current.pause();
+    cancelAllSpeech();
+    setSessionSnapshot(next);
+  }, []);
+
+  const resumeGuidedSession = useCallback(() => {
+    if (safetyMachineRef.current.getSnapshot().state !== 'active') return;
+    const next = sessionControllerRef.current.resume();
+    setSessionSnapshot(next);
+  }, []);
+
+  const skipGuidedPose = useCallback(() => {
+    const res = sessionControllerRef.current.skipPose();
+    syncAfterPoseTransition(res.snapshot);
+  }, [syncAfterPoseTransition]);
+
+  const nextGuidedPose = useCallback(() => {
+    const res = sessionControllerRef.current.nextPose();
+    syncAfterPoseTransition(res.snapshot);
+  }, [syncAfterPoseTransition]);
+
+  const prevGuidedPose = useCallback(() => {
+    const res = sessionControllerRef.current.previousPose();
+    syncAfterPoseTransition(res.snapshot);
+  }, [syncAfterPoseTransition]);
+
+  const stopGuidedSession = useCallback(() => {
+    const next = sessionControllerRef.current.stop();
+    correctionQueueRef.current.clearAll();
+    cancelAllSpeech();
+    setActiveCaption(null);
+    stopTracksAndLoop();
+    setSessionSnapshot(next);
+    setCameraStatus(supportsGetUserMedia() ? 'idle' : 'unsupported');
+  }, [stopTracksAndLoop]);
+
+  const switchSessionVariant = useCallback(
+    (variantSlug: string | null): { switched: boolean; reason?: string } => {
+      const res = sessionControllerRef.current.switchVariant(variantSlug);
+      if (!res.switched) return { switched: false, reason: res.reason };
+
+      activeVariantRef.current = res.snapshot.currentSlot.selectedVariant;
+      setActiveVariant(res.snapshot.currentSlot.selectedVariant);
+      smootherRef.current.reset();
+      holdEngineRef.current.reset();
+      setHoldProgress(holdEngineRef.current.step(0, 'unavailable', false));
+      setSessionSnapshot(res.snapshot);
+      correctionQueueRef.current.clearAll();
+      cancelAllSpeech();
+      dispatchVoiceRule('variant_switched', performance.now());
+      return { switched: true };
+    },
+    [dispatchVoiceRule]
+  );
 
   const triggerManualSafetyStop = useCallback(() => {
     const snap = safetyMachineRef.current.triggerInterruption(
       'user_pain_or_dizziness',
       activePoseRef.current
     );
+    const paused = sessionControllerRef.current.pause();
+    setSessionSnapshot(paused);
     setSafetyInterruption(snap);
-  }, []);
+    dispatchVoiceRule('safety_interruption', performance.now());
+  }, [dispatchVoiceRule]);
 
   const switchToOfferedVariant = useCallback(() => {
     const snap = safetyMachineRef.current.getSnapshot();
     if (snap.offeredVariant) {
+      sessionControllerRef.current.switchVariant(snap.offeredVariant.slug);
       activeVariantRef.current = snap.offeredVariant;
       setActiveVariant(snap.offeredVariant);
     }
     const resumed = safetyMachineRef.current.resumeExplicitly();
     smootherRef.current.reset();
+    holdEngineRef.current.reset();
+    setHoldProgress(holdEngineRef.current.step(0, 'unavailable', false));
     setSafetyInterruption(resumed);
-  }, []);
+    setSessionSnapshot(sessionControllerRef.current.getSnapshot());
+    correctionQueueRef.current.clearAll();
+    cancelAllSpeech();
+    dispatchVoiceRule('variant_switched', performance.now());
+  }, [dispatchVoiceRule]);
 
   const resumeAfterSafetyStop = useCallback(() => {
     const resumed = safetyMachineRef.current.resumeExplicitly();
     smootherRef.current.reset();
     setSafetyInterruption(resumed);
+    correctionQueueRef.current.clearAll();
+    cancelAllSpeech();
   }, []);
 
   const endSessionFromSafetyStop = useCallback(() => {
     const stopped = safetyMachineRef.current.endSessionFromStop();
+    const ended = sessionControllerRef.current.stop();
     stopTracksAndLoop();
+    correctionQueueRef.current.clearAll();
+    cancelAllSpeech();
+    setActiveCaption(null);
     setSafetyInterruption(stopped);
+    setSessionSnapshot(ended);
     setCameraStatus(supportsGetUserMedia() ? 'idle' : 'unsupported');
   }, [stopTracksAndLoop]);
 
@@ -566,9 +790,46 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
     [cameraStatus, startCamera]
   );
 
+  // Handle browser tab backgrounding cleanly: pause active session & cancel speech
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        const snap = sessionControllerRef.current.pause();
+        setSessionSnapshot(snap);
+        cancelAllSpeech();
+      }
+    };
+    const handlePageHide = () => {
+      cancelAllSpeech();
+      stopTracksAndLoop();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, [stopTracksAndLoop]);
+
+  // Countdown rest interval only while resting between poses
+  useEffect(() => {
+    if (sessionSnapshot.status !== 'resting') return undefined;
+    const timer = window.setInterval(() => {
+      const res = sessionControllerRef.current.tick(250, false);
+      if (res.poseChanged) {
+        syncAfterPoseTransition(res.snapshot);
+      } else {
+        setSessionSnapshot(res.snapshot);
+      }
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [sessionSnapshot.status, syncAfterPoseTransition]);
+
   useEffect(() => {
     return () => {
       stopTracksAndLoop();
+      cancelAllSpeech();
       if (landmarkerRef.current) {
         landmarkerRef.current.close();
         landmarkerRef.current = null;
@@ -602,6 +863,9 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
     stopFixtureReplay,
     activePose,
     activeVariant,
+    sessionSnapshot,
+    activeCaption,
+    lastSpeechStatus,
     jointEvaluations,
     overallFormStatus,
     trackingQuality,
@@ -609,6 +873,14 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
     holdProgress,
     safetyInterruption,
     selectActivePoseSlug,
+    startGuidedSession,
+    pauseGuidedSession,
+    resumeGuidedSession,
+    skipGuidedPose,
+    nextGuidedPose,
+    prevGuidedPose,
+    stopGuidedSession,
+    switchSessionVariant,
     triggerManualSafetyStop,
     switchToOfferedVariant,
     resumeAfterSafetyStop,

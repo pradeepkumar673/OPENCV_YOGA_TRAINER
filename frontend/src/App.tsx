@@ -12,8 +12,9 @@ import { OnboardingPage } from './pages/OnboardingPage';
 import { PoseLibraryPage } from './pages/PoseLibraryPage';
 import { SessionPage } from './pages/SessionPage';
 import { SessionPlannerPage } from './pages/SessionPlannerPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { SignInPage } from './pages/SignInPage';
-import { DashboardPage, HistoryPage, ReportPage, SettingsPage } from './pages/WorkflowRoutePages';
+import { DashboardPage, HistoryPage, ReportPage } from './pages/WorkflowRoutePages';
 import { useAuthStore } from './store/useAuthStore';
 import type { UiLanguage } from './theme/yogaCopy';
 

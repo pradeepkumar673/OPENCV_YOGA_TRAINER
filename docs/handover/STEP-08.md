@@ -1,0 +1,16 @@
+# Step 08 Handover — Session Player, Hold Timer, Correction Queue & Tamil/English Voice
+
+## Completed Deliverables
+
+- **Session Player & Correction Queue Core (`@yoga/shared`)**:
+  - [sessionPlayer.ts](file:///e:/projects/OPENCV_YOGA_TRAINER/packages/shared/src/sessionPlayer.ts) exported from [index.ts](file:///e:/projects/OPENCV_YOGA_TRAINER/packages/shared/src/index.ts):
+    - `CORRECTION_DICTIONARY` keyed by joint rule ID (`shoulder_level_balance`, `torso_upright_alignment`, `front_knee_bend`, `tracking_low_visibility`, `safety_interruption`, `variant_switched`, etc.) with verified English & Unicode Tamil text, severity, repeat cooldown, voice priority, and visual cue labels.
+    - `CorrectionQueueController` speaking one prioritized correction at a time, honoring per-rule cooldown & inter-utterance gaps, pre-empting on urgent safety interruptions, and cancelling stale utterances cleanly on pose/variant switches or stop.
+    - `GuidedSessionController` managing planned/starter pose slots (`slotsFromPlannedItems`, `buildDefaultGuidedSlots`), tracking `validHoldMs` separately from `wallClockMs`, pausing on invalid form/tracking loss/user pause/tab backgrounding, enforcing blocked-variant checks on `switchVariant`, and supporting Next / Prev / Skip / Stop.
+- **Web Speech API Adapter & Voice Settings (`@yoga/web`)**:
+  - [useVoiceStore.ts](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/store/useVoiceStore.ts) and [speechService.ts](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/audio/speechService.ts): `ta-IN`/`en-IN` locale voice matching, calm speech pacing, `speechSynthesis.cancel()` lifecycle control, and honest `voice_unavailable_fallback_text` captions when Tamil or Web Speech voices are absent on the device.
+  - [useCameraPoseStream.ts](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/hooks/useCameraPoseStream.ts), [CameraPoseStage.tsx](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/components/session/CameraPoseStage.tsx), [SessionPage.tsx](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/pages/SessionPage.tsx), [SessionPlannerPage.tsx](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/pages/SessionPlannerPage.tsx): Guided Session Player card, hold countdown coupled to verified tracking/form, live `aria-live="polite"` bilingual caption strip, End Session confirmation dialog, `visibilitychange`/`pagehide` pause + speech cancel, and safe easier-variant switcher.
+  - [SettingsPage.tsx](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/pages/SettingsPage.tsx) wired in [App.tsx](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/App.tsx): Language/Mute/Volume/Voice selector + **Test English Voice** / **Test Tamil (தமிழ்) Voice** with browser limitation disclosure.
+- **Tests & Docs**:
+  - Added [sessionPlayer.test.ts](file:///e:/projects/OPENCV_YOGA_TRAINER/packages/shared/test/sessionPlayer.test.ts), [SessionPlayerAndVoice.test.tsx](file:///e:/projects/OPENCV_YOGA_TRAINER/frontend/src/test/SessionPlayerAndVoice.test.tsx), and [session-player-and-voice.spec.ts](file:///e:/projects/OPENCV_YOGA_TRAINER/e2e/session-player-and-voice.spec.ts).
+  - Updated [ARCHITECTURE.md](file:///e:/projects/OPENCV_YOGA_TRAINER/docs/ARCHITECTURE.md) and [ROADMAP.md](file:///e:/projects/OPENCV_YOGA_TRAINER/docs/ROADMAP.md).

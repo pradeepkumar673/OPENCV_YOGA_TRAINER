@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Activity, CalendarClock, FileText, Settings, ShieldCheck } from 'lucide-react';
+import { Activity, CalendarClock, FileText, ShieldCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { type UiLanguage } from '../theme/yogaCopy';
 import { PageShell } from '../components/layout/PageShell';
@@ -90,24 +90,6 @@ export function HistoryPage(props: RouteProps) {
         title="No Recorded Sessions Yet"
         description="Session history and conservative next-session adjustments will populate after Step 10."
       />
-    </SanctuaryRouteFrame>
-  );
-}
-
-export function SettingsPage(props: RouteProps) {
-  return (
-    <SanctuaryRouteFrame
-      {...props}
-      badge="Steps 04 & 13 Target • Controls"
-      title="Preferences, Voice & Privacy Controls"
-      tamilTitle="அமைப்புகள் மற்றும் தனியுரிமை"
-      description="Manage Tamil/English voice settings, reduced motion, consent revocation, JSON data export, and account deletion."
-      icon={Settings}
-    >
-      <Alert variant="success" title="Local-First Vision Privacy">
-        Raw camera video is never uploaded or stored by default. Export and full account deletion
-        endpoints complete in Step 13.
-      </Alert>
     </SanctuaryRouteFrame>
   );
 }

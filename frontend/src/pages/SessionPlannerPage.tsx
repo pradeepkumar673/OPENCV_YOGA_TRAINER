@@ -351,7 +351,7 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
                             <code className="font-mono text-xs">{confirmedPlanId}</code>. Ready for
                             guided live session in Step 10.
                           </span>
-                          <Link to="/session">
+                          <Link to="/session" state={{ generatedPlan: plan }}>
                             <Button variant="primary" size="sm">
                               <Play className="h-4 w-4" aria-hidden="true" />
                               Open Session View

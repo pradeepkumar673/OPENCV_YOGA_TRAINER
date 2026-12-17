@@ -9,7 +9,7 @@
 | **05** | Yoga intelligence        | Pose library, condition metadata, variants and deterministic 15–20-minute session planner   | **Completed**                                    |
 | **06** | Vision foundation        | Live camera permissions, MediaPipe Pose Landmarker (33 landmarks) & skeleton overlay        | **Completed**                                    |
 | **07** | Posture intelligence     | Angle engine, smoothing, calibration, traffic-light feedback and safety interruptions       | **Completed**                                    |
-| **08** | Guided coaching          | Session player, hold timer, controls, easier variants and bilingual Tamil/English voice     | Pending                                          |
+| **08** | Guided coaching          | Session player, hold timer, controls, easier variants and bilingual Tamil/English voice     | **Completed**                                    |
 | **09** | Anatomy visualization    | Front/back human muscle anatomy SVG map & estimated pose-depth visual indicator             | Pending                                          |
 | **10** | Persistence & adaptation | Session persistence, pain logs, streaks and conservative adaptive progression               | Pending                                          |
 | **11** | Analytics & insights     | Dashboard, analytics, session history and responsive charts from real persisted data        | Pending                                          |

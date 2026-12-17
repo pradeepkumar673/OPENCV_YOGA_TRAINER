@@ -1,29 +1,37 @@
+import { useState } from 'react';
 import {
   Activity,
   Camera,
   CameraOff,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Eye,
   FlipHorizontal2,
+  Pause,
   Play,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
+  SkipForward,
   Sparkles,
   Square,
   SwitchCamera,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { STARTER_POSE_CATALOG } from '@yoga/shared';
 import {
   useCameraPoseStream,
   type UseCameraPoseStreamOptions,
 } from '../../hooks/useCameraPoseStream';
+import { useVoiceStore } from '../../store/useVoiceStore';
 import {
   SYNTHETIC_LANDMARK_SEQUENCES,
   type SyntheticLandmarkSequence,
 } from '../../vision/landmarkFixtures';
 import { MEDIAPIPE_ASSETS } from '../../vision/types';
-import { Alert, Badge, Button, Select } from '../ui';
+import { Alert, Badge, Button, Dialog, Select, useToast } from '../ui';
 
 const READINESS_BADGE_MAP: Record<
   string,
@@ -55,6 +63,16 @@ const FRAMING_TIPS = [
 ];
 
 export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
+  const { showToast } = useToast();
+  const [confirmEndOpen, setConfirmEndOpen] = useState(false);
+
+  const voiceMuted = useVoiceStore((s) => s.muted);
+  const voiceVolume = useVoiceStore((s) => s.volume);
+  const voiceLanguage = useVoiceStore((s) => s.voiceLanguage);
+  const setVoiceMuted = useVoiceStore((s) => s.setMuted);
+  const setVoiceVolume = useVoiceStore((s) => s.setVolume);
+  const setVoiceLanguage = useVoiceStore((s) => s.setVoiceLanguage);
+
   const {
     videoRef,
     canvasRef,
@@ -81,6 +99,9 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
     stopFixtureReplay,
     activePose,
     activeVariant,
+    sessionSnapshot,
+    activeCaption,
+    lastSpeechStatus,
     jointEvaluations,
     overallFormStatus,
     trackingQuality,
@@ -88,6 +109,14 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
     holdProgress,
     safetyInterruption,
     selectActivePoseSlug,
+    startGuidedSession,
+    pauseGuidedSession,
+    resumeGuidedSession,
+    skipGuidedPose,
+    nextGuidedPose,
+    prevGuidedPose,
+    stopGuidedSession,
+    switchSessionVariant,
     triggerManualSafetyStop,
     switchToOfferedVariant,
     resumeAfterSafetyStop,
@@ -105,12 +134,292 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
   const isRunningFixture = sourceMode === 'fixture_replay' && activeLoopCount > 0;
   const isLiveActive = sourceMode === 'live_camera' && cameraStatus === 'active';
 
+  const currentSlot = sessionSnapshot.currentSlot;
+  const isSessionPlaying =
+    sessionSnapshot.status === 'running' || sessionSnapshot.status === 'resting';
+
   return (
     <div className="space-y-6">
       <Alert variant="info" title="On-Device Privacy Guarantee">
         All webcam frames and 33 MediaPipe body landmarks stay 100% inside your browser memory. Raw
         video, snapshots, and raw landmark streams are never uploaded or logged.
       </Alert>
+
+      {/* Guided Session Player Header */}
+      <section
+        aria-label="Guided Session Player"
+        className="rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-5 text-[#211F1B] shadow-[5px_6px_0_rgba(170,137,80,0.45)]"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge surface="light" variant="moss">
+                Pose {sessionSnapshot.currentIndex + 1} of {sessionSnapshot.totalPoses}
+              </Badge>
+              <Badge surface="light" variant="gold">
+                {currentSlot.phase}
+              </Badge>
+              <Badge
+                surface="light"
+                variant={
+                  sessionSnapshot.status === 'completed'
+                    ? 'moss'
+                    : sessionSnapshot.status === 'stopped'
+                      ? 'vermilion'
+                      : sessionSnapshot.status === 'paused'
+                        ? 'gold'
+                        : 'blossom'
+                }
+              >
+                Session: {sessionSnapshot.status}
+              </Badge>
+            </div>
+            <h2 className="font-display mt-2 text-2xl font-bold text-[#14231B]">
+              {activePose.commonNameEn}{' '}
+              <span className="text-base font-normal text-[#A94C36]">
+                ({activePose.sanskritName})
+              </span>
+            </h2>
+            <p className="font-tamil text-xs font-medium text-[#5A5244]">
+              {activePose.commonNameTa}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 text-right">
+            <div>
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5A5244]">
+                Remaining Hold
+              </span>
+              <span className="font-numeric text-2xl font-bold text-[#14231B]">
+                {sessionSnapshot.status === 'resting'
+                  ? `Rest ${Math.ceil(sessionSnapshot.restRemainingMs / 1000)}s`
+                  : `${sessionSnapshot.poseRemainingSeconds}s`}
+              </span>
+            </div>
+            <div>
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5A5244]">
+                Valid Hold / Wall Clock
+              </span>
+              <span className="font-numeric text-sm font-bold text-[#294C36]">
+                {(currentSlot.validHoldMs / 1000).toFixed(1)}s /{' '}
+                {(currentSlot.wallClockMs / 1000).toFixed(1)}s
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Overall session progress bar */}
+        <div className="mt-3">
+          <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-[#5A5244]">
+            <span>{sessionSnapshot.sessionTitle}</span>
+            <span>{sessionSnapshot.progressPct}% overall hold progress</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[#E5D7B9]">
+            <div
+              className="h-full bg-[#294C36] transition-all duration-200"
+              style={{ width: `${sessionSnapshot.progressPct}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Instructions & Breathing Cue (EN/TA) */}
+        <div className="mt-4 grid gap-3 rounded-lg border border-[#AA8950]/35 bg-[#F2E9D5] p-3.5 text-xs sm:grid-cols-2">
+          <div>
+            <p className="font-bold text-[#14231B]">Posture Instructions</p>
+            <p className="mt-1 text-[#211F1B]">
+              {activeVariant ? activeVariant.instructionsEn : activePose.instructionsEn}
+            </p>
+            <p className="font-tamil mt-1 text-[#5A5244]">
+              {activeVariant ? activeVariant.instructionsTa : activePose.instructionsTa}
+            </p>
+          </div>
+          <div>
+            <p className="font-bold text-[#1C4731]">Breathing Guidance</p>
+            <p className="mt-1 text-[#211F1B]">{activePose.breathingCueEn}</p>
+            <p className="font-tamil mt-1 text-[#5A5244]">{activePose.breathingCueTa}</p>
+          </div>
+        </div>
+
+        {/* Player Controls & Safe Variant Switcher */}
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-[#AA8950]/25 pt-4">
+          <div className="flex flex-wrap gap-2">
+            {isSessionPlaying ? (
+              <Button variant="outline" surface="light" size="sm" onClick={pauseGuidedSession}>
+                <Pause className="h-4 w-4" aria-hidden="true" />
+                Pause Session
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={
+                  sessionSnapshot.status === 'completed' ||
+                  sessionSnapshot.status === 'stopped' ||
+                  safetyInterruption.state !== 'active'
+                }
+                onClick={
+                  sessionSnapshot.status === 'paused' ? resumeGuidedSession : startGuidedSession
+                }
+              >
+                <Play className="h-4 w-4" aria-hidden="true" />
+                {sessionSnapshot.status === 'paused' ? 'Resume Session' : 'Start Guided Session'}
+              </Button>
+            )}
+
+            <Button
+              variant="outline"
+              surface="light"
+              size="sm"
+              disabled={sessionSnapshot.currentIndex === 0}
+              onClick={prevGuidedPose}
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              Prev
+            </Button>
+
+            <Button
+              variant="outline"
+              surface="light"
+              size="sm"
+              disabled={sessionSnapshot.currentIndex >= sessionSnapshot.totalPoses - 1}
+              onClick={nextGuidedPose}
+            >
+              Next
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+
+            <Button
+              variant="outline"
+              surface="light"
+              size="sm"
+              disabled={
+                sessionSnapshot.status === 'completed' || sessionSnapshot.status === 'stopped'
+              }
+              onClick={skipGuidedPose}
+            >
+              <SkipForward className="h-4 w-4" aria-hidden="true" />
+              Skip Pose
+            </Button>
+
+            <Button
+              variant="destructive"
+              size="sm"
+              disabled={sessionSnapshot.status === 'stopped'}
+              onClick={() => setConfirmEndOpen(true)}
+            >
+              <Square className="h-3.5 w-3.5" aria-hidden="true" />
+              End Session
+            </Button>
+          </div>
+
+          <div className="min-w-[230px]">
+            <Select
+              surface="light"
+              label="Easier Variant for Active Pose"
+              value={activeVariant?.slug ?? ''}
+              onChange={(val) => {
+                const res = switchSessionVariant(val === '' ? null : val);
+                if (!res.switched && res.reason) {
+                  showToast(res.reason, 'error');
+                }
+              }}
+              options={[
+                { value: '', label: `Base: ${activePose.commonNameEn}` },
+                ...activePose.variants.map((v) => ({
+                  value: v.slug,
+                  label: `Variant: ${v.titleEn}`,
+                })),
+              ]}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Accessible Live Bilingual Voice Captions & Quick Controls */}
+      <section
+        aria-label="Live Bilingual Voice Guidance and Captions"
+        className="rounded-xl border-2 border-[#211F1B] bg-[#14231B] p-4 text-[#FAF6EC]"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <Badge variant={voiceMuted ? 'stone' : 'moss'}>
+              {voiceMuted
+                ? 'Voice Muted'
+                : `Voice: ${voiceLanguage === 'ta' ? 'தமிழ் (ta-IN)' : 'English'}`}
+            </Badge>
+            {lastSpeechStatus?.spoken ? (
+              <span className="text-[#cfe0c0]">
+                Speaking ({lastSpeechStatus.voiceName} · {lastSpeechStatus.voiceLang})
+              </span>
+            ) : (
+              <span className="text-[#e5c98f]">
+                {lastSpeechStatus?.notice ??
+                  'On-screen Tamil & English text captions always remain active alongside voice.'}
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setVoiceLanguage(voiceLanguage === 'en' ? 'ta' : 'en')}
+            >
+              Language: {voiceLanguage === 'en' ? 'English' : 'தமிழ்'}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              aria-pressed={voiceMuted}
+              onClick={() => setVoiceMuted(!voiceMuted)}
+            >
+              {voiceMuted ? (
+                <>
+                  <VolumeX className="h-4 w-4" aria-hidden="true" />
+                  Unmute
+                </>
+              ) : (
+                <>
+                  <Volume2 className="h-4 w-4" aria-hidden="true" />
+                  Mute
+                </>
+              )}
+            </Button>
+
+            <label className="flex items-center gap-1.5 text-xs text-[#C9D2C4]">
+              <span>Vol</span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.1}
+                aria-label="Voice guidance volume"
+                value={voiceVolume}
+                onChange={(e) => setVoiceVolume(Number(e.target.value))}
+                className="w-20 accent-[#AA8950]"
+              />
+            </label>
+          </div>
+        </div>
+
+        <div
+          aria-live="polite"
+          className="mt-3 rounded-lg border border-[#AA8950]/40 bg-[#0A130E] px-4 py-3 text-sm"
+        >
+          {activeCaption ? (
+            <div>
+              <p className="font-semibold text-[#FAF6EC]">{activeCaption.textEn}</p>
+              <p className="font-tamil mt-1 text-xs text-[#E9A6B7]">{activeCaption.textTa}</p>
+            </div>
+          ) : (
+            <p className="text-xs text-[#C9D2C4]">
+              Caption feed ready — one prioritized alignment cue will appear here cleanly when
+              needed without repetitive chatter.
+            </p>
+          )}
+        </div>
+      </section>
 
       {safetyInterruption.state === 'interrupted' && (
         <Alert variant="error" title="Safety Interruption — Practice Paused">
@@ -573,6 +882,23 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
           </div>
         </div>
       </div>
+
+      <Dialog
+        open={confirmEndOpen}
+        heading="End Guided Session?"
+        description="Your valid hold timer and speech feedback will stop cleanly."
+        cancelLabel="Keep Practicing"
+        confirmLabel="Confirm End Session"
+        confirmVariant="destructive"
+        onConfirm={() => stopGuidedSession()}
+        onClose={() => setConfirmEndOpen(false)}
+      >
+        <p className="text-xs text-[#211F1B]">
+          Current valid hold time:{' '}
+          <strong>{(sessionSnapshot.totalValidHoldMs / 1000).toFixed(1)}s</strong> across{' '}
+          <strong>{sessionSnapshot.totalPoses}</strong> planned poses.
+        </p>
+      </Dialog>
     </div>
   );
 }
