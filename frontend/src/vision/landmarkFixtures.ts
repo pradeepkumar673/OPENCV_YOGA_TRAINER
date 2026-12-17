@@ -65,7 +65,7 @@ function createBaseStandingLandmarks(
 }
 
 export interface SyntheticLandmarkSequence {
-  id: 'mountain-ready' | 'arm-raise-flow' | 'low-visibility-recovery';
+  id: 'mountain-ready' | 'arm-raise-flow' | 'low-visibility-recovery' | 'out-of-range-tilt';
   label: string;
   description: string;
   frames: LandmarkFrame[];
@@ -128,5 +128,30 @@ export const SYNTHETIC_LANDMARK_SEQUENCES: readonly SyntheticLandmarkSequence[] 
       landmarks: createBaseStandingLandmarks(0, idx < 4),
       note: idx < 4 ? 'Low visibility frames (expect caution readiness)' : 'Lighting restored',
     })),
+  },
+  {
+    id: 'out-of-range-tilt',
+    label: 'Synthetic Sequence: Deep Forward Lean (Out-of-Target Cue)',
+    description: 'Tests red outside-pose-target rule detection and hold timer pause.',
+    frames: Array.from({ length: 40 }, (_, idx) => {
+      const pts = createBaseStandingLandmarks(0, false);
+      // Lean left shoulder sharply forward relative to hip & ankle (acute <120 deg torso alignment)
+      pts[POSE_LANDMARK_INDEX.leftShoulder] = {
+        ...pts[POSE_LANDMARK_INDEX.leftShoulder]!,
+        x: 0.78,
+        y: 0.44,
+      };
+      pts[POSE_LANDMARK_INDEX.rightShoulder] = {
+        ...pts[POSE_LANDMARK_INDEX.rightShoulder]!,
+        x: 0.68,
+        y: 0.44,
+      };
+      return {
+        frameIndex: idx,
+        timestampMs: idx * 120,
+        landmarks: pts,
+        note: 'Deep forward lean outside gentle standing target range',
+      };
+    }),
   },
 ];

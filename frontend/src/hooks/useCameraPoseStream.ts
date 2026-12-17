@@ -1,4 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  CalibrationTracker,
+  evaluatePoseFrameConstraints,
+  HoldEligibilityEngine,
+  RollingAngleSmoother,
+  SafetyInterruptionStateMachine,
+  STARTER_POSE_CATALOG,
+  type CalibrationSnapshot,
+  type ConditionAngleOverlay,
+  type FormTrafficLight,
+  type HoldProgressSnapshot,
+  type JointRuleEvaluation,
+  type PoseDto,
+  type PoseVariantDto,
+  type SafetyInterruptionSnapshot,
+  type TrackingQuality,
+} from '@yoga/shared';
 import { evaluateFramingReadiness } from '../vision/framingReadiness';
 import {
   SYNTHETIC_LANDMARK_SEQUENCES,
@@ -75,6 +92,35 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
   const canvasCssSizeRef = useRef<{ width: number; height: number }>({ width: 640, height: 360 });
   const mirroredRef = useRef(true);
   const lastUiSyncRef = useRef(0);
+  const lastFrameTsRef = useRef(0);
+
+  const defaultPose =
+    STARTER_POSE_CATALOG.find((p) => p.slug === 'tadasana-mountain') ?? STARTER_POSE_CATALOG[0]!;
+  const [activePose, setActivePose] = useState<PoseDto>(defaultPose);
+  const [activeVariant, setActiveVariant] = useState<PoseVariantDto | null>(null);
+  const activePoseRef = useRef<PoseDto>(defaultPose);
+  const activeVariantRef = useRef<PoseVariantDto | null>(null);
+  const overlaysRef = useRef<readonly ConditionAngleOverlay[]>([]);
+
+  const smootherRef = useRef(
+    new RollingAngleSmoother({ windowSize: 6, resetAfterMissingFrames: 3 })
+  );
+  const calibrationRef = useRef(new CalibrationTracker(6));
+  const holdEngineRef = useRef(new HoldEligibilityEngine({ stabilityDelayMs: 500 }));
+  const safetyMachineRef = useRef(new SafetyInterruptionStateMachine({ redThresholdMs: 3500 }));
+
+  const [jointEvaluations, setJointEvaluations] = useState<JointRuleEvaluation[]>([]);
+  const [overallFormStatus, setOverallFormStatus] = useState<FormTrafficLight>('unavailable');
+  const [trackingQuality, setTrackingQuality] = useState<TrackingQuality>('tracking_lost');
+  const [calibration, setCalibration] = useState<CalibrationSnapshot>(() =>
+    new CalibrationTracker(6).update([])
+  );
+  const [holdProgress, setHoldProgress] = useState<HoldProgressSnapshot>(() =>
+    new HoldEligibilityEngine({ stabilityDelayMs: 500 }).step(0, 'unavailable', false)
+  );
+  const [safetyInterruption, setSafetyInterruption] = useState<SafetyInterruptionSnapshot>(() =>
+    new SafetyInterruptionStateMachine({ redThresholdMs: 3500 }).getSnapshot()
+  );
 
   const [cameraStatus, setCameraStatus] = useState<CameraStatus>(() =>
     supportsGetUserMedia() ? 'idle' : 'unsupported'
@@ -197,24 +243,76 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
       landmarks: readonly PoseLandmark[],
       videoW: number,
       videoH: number,
-      fitMode: 'cover' | 'contain'
+      fitMode: 'cover' | 'contain',
+      evaluations: readonly JointRuleEvaluation[] = []
     ) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      drawPoseSkeleton(ctx, landmarks, {
-        videoWidth: videoW,
-        videoHeight: videoH,
-        canvasCssWidth: canvasCssSizeRef.current.width,
-        canvasCssHeight: canvasCssSizeRef.current.height,
-        devicePixelRatio: dprRef.current,
-        mirrored: mirroredRef.current,
-        fitMode,
-      });
+      drawPoseSkeleton(
+        ctx,
+        landmarks,
+        {
+          videoWidth: videoW,
+          videoHeight: videoH,
+          canvasCssWidth: canvasCssSizeRef.current.width,
+          canvasCssHeight: canvasCssSizeRef.current.height,
+          devicePixelRatio: dprRef.current,
+          mirrored: mirroredRef.current,
+          fitMode,
+        },
+        undefined,
+        evaluations
+      );
     },
     []
+  );
+
+  const processFrame = useCallback(
+    (
+      landmarks: readonly PoseLandmark[],
+      deltaMs: number,
+      videoW: number,
+      videoH: number,
+      syncUiNow: boolean
+    ) => {
+      const evalResult = evaluatePoseFrameConstraints(
+        activePoseRef.current,
+        landmarks,
+        smootherRef.current,
+        {
+          activeVariant: activeVariantRef.current,
+          conditionOverlays: overlaysRef.current,
+        }
+      );
+
+      const calSnapshot = calibrationRef.current.update(landmarks);
+      const safetySnapshot = safetyMachineRef.current.observeFrame(
+        deltaMs,
+        evalResult.overallFormStatus,
+        activePoseRef.current
+      );
+      const holdSnapshot = holdEngineRef.current.step(
+        deltaMs,
+        evalResult.overallFormStatus,
+        safetySnapshot.state !== 'active'
+      );
+
+      renderLandmarksFrame(landmarks, videoW, videoH, 'contain', evalResult.evaluations);
+
+      if (syncUiNow) {
+        setReadiness(evaluateFramingReadiness(landmarks));
+        setJointEvaluations(evalResult.evaluations);
+        setOverallFormStatus(evalResult.overallFormStatus);
+        setTrackingQuality(evalResult.trackingQuality);
+        setCalibration(calSnapshot);
+        setHoldProgress(holdSnapshot);
+        setSafetyInterruption(safetySnapshot);
+      }
+    },
+    [renderLandmarksFrame]
   );
 
   const ensureLandmarker = useCallback(async () => {
@@ -299,6 +397,7 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
 
         let framesInWindow = 0;
         let windowStart = performance.now();
+        lastFrameTsRef.current = windowStart;
 
         const tick = (now: number) => {
           if (loopTokenRef.current !== myToken) return;
@@ -306,18 +405,20 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
           const activeVideo = videoRef.current;
           if (activeVideo && activeVideo.readyState >= 2) {
             const landmarks = handle ? handle.detectVideoFrame(activeVideo, now) : [];
-            renderLandmarksFrame(
+            const deltaMs = Math.max(16, now - (lastFrameTsRef.current || now));
+            lastFrameTsRef.current = now;
+            const shouldSync = now - lastUiSyncRef.current >= 160;
+            if (shouldSync) lastUiSyncRef.current = now;
+
+            processFrame(
               landmarks,
+              deltaMs,
               activeVideo.videoWidth || 1280,
               activeVideo.videoHeight || 720,
-              'contain'
+              shouldSync
             );
 
             framesInWindow += 1;
-            if (now - lastUiSyncRef.current >= 180) {
-              lastUiSyncRef.current = now;
-              setReadiness(evaluateFramingReadiness(landmarks));
-            }
             if (now - windowStart >= 1000) {
               setFpsEstimate(Math.round((framesInWindow * 1000) / Math.max(1, now - windowStart)));
               framesInWindow = 0;
@@ -339,8 +440,8 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
     [
       ensureLandmarker,
       facingMode,
+      processFrame,
       refreshDevices,
-      renderLandmarksFrame,
       selectedDeviceId,
       stopTracksAndLoop,
       syncCanvasBackingDimensions,
@@ -373,8 +474,7 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
           lastFrameAdvance = now;
           const frame = sequence.frames[frameCursor % sequence.frames.length]!;
           frameCursor += 1;
-          renderLandmarksFrame(frame.landmarks, 1280, 720, 'contain');
-          setReadiness(evaluateFramingReadiness(frame.landmarks));
+          processFrame(frame.landmarks, 120, 1280, 720, true);
           setFpsEstimate(8);
         }
         rafIdRef.current = requestAnimationFrame(stepFixture);
@@ -382,12 +482,62 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
 
       // Render first frame synchronously so UI updates immediately
       const first = sequence.frames[0]!;
-      renderLandmarksFrame(first.landmarks, 1280, 720, 'contain');
-      setReadiness(evaluateFramingReadiness(first.landmarks));
+      processFrame(first.landmarks, 120, 1280, 720, true);
       rafIdRef.current = requestAnimationFrame(stepFixture);
     },
-    [activeFixtureId, renderLandmarksFrame, stopTracksAndLoop, syncCanvasBackingDimensions]
+    [activeFixtureId, processFrame, stopTracksAndLoop, syncCanvasBackingDimensions]
   );
+
+  const selectActivePoseSlug = useCallback((slug: string) => {
+    const found = STARTER_POSE_CATALOG.find((p) => p.slug === slug);
+    if (!found) return;
+    activePoseRef.current = found;
+    activeVariantRef.current = null;
+    setActivePose(found);
+    setActiveVariant(null);
+    smootherRef.current.reset();
+    holdEngineRef.current.reset();
+    safetyMachineRef.current.resetForNewPose();
+    setHoldProgress(holdEngineRef.current.step(0, 'unavailable', false));
+    setSafetyInterruption(safetyMachineRef.current.getSnapshot());
+  }, []);
+
+  const triggerManualSafetyStop = useCallback(() => {
+    const snap = safetyMachineRef.current.triggerInterruption(
+      'user_pain_or_dizziness',
+      activePoseRef.current
+    );
+    setSafetyInterruption(snap);
+  }, []);
+
+  const switchToOfferedVariant = useCallback(() => {
+    const snap = safetyMachineRef.current.getSnapshot();
+    if (snap.offeredVariant) {
+      activeVariantRef.current = snap.offeredVariant;
+      setActiveVariant(snap.offeredVariant);
+    }
+    const resumed = safetyMachineRef.current.resumeExplicitly();
+    smootherRef.current.reset();
+    setSafetyInterruption(resumed);
+  }, []);
+
+  const resumeAfterSafetyStop = useCallback(() => {
+    const resumed = safetyMachineRef.current.resumeExplicitly();
+    smootherRef.current.reset();
+    setSafetyInterruption(resumed);
+  }, []);
+
+  const endSessionFromSafetyStop = useCallback(() => {
+    const stopped = safetyMachineRef.current.endSessionFromStop();
+    stopTracksAndLoop();
+    setSafetyInterruption(stopped);
+    setCameraStatus(supportsGetUserMedia() ? 'idle' : 'unsupported');
+  }, [stopTracksAndLoop]);
+
+  const resetCalibration = useCallback(() => {
+    calibrationRef.current.reset();
+    setCalibration(calibrationRef.current.update([]));
+  }, []);
 
   const stopFixtureReplay = useCallback(() => {
     stopTracksAndLoop();
@@ -450,5 +600,19 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
     selectCameraDevice,
     startFixtureReplay,
     stopFixtureReplay,
+    activePose,
+    activeVariant,
+    jointEvaluations,
+    overallFormStatus,
+    trackingQuality,
+    calibration,
+    holdProgress,
+    safetyInterruption,
+    selectActivePoseSlug,
+    triggerManualSafetyStop,
+    switchToOfferedVariant,
+    resumeAfterSafetyStop,
+    endSessionFromSafetyStop,
+    resetCalibration,
   };
 }

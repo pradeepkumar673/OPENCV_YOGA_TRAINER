@@ -1,3 +1,4 @@
+export * from './biomechanics.js';
 export * from './health.js';
 export * from './intake.js';
 export * from './planner.js';

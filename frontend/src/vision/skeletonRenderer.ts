@@ -1,3 +1,4 @@
+import type { JointRuleEvaluation } from '@yoga/shared';
 import {
   isValidLandmark,
   landmarkVisibilityScore,
@@ -80,11 +81,48 @@ export function transformNormalizedLandmarkToCanvas(
   };
 }
 
+function edgeColorForStatus(status: JointRuleEvaluation['status'] | undefined): string {
+  if (status === 'green') return 'rgba(143, 180, 116, 0.96)'; // Moss Sage Green
+  if (status === 'amber') return 'rgba(229, 201, 143, 0.96)'; // Amber Gold
+  if (status === 'red') return 'rgba(224, 109, 83, 0.98)'; // Vermilion Red (rule breach only)
+  if (status === 'unavailable') return 'rgba(148, 163, 184, 0.6)'; // Neutral muted slate (never red!)
+  return 'rgba(229, 201, 143, 0.55)';
+}
+
+function buildSegmentColorMap(
+  evaluations: readonly JointRuleEvaluation[]
+): Map<string, JointRuleEvaluation['status']> {
+  const map = new Map<string, JointRuleEvaluation['status']>();
+  const rank: Record<JointRuleEvaluation['status'], number> = {
+    unavailable: 0,
+    green: 1,
+    amber: 2,
+    red: 3,
+  };
+
+  const assignEdge = (u: number, v: number, status: JointRuleEvaluation['status']) => {
+    const key = u < v ? `${u}:${v}` : `${v}:${u}`;
+    const existing = map.get(key);
+    if (!existing || rank[status] > rank[existing]) {
+      map.set(key, status);
+    }
+  };
+
+  for (const ev of evaluations) {
+    if (!ev.landmarkIndices) continue;
+    const [a, b, c] = ev.landmarkIndices;
+    assignEdge(a, b, ev.status);
+    assignEdge(b, c, ev.status);
+  }
+  return map;
+}
+
 export function drawPoseSkeleton(
   ctx: CanvasRenderingContext2D,
   landmarks: readonly PoseLandmark[],
   geometry: VideoRenderGeometry,
-  connections: readonly LandmarkConnection[] = POSE_SKELETON_CONNECTIONS
+  connections: readonly LandmarkConnection[] = POSE_SKELETON_CONNECTIONS,
+  evaluations: readonly JointRuleEvaluation[] = []
 ): { drawnJoints: number; drawnSegments: number } {
   const dpr = Math.max(
     1,
@@ -106,6 +144,8 @@ export function drawPoseSkeleton(
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
+  const edgeColors = buildSegmentColorMap(evaluations);
+
   // Draw bone connections
   for (const conn of connections) {
     const fromLm = landmarks[conn.start];
@@ -121,9 +161,13 @@ export function drawPoseSkeleton(
     const toPt = transformNormalizedLandmarkToCanvas(toLm!, geometry);
     if (!fromPt || !toPt) continue;
 
+    const edgeKey =
+      conn.start < conn.end ? `${conn.start}:${conn.end}` : `${conn.end}:${conn.start}`;
+    const edgeStatus = edgeColors.get(edgeKey);
+
     ctx.beginPath();
-    ctx.strokeStyle = 'rgba(229, 201, 143, 0.9)'; // Sacred Gold segment cue
-    ctx.lineWidth = 3 * dpr;
+    ctx.strokeStyle = edgeColorForStatus(edgeStatus);
+    ctx.lineWidth = (edgeStatus ? 4 : 2.5) * dpr;
     ctx.moveTo(fromPt.x, fromPt.y);
     ctx.lineTo(toPt.x, toPt.y);
     ctx.stroke();

@@ -122,6 +122,7 @@ export type PoseCategory = z.infer<typeof PoseCategorySchema>;
 export type DifficultyTier = z.infer<typeof DifficultyTierSchema>;
 export type ConditionSuitability = z.infer<typeof ConditionSuitabilitySchema>;
 export type PoseDto = z.infer<typeof PoseDtoSchema>;
+export type PoseConstraintDto = z.infer<typeof PoseConstraintDtoSchema>;
 export type PoseVariantDto = z.infer<typeof PoseVariantDtoSchema>;
 export type HealthConditionDto = z.infer<typeof HealthConditionDtoSchema>;
 export type CreatePoseAdminInput = z.infer<typeof CreatePoseAdminInputSchema>;
