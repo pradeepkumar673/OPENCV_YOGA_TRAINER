@@ -1,3 +1,4 @@
+export * from './analytics.js';
 export * from './anatomy.js';
 export * from './biomechanics.js';
 export * from './health.js';

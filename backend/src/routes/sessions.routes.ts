@@ -15,6 +15,8 @@ import {
   updateOwnedPainLog,
 } from '../services/ownership.js';
 import {
+  getOwnedDashboardSummary,
+  getOwnedDashboardTrends,
   getOwnedSessionById,
   listOwnedSessions,
   logSessionSafetyEvent,
@@ -63,7 +65,7 @@ export function createSessionsRouter(
 
   router.get('/', async (req: AuthenticatedRequest, res, next) => {
     try {
-      const result = await listOwnedSessions(prisma!, req.auth!.userId);
+      const result = await listOwnedSessions(prisma!, req.auth!.userId, req.query);
       res.status(200).json({ data: result });
     } catch (err) {
       next(err);
@@ -267,6 +269,24 @@ export function createProgressRouter(
   const requireDb = makeRequireDb(prisma);
 
   router.use(requireDb, requireAuth);
+
+  router.get('/summary', async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const summary = await getOwnedDashboardSummary(prisma!, req.auth!.userId, req.query);
+      res.status(200).json({ data: summary });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/trends', async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const trends = await getOwnedDashboardTrends(prisma!, req.auth!.userId, req.query);
+      res.status(200).json({ data: trends });
+    } catch (err) {
+      next(err);
+    }
+  });
 
   router.patch('/preference', async (req: AuthenticatedRequest, res, next) => {
     try {

@@ -8,14 +8,20 @@ import type {
 } from '@prisma/client';
 import {
   computeDailyStreak,
+  computeDashboardAnalytics,
   CreateSafetyEventInputSchema,
+  DashboardQuerySchema,
   evaluateAdaptiveProgression,
   PROGRESSION_RULE_VERSION,
   resolveSafeTimezone,
+  SessionFilterQuerySchema,
   StartSessionInputSchema,
+  toLocalDateKey,
   TransitionSessionInputSchema,
   UpdateProgressPreferenceInputSchema,
   type AdaptiveProgressionSessionSample,
+  type AnalyticsPainLogInput,
+  type AnalyticsSessionInput,
 } from '@yoga/shared';
 import { z } from 'zod';
 import { assertSafetyGateEligible } from './intake.service.js';
@@ -481,9 +487,20 @@ export async function logSessionSafetyEvent(
   return { safetyEvent: event, progressState, progressionDecision: decision };
 }
 
-export async function listOwnedSessions(prisma: PrismaClient, userId: string) {
+export async function listOwnedSessions(prisma: PrismaClient, userId: string, rawQuery?: unknown) {
+  const parsedFilters = SessionFilterQuerySchema.safeParse(rawQuery ?? {});
+  if (!parsedFilters.success) {
+    throw new ValidationError('Invalid session filter query.', parsedFilters.error.issues);
+  }
+  const filters = parsedFilters.data;
+  const tz = resolveSafeTimezone(filters.timezone);
+
   const sessions = await prisma.session.findMany({
-    where: { userId, deletedAt: null },
+    where: {
+      userId,
+      deletedAt: null,
+      ...(filters.status ? { status: filters.status as SessionStatus } : {}),
+    },
     orderBy: { startedAt: 'desc' },
     include: {
       sessionPoses: {
@@ -500,12 +517,44 @@ export async function listOwnedSessions(prisma: PrismaClient, userId: string) {
     },
   });
 
+  const filteredSessions = sessions.filter((s) => {
+    if (!filters.from && !filters.to) return true;
+    const localDay = toLocalDateKey(s.startedAt, tz);
+    if (filters.from && localDay < filters.from) return false;
+    if (filters.to && localDay > filters.to) return false;
+    return true;
+  });
+
+  const planIds = [
+    ...new Set(
+      filteredSessions
+        .map((s) => s.sessionPlanId)
+        .filter((id): id is string => typeof id === 'string' && id.length > 0)
+    ),
+  ];
+
+  const planTitleMap = new Map<string, string>();
+  if (planIds.length > 0 && typeof prisma.sessionPlan?.findMany === 'function') {
+    const plans = await prisma.sessionPlan.findMany({
+      where: { id: { in: planIds }, userId, deletedAt: null },
+      select: { id: true, title: true },
+    });
+    for (const pl of plans) {
+      planTitleMap.set(pl.id, pl.title);
+    }
+  }
+
+  const enrichedSessions = filteredSessions.map((s) => ({
+    ...s,
+    sessionPlanTitle: s.sessionPlanId ? (planTitleMap.get(s.sessionPlanId) ?? null) : null,
+  }));
+
   const progressState =
     typeof prisma.progressState?.findUnique === 'function'
       ? await prisma.progressState.findUnique({ where: { userId } })
       : null;
 
-  return { sessions, progressState };
+  return { sessions: enrichedSessions, progressState };
 }
 
 export async function getOwnedSessionById(
@@ -622,4 +671,145 @@ export async function updateOwnedProgressPreference(
   });
 
   return updated;
+}
+
+async function computeOwnedDashboardCore(prisma: PrismaClient, userId: string, rawQuery?: unknown) {
+  const parsed = DashboardQuerySchema.safeParse(rawQuery ?? {});
+  if (!parsed.success) {
+    throw new ValidationError('Invalid dashboard query parameters.', parsed.error.issues);
+  }
+  const { range, timezone } = parsed.data;
+
+  const [sessions, painLogs, progressState] = await Promise.all([
+    prisma.session.findMany({
+      where: { userId, deletedAt: null },
+      orderBy: { startedAt: 'desc' },
+      include: {
+        safetyEvents: { where: { deletedAt: null } },
+      },
+    }),
+    prisma.painLog.findMany({
+      where: { userId, deletedAt: null },
+      orderBy: { loggedAt: 'desc' },
+    }),
+    typeof prisma.progressState?.findUnique === 'function'
+      ? prisma.progressState.findUnique({ where: { userId } })
+      : Promise.resolve(null),
+  ]);
+
+  const sessionSamples: AnalyticsSessionInput[] = sessions.map((s) => ({
+    id: s.id,
+    status: s.status as AnalyticsSessionInput['status'],
+    startedAt: s.startedAt,
+    endedAt: s.endedAt,
+    timezone: s.timezone,
+    plannedPoseCount: s.plannedPoseCount,
+    completedPoseCount: s.completedPoseCount,
+    totalWallClockSeconds: s.totalWallClockSeconds,
+    totalValidHoldSeconds: s.totalValidHoldSeconds,
+    trackingCoveragePct: s.trackingCoveragePct ?? null,
+    overallFormScore: s.overallFormScore ?? null,
+    postWorseningSymptoms: Boolean(s.postWorseningSymptoms),
+    safetyEventCount: Array.isArray((s as { safetyEvents?: unknown[] }).safetyEvents)
+      ? (s as { safetyEvents: unknown[] }).safetyEvents.length
+      : 0,
+  }));
+
+  const painSamples: AnalyticsPainLogInput[] = painLogs.map((p) => ({
+    id: p.id,
+    sessionId: p.sessionId,
+    timing: p.timing as AnalyticsPainLogInput['timing'],
+    painRating: p.painRating,
+    bodyArea: p.bodyArea,
+    loggedAt: p.loggedAt,
+  }));
+
+  const analytics = computeDashboardAnalytics({
+    sessions: sessionSamples,
+    painLogs: painSamples,
+    range,
+    timezone,
+  });
+
+  return { analytics, progressState };
+}
+
+export async function getOwnedDashboardSummary(
+  prisma: PrismaClient,
+  userId: string,
+  rawQuery?: unknown
+) {
+  const { analytics, progressState } = await computeOwnedDashboardCore(prisma, userId, rawQuery);
+
+  const [profile, latestIntake, latestPlan] = await Promise.all([
+    typeof prisma.userProfile?.findFirst === 'function'
+      ? prisma.userProfile.findFirst({
+          where: { id: userId, deletedAt: null },
+        })
+      : Promise.resolve(null),
+    typeof prisma.healthIntake?.findFirst === 'function'
+      ? prisma.healthIntake.findFirst({
+          where: { userId, status: 'submitted', deletedAt: null },
+          orderBy: { submittedAt: 'desc' },
+        })
+      : Promise.resolve(null),
+    typeof prisma.sessionPlan?.findFirst === 'function'
+      ? prisma.sessionPlan.findFirst({
+          where: { userId, deletedAt: null },
+          orderBy: { createdAt: 'desc' },
+        })
+      : Promise.resolve(null),
+  ]);
+
+  const rawReasons = latestIntake?.safetyGateReasons;
+  const safetyGateReasons = Array.isArray(rawReasons)
+    ? rawReasons.filter((r): r is string => typeof r === 'string')
+    : [];
+  const rawConditions = latestIntake?.selectedConditions;
+  const selectedConditions = Array.isArray(rawConditions)
+    ? rawConditions.filter((c): c is string => typeof c === 'string')
+    : [];
+
+  return {
+    analytics,
+    progressState,
+    context: {
+      primaryGoal: latestIntake?.primaryGoal ?? profile?.primaryGoal ?? null,
+      selectedConditions,
+      currentPainRating: latestIntake?.currentPainRating ?? null,
+      isPregnant: Boolean(latestIntake?.isPregnant),
+      isPostSurgery: Boolean(latestIntake?.isPostSurgery),
+      clinicianClearanceConfirmed: Boolean(latestIntake?.clinicianClearanceConfirmed),
+      safetyGateStatus: latestIntake?.safetyGateStatus ?? 'unassessed',
+      safetyGateReasons,
+      intakeSubmittedAt: latestIntake?.submittedAt?.toISOString() ?? null,
+      latestPlan: latestPlan
+        ? {
+            id: latestPlan.id,
+            title: latestPlan.title,
+            status: latestPlan.status,
+            plannerVersion: latestPlan.plannerVersion,
+            targetDurationMin: latestPlan.targetDurationMin,
+            actualDurationMin: latestPlan.actualDurationMin,
+            blockedReason: latestPlan.blockedReason,
+            createdAt: latestPlan.createdAt.toISOString(),
+          }
+        : null,
+    },
+  };
+}
+
+export async function getOwnedDashboardTrends(
+  prisma: PrismaClient,
+  userId: string,
+  rawQuery?: unknown
+) {
+  const { analytics } = await computeOwnedDashboardCore(prisma, userId, rawQuery);
+  return {
+    range: analytics.range,
+    timezoneUsed: analytics.timezoneUsed,
+    painTrend: analytics.painTrend,
+    formTrend: analytics.formTrend,
+    definitions: analytics.definitions,
+  };
 }

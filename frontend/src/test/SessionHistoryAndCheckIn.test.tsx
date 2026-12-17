@@ -267,7 +267,9 @@ describe('Step 10 Post-Session Check-In & Session History UI', () => {
         const method = init?.method ?? 'GET';
         const body = init?.body ? JSON.parse(String(init.body)) : undefined;
 
-        if (url.endsWith('/api/sessions') && method === 'GET') {
+        const pathname = new URL(url, 'http://localhost').pathname;
+
+        if (pathname === '/api/sessions' && method === 'GET') {
           return new Response(JSON.stringify({ data: { sessions, progressState } }), {
             status: 200,
             headers: { 'Content-Type': 'application/json' },

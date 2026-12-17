@@ -61,6 +61,8 @@ MediaPipe Pose Landmarker estimates 33 approximate 2D/3D body landmarks from a s
 - **Deterministic Conservative Adaptive Progression (`PROGRESSION_RULE_VERSION = '1.0.0'`):**
   - Upgrades (`restorative -> gentle -> moderate`) require `>= 2` consecutive clean `completed` sessions with zero safety events, non-worsening pain, `trackingCoveragePct >= 60%`, and `overallFormScore >= 70%`. A lower pain rating alone never triggers an upgrade.
   - Rising pain, new/worsening symptoms, or any safety interruption automatically suppresses upgrades (`progressionLockedBySafety`) and may step down difficulty or recommend rest; users can also lower difficulty or hold steady at any time without inferring medical recovery or diagnosis.
+- **Dashboard & Trend Honesty (Step 11):**
+  - All dashboard overview metrics, pain trends, and form/coverage charts query persisted caller-scoped data only, expose sample counts and clear definitions (`N/A` when missing), preserve `null` gaps (`connectNulls={false}` in Recharts) rather than connecting missing sessions with synthetic lines, and never claim causal clinical improvement.
 
 ---
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   CalendarClock,
   Download,
+  ExternalLink,
   Flame,
   Pencil,
   Plus,
@@ -10,6 +11,7 @@ import {
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { PROGRESSION_RULE_VERSION, type PainLogDto } from '@yoga/shared';
 import {
   createPainLogApi,
@@ -81,9 +83,16 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
   const [editPainNotes, setEditPainNotes] = useState('');
   const [savingPainEdit, setSavingPainEdit] = useState(false);
 
+  // Session list filters (status & local calendar date range)
+  const [statusFilter, setStatusFilter] = useState<string>('');
+  const [fromDateFilter, setFromDateFilter] = useState<string>('');
+  const [toDateFilter, setToDateFilter] = useState<string>('');
+
   // Confirm delete session dialog
   const [deleteTargetSessionId, setDeleteTargetSessionId] = useState<string | null>(null);
   const [deletingSession, setDeletingSession] = useState(false);
+
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
   const loadAll = useCallback(async () => {
     if (!accessToken) {
@@ -92,7 +101,12 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
     }
     try {
       const [sessionRes, painRes] = await Promise.all([
-        listSessionsApi(accessToken, markSessionExpired),
+        listSessionsApi(accessToken, markSessionExpired, {
+          status: statusFilter || undefined,
+          from: fromDateFilter || undefined,
+          to: toDateFilter || undefined,
+          timezone,
+        }),
         listPainLogsApi(accessToken, markSessionExpired),
       ]);
       setSessions(sessionRes.sessions);
@@ -104,14 +118,19 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
     } finally {
       setLoading(false);
     }
-  }, [accessToken, markSessionExpired]);
+  }, [accessToken, fromDateFilter, markSessionExpired, statusFilter, timezone, toDateFilter]);
 
   useEffect(() => {
     let active = true;
     if (!accessToken) return undefined;
 
     Promise.all([
-      listSessionsApi(accessToken, markSessionExpired),
+      listSessionsApi(accessToken, markSessionExpired, {
+        status: statusFilter || undefined,
+        from: fromDateFilter || undefined,
+        to: toDateFilter || undefined,
+        timezone,
+      }),
       listPainLogsApi(accessToken, markSessionExpired),
     ])
       .then(([sessionRes, painRes]) => {
@@ -132,7 +151,7 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
     return () => {
       active = false;
     };
-  }, [accessToken, markSessionExpired]);
+  }, [accessToken, fromDateFilter, markSessionExpired, statusFilter, timezone, toDateFilter]);
 
   async function handlePreferenceAction(action: 'keep_current' | 'reduce_difficulty') {
     if (!accessToken) return;
@@ -412,9 +431,57 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
 
               {/* Recorded Sessions */}
               <div className="space-y-4">
-                <h2 className="font-display text-2xl font-bold text-[#14231B]">
-                  Recorded Sessions ({sessions.length})
-                </h2>
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <h2 className="font-display text-2xl font-bold text-[#14231B]">
+                    Recorded Sessions ({sessions.length})
+                  </h2>
+
+                  <div className="flex flex-wrap items-end gap-3">
+                    <div className="min-w-[165px]">
+                      <Select
+                        surface="light"
+                        label="Filter Status"
+                        value={statusFilter}
+                        onChange={(val) => {
+                          setLoading(true);
+                          setStatusFilter(val);
+                        }}
+                        options={[
+                          { value: '', label: 'All statuses' },
+                          { value: 'completed', label: 'Completed' },
+                          { value: 'stopped_safety', label: 'Safety Stopped' },
+                          { value: 'abandoned', label: 'Ended Early' },
+                          { value: 'paused', label: 'Paused' },
+                          { value: 'in_progress', label: 'In Progress' },
+                        ]}
+                      />
+                    </div>
+                    <div>
+                      <Input
+                        surface="light"
+                        type="date"
+                        label="From Date"
+                        value={fromDateFilter}
+                        onChange={(e) => {
+                          setLoading(true);
+                          setFromDateFilter(e.target.value);
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <Input
+                        surface="light"
+                        type="date"
+                        label="To Date"
+                        value={toDateFilter}
+                        onChange={(e) => {
+                          setLoading(true);
+                          setToDateFilter(e.target.value);
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
 
                 {sessions.length === 0 ? (
                   <EmptyState
@@ -440,6 +507,11 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
                                 <Badge surface="light" variant="stone">
                                   Rule v{session.ruleVersion}
                                 </Badge>
+                                {session.sessionPlanTitle && (
+                                  <Badge surface="light" variant="gold">
+                                    Plan: {session.sessionPlanTitle}
+                                  </Badge>
+                                )}
                                 <span className="text-xs text-[#5A5244]">
                                   {new Date(session.startedAt).toLocaleString()} ({session.timezone}
                                   )
@@ -476,14 +548,22 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
                               </div>
                             </div>
 
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => setDeleteTargetSessionId(session.id)}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                              Delete Session
-                            </Button>
+                            <div className="flex flex-wrap gap-2">
+                              <Link to={`/history/${session.id}`}>
+                                <Button variant="outline" surface="light" size="sm">
+                                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                                  View Detail
+                                </Button>
+                              </Link>
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => setDeleteTargetSessionId(session.id)}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                Delete Session
+                              </Button>
+                            </div>
                           </div>
 
                           {session.postWorseningSymptoms && (

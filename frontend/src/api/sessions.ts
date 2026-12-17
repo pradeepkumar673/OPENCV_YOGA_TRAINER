@@ -2,8 +2,13 @@ import type {
   AdaptiveProgressionDecision,
   CreatePainLogInput,
   CreateSafetyEventInput,
+  DashboardAnalyticsResult,
+  DashboardMetricDefinitions,
+  DashboardRange,
   DifficultyTier,
+  FormTrendPoint,
   PainLogDto,
+  PainTrendPoint,
   SafetyEventType,
   StartSessionInput,
   StreakCalculationResult,
@@ -33,6 +38,15 @@ export interface PersistedSessionPoseDto {
     slug: string;
     titleEn: string;
   } | null;
+  performanceMetrics?: Array<{
+    id: string;
+    greenPercent: number;
+    amberPercent: number;
+    redPercent: number;
+    avgAngleDeg: number | null;
+    estimatedDepthRatio: number | null;
+    lowVisibilityRatio: number;
+  }>;
 }
 
 export interface PersistedSafetyEventDto {
@@ -47,6 +61,7 @@ export interface PersistedSessionDetail {
   id: string;
   userId: string;
   sessionPlanId: string | null;
+  sessionPlanTitle?: string | null;
   status: 'in_progress' | 'paused' | 'completed' | 'stopped_safety' | 'abandoned';
   ruleVersion: string;
   timezone: string;
@@ -146,18 +161,51 @@ export async function recordSafetyEventApi(
   });
 }
 
+export interface SessionListFilters {
+  status?: string;
+  from?: string;
+  to?: string;
+  timezone?: string;
+}
+
 export async function listSessionsApi(
   accessToken?: string | null,
-  onUnauthorized?: () => void
+  onUnauthorized?: () => void,
+  filters?: SessionListFilters
 ): Promise<{ sessions: PersistedSessionDetail[]; progressState: ProgressStateDto | null }> {
+  const params = new URLSearchParams();
+  if (filters?.status) params.set('status', filters.status);
+  if (filters?.from) params.set('from', filters.from);
+  if (filters?.to) params.set('to', filters.to);
+  if ((filters?.from || filters?.to) && filters?.timezone) {
+    params.set('timezone', filters.timezone);
+  }
+  const qs = params.toString();
+  const path = qs ? `/api/sessions?${qs}` : '/api/sessions';
   const res = await apiRequest<{
     data: { sessions: PersistedSessionDetail[]; progressState: ProgressStateDto | null };
-  }>('/api/sessions', {
+  }>(path, {
     method: 'GET',
     accessToken,
     onUnauthorized,
   });
   return res.data;
+}
+
+export async function getSessionByIdApi(
+  sessionId: string,
+  accessToken?: string | null,
+  onUnauthorized?: () => void
+): Promise<PersistedSessionDetail> {
+  const res = await apiRequest<{ data: { session: PersistedSessionDetail } }>(
+    `/api/sessions/${sessionId}`,
+    {
+      method: 'GET',
+      accessToken,
+      onUnauthorized,
+    }
+  );
+  return res.data.session;
 }
 
 export async function deleteSessionApi(
@@ -240,4 +288,74 @@ export async function updateProgressPreferenceApi(
     }
   );
   return res.data.progressState;
+}
+
+export interface DashboardContextDto {
+  primaryGoal: string | null;
+  selectedConditions: string[];
+  currentPainRating: number | null;
+  isPregnant: boolean;
+  isPostSurgery: boolean;
+  clinicianClearanceConfirmed: boolean;
+  safetyGateStatus: string;
+  safetyGateReasons: string[];
+  intakeSubmittedAt: string | null;
+  latestPlan: {
+    id: string;
+    title: string;
+    status: string;
+    plannerVersion: string;
+    targetDurationMin: number;
+    actualDurationMin: number;
+    blockedReason: string | null;
+    createdAt: string;
+  } | null;
+}
+
+export interface DashboardSummaryResponse {
+  analytics: DashboardAnalyticsResult;
+  progressState: ProgressStateDto | null;
+  context: DashboardContextDto;
+}
+
+export interface DashboardTrendsResponse {
+  range: DashboardRange;
+  timezoneUsed: string;
+  painTrend: PainTrendPoint[];
+  formTrend: FormTrendPoint[];
+  definitions: DashboardMetricDefinitions;
+}
+
+export async function fetchDashboardSummaryApi(
+  params: { range: DashboardRange; timezone: string },
+  accessToken?: string | null,
+  onUnauthorized?: () => void
+): Promise<DashboardSummaryResponse> {
+  const qs = new URLSearchParams({
+    range: params.range,
+    timezone: params.timezone,
+  }).toString();
+  const res = await apiRequest<{ data: DashboardSummaryResponse }>(`/api/progress/summary?${qs}`, {
+    method: 'GET',
+    accessToken,
+    onUnauthorized,
+  });
+  return res.data;
+}
+
+export async function fetchDashboardTrendsApi(
+  params: { range: DashboardRange; timezone: string },
+  accessToken?: string | null,
+  onUnauthorized?: () => void
+): Promise<DashboardTrendsResponse> {
+  const qs = new URLSearchParams({
+    range: params.range,
+    timezone: params.timezone,
+  }).toString();
+  const res = await apiRequest<{ data: DashboardTrendsResponse }>(`/api/progress/trends?${qs}`, {
+    method: 'GET',
+    accessToken,
+    onUnauthorized,
+  });
+  return res.data;
 }

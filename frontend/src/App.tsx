@@ -6,16 +6,18 @@ import { SanctuaryIntroProvider } from './components/fx/SanctuaryIntro';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { ToastProvider } from './components/ui/Toast';
 import { AssessmentPage } from './pages/AssessmentPage';
+import { DashboardPage } from './pages/DashboardPage';
 import { DesignSystemPage } from './pages/DesignSystemPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { LandingPage } from './pages/LandingPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { PoseLibraryPage } from './pages/PoseLibraryPage';
+import { SessionDetailPage } from './pages/SessionDetailPage';
 import { SessionPage } from './pages/SessionPage';
 import { SessionPlannerPage } from './pages/SessionPlannerPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SignInPage } from './pages/SignInPage';
-import { DashboardPage, ReportPage } from './pages/WorkflowRoutePages';
+import { ReportPage } from './pages/WorkflowRoutePages';
 import { useAuthStore } from './store/useAuthStore';
 import type { UiLanguage } from './theme/yogaCopy';
 
@@ -92,6 +94,14 @@ export function App() {
                   element={
                     <ProtectedRoute>
                       <HistoryPage language={language} onToggleLanguage={toggleLanguage} />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/history/:id"
+                  element={
+                    <ProtectedRoute>
+                      <SessionDetailPage language={language} onToggleLanguage={toggleLanguage} />
                     </ProtectedRoute>
                   }
                 />

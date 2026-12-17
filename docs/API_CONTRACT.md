@@ -93,6 +93,12 @@ Requires authenticated session plus `admin` or `clinical_reviewer` role (`403 FO
 - Full ownership-checked CRUD for pre/post/standalone `0–10` pain logs (`404 NOT_FOUND` across accounts).
 - `PATCH /api/progress/preference` lets the user explicitly choose `keep_current` or `reduce_difficulty` (`moderate -> gentle -> restorative`) at any time.
 
+#### `GET /api/progress/summary`, `GET /api/progress/trends` & Filtered `GET /api/sessions` (Authenticated — Implemented in Step 11)
+
+- `GET /api/progress/summary?range=7d|30d|90d|all&timezone=...`: Computes caller-scoped KPI metrics (completed sessions, weekly consistency, current/best streaks, sample-counted form consistency & tracking coverage, total practice time, safety events, recent sessions), pain/form trend series, metric definitions, and caller intake/plan gate context (`safetyGateStatus`, `blockedReason`).
+- `GET /api/progress/trends?range=...&timezone=...`: Validates range (`400 VALIDATION_ERROR` on invalid range) and returns user-entered pre/post/check-in pain trends and session form/coverage trends with `null` gaps preserved (never interpolated).
+- `GET /api/sessions?status=...&from=YYYY-MM-DD&to=YYYY-MM-DD&timezone=...`: Filters caller sessions cleanly and attaches owned `sessionPlanTitle`.
+
 ### Standard Error Envelope (All Endpoints)
 
 ```json
@@ -118,6 +124,6 @@ Endpoints below are locked by the product specification and will be implemented 
 | **Step 05** | Pose Library          | `GET /api/poses`, `GET /api/poses/:slug`, `GET /api/poses/:slug/variants`, `GET /api/conditions`, `POST/PUT /api/admin/poses` (Implemented)                                                                                       |
 | **Step 05** | Session Planner       | `POST /api/plans/preview`, `POST /api/plans`, `GET /api/plans`, `GET /api/plans/:id` (Implemented)                                                                                                                                |
 | **Step 10** | Sessions & Logs       | `POST/GET /api/sessions`, `GET/PATCH/DELETE /api/sessions/:id`, `POST /api/sessions/:id/complete`, `POST /api/sessions/:id/safety-events`, `GET/POST/PATCH/DELETE /api/pain-logs`, `PATCH /api/progress/preference` (Implemented) |
-| **Step 11** | Progress & Analytics  | `GET /api/progress/summary`, `GET /api/progress/trends`                                                                                                                                                                           |
+| **Step 11** | Progress & Analytics  | `GET /api/progress/summary`, `GET /api/progress/trends`, filtered `GET /api/sessions` (Implemented)                                                                                                                               |
 | **Step 12** | Explanations & Report | `POST /api/ai/explain`, `POST /api/reports/wellness-pdf`, `GET /api/reports/:id`                                                                                                                                                  |
 | **Step 13** | Privacy Controls      | `GET /api/privacy/export`, `DELETE /api/privacy/account`                                                                                                                                                                          |

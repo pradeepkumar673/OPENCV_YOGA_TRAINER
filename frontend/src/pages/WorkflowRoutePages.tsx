@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Activity, FileText, ShieldCheck } from 'lucide-react';
+import { FileText, ShieldCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { type UiLanguage } from '../theme/yogaCopy';
 import { PageShell } from '../components/layout/PageShell';
@@ -54,25 +54,6 @@ function SanctuaryRouteFrame({
 interface RouteProps {
   language: UiLanguage;
   onToggleLanguage: () => void;
-}
-
-export function DashboardPage(props: RouteProps) {
-  return (
-    <SanctuaryRouteFrame
-      {...props}
-      badge="Step 11 Target • Analytics"
-      title="Wellness Progress Dashboard"
-      tamilTitle="முன்னேற்றப் பலகை"
-      description="Consistency streaks, pain trend, form quality summary, and conservative progression history powered by persisted sessions."
-      icon={Activity}
-    >
-      <EmptyState
-        surface="light"
-        title="Live Analytics Activate in Step 11"
-        description="Real persisted streaks, pain trends, and Recharts visualizations will appear here once session logging is connected."
-      />
-    </SanctuaryRouteFrame>
-  );
 }
 
 export function ReportPage(props: RouteProps) {
