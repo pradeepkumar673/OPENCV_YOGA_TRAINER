@@ -56,7 +56,11 @@ MediaPipe Pose Landmarker estimates 33 approximate 2D/3D body landmarks from a s
 
 - During every live session, **Pause** and **Stop Session** controls remain immediately accessible.
 - Users are explicitly instructed to stop immediately upon experiencing new or worsening sharp pain, tingling, dizziness, chest discomfort, or breathlessness.
-- Safety interruptions or rising post-session pain ratings automatically suppress difficulty upgrades and trigger conservative downward intensity/variant adjustments.
+- Post-session `0–10` pain check-ins and worsening-symptom flags are persisted **only** after explicit user confirmation (`postPainCheckConfirmed: true`), never auto-saved on close or background cancel.
+- Daily streaks count **completed** sessions only (deduplicated per local calendar day in the user's configured timezone), so `abandoned` or `stopped_safety` sessions never create misleading streak inflation.
+- **Deterministic Conservative Adaptive Progression (`PROGRESSION_RULE_VERSION = '1.0.0'`):**
+  - Upgrades (`restorative -> gentle -> moderate`) require `>= 2` consecutive clean `completed` sessions with zero safety events, non-worsening pain, `trackingCoveragePct >= 60%`, and `overallFormScore >= 70%`. A lower pain rating alone never triggers an upgrade.
+  - Rising pain, new/worsening symptoms, or any safety interruption automatically suppresses upgrades (`progressionLockedBySafety`) and may step down difficulty or recommend rest; users can also lower difficulty or hold steady at any time without inferring medical recovery or diagnosis.
 
 ---
 

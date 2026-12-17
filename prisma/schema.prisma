@@ -483,20 +483,26 @@ model SessionPlan {
 }
 
 model Session {
-  id                 String        @id @default(uuid()) @db.Uuid
-  userId             String        @db.Uuid
-  sessionPlanId      String?       @db.Uuid
-  status             SessionStatus @default(in_progress)
-  startedAt          DateTime      @default(now())
-  endedAt            DateTime?
-  completedPoseCount Int           @default(0)
-  plannedPoseCount   Int           @default(0)
-  overallFormScore   Float?
-  isDemoSeed         Boolean       @default(false)
-  notes              String?       @db.VarChar(400)
-  deletedAt          DateTime?
-  createdAt          DateTime      @default(now())
-  updatedAt          DateTime      @updatedAt
+  id                     String        @id @default(uuid()) @db.Uuid
+  userId                 String        @db.Uuid
+  sessionPlanId          String?       @db.Uuid
+  status                 SessionStatus @default(in_progress)
+  ruleVersion            String        @default("1.0.0") @db.VarChar(32)
+  timezone               String        @default("UTC") @db.VarChar(64)
+  startedAt              DateTime      @default(now())
+  endedAt                DateTime?
+  completedPoseCount     Int           @default(0)
+  plannedPoseCount       Int           @default(0)
+  totalWallClockSeconds  Int           @default(0)
+  totalValidHoldSeconds  Int           @default(0)
+  trackingCoveragePct    Float?
+  overallFormScore       Float?
+  postWorseningSymptoms  Boolean?
+  isDemoSeed             Boolean       @default(false)
+  notes                  String?       @db.VarChar(400)
+  deletedAt              DateTime?
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
 
   user         UserProfile   @relation(fields: [userId], references: [id], onDelete: Cascade)
   sessionPlan  SessionPlan?  @relation(fields: [sessionPlanId], references: [id], onDelete: SetNull)
@@ -514,10 +520,11 @@ model SessionPose {
   poseId         String            @db.Uuid
   variantId      String?           @db.Uuid
   sequenceOrder  Int
-  phase          SessionPhase
-  plannedSeconds Int
-  actualSeconds  Int               @default(0)
-  status         SessionPoseStatus @default(pending)
+  phase            SessionPhase
+  plannedSeconds   Int
+  actualSeconds    Int               @default(0)
+  validHoldSeconds Int               @default(0)
+  status           SessionPoseStatus @default(pending)
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 

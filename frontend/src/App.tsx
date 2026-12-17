@@ -7,6 +7,7 @@ import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { ToastProvider } from './components/ui/Toast';
 import { AssessmentPage } from './pages/AssessmentPage';
 import { DesignSystemPage } from './pages/DesignSystemPage';
+import { HistoryPage } from './pages/HistoryPage';
 import { LandingPage } from './pages/LandingPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { PoseLibraryPage } from './pages/PoseLibraryPage';
@@ -14,7 +15,7 @@ import { SessionPage } from './pages/SessionPage';
 import { SessionPlannerPage } from './pages/SessionPlannerPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SignInPage } from './pages/SignInPage';
-import { DashboardPage, HistoryPage, ReportPage } from './pages/WorkflowRoutePages';
+import { DashboardPage, ReportPage } from './pages/WorkflowRoutePages';
 import { useAuthStore } from './store/useAuthStore';
 import type { UiLanguage } from './theme/yogaCopy';
 

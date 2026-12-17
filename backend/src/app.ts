@@ -25,6 +25,11 @@ import {
   type AdminResolver,
 } from './routes/poses.routes.js';
 import { createSafetyRulesRouter } from './routes/safetyRules.routes.js';
+import {
+  createPainLogsRouter,
+  createProgressRouter,
+  createSessionsRouter,
+} from './routes/sessions.routes.js';
 import { createProfileResolver } from './services/ownership.js';
 
 export interface CreateAppOptions {
@@ -80,6 +85,9 @@ export function createApp({
     '/api/admin/poses',
     createAdminPosesRouter({ prisma, requireAuth, supabaseAdmin, isAdminResolver })
   );
+  app.use('/api/sessions', createSessionsRouter(prisma, requireAuth));
+  app.use('/api/pain-logs', createPainLogsRouter(prisma, requireAuth));
+  app.use('/api/progress', createProgressRouter(prisma, requireAuth));
   app.use('/api', createPlanningGateRouter(prisma, requireAuth));
 
   app.use((_req, res) => {

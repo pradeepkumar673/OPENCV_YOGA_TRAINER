@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Activity, CalendarClock, FileText, ShieldCheck } from 'lucide-react';
+import { Activity, FileText, ShieldCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { type UiLanguage } from '../theme/yogaCopy';
 import { PageShell } from '../components/layout/PageShell';
@@ -70,25 +70,6 @@ export function DashboardPage(props: RouteProps) {
         surface="light"
         title="Live Analytics Activate in Step 11"
         description="Real persisted streaks, pain trends, and Recharts visualizations will appear here once session logging is connected."
-      />
-    </SanctuaryRouteFrame>
-  );
-}
-
-export function HistoryPage(props: RouteProps) {
-  return (
-    <SanctuaryRouteFrame
-      {...props}
-      badge="Step 10 Target • Logs"
-      title="Session History & Pain Logs"
-      tamilTitle="பயிற்சி மற்றும் வலி பதிவுகள்"
-      description="Chronological record of completed sessions, pre/post pain ratings, and any safety-stop events."
-      icon={CalendarClock}
-    >
-      <EmptyState
-        surface="light"
-        title="No Recorded Sessions Yet"
-        description="Session history and conservative next-session adjustments will populate after Step 10."
       />
     </SanctuaryRouteFrame>
   );

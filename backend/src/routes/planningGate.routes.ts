@@ -2,7 +2,6 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import type { PrismaClient } from '@prisma/client';
 import { ApiErrorResponseSchema } from '@yoga/shared';
 import type { AuthenticatedRequest } from '../middleware/auth.js';
-import { assertSafetyGateEligible } from '../services/intake.service.js';
 import {
   createAndConfirmPlan,
   getOwnedPlanById,
@@ -67,22 +66,6 @@ export function createPlanningGateRouter(
     try {
       const plan = await getOwnedPlanById(prisma!, req.auth!.userId, String(req.params.id ?? ''));
       res.status(200).json({ data: { plan } });
-    } catch (err) {
-      next(err);
-    }
-  });
-
-  router.post('/sessions', requireDb, requireAuth, async (req: AuthenticatedRequest, res, next) => {
-    try {
-      await assertSafetyGateEligible(prisma!, req.auth!.userId);
-      res.status(501).json(
-        ApiErrorResponseSchema.parse({
-          error: {
-            code: 'SESSION_RUNNER_PENDING_STEP_10',
-            message: 'Safety gate passed. Session persistence activates in Step 10.',
-          },
-        })
-      );
     } catch (err) {
       next(err);
     }

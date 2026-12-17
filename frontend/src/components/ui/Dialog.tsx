@@ -10,6 +10,7 @@ export interface DialogProps {
   confirmLabel?: string;
   confirmVariant?: 'primary' | 'destructive';
   size?: 'md' | 'lg';
+  autoCloseOnConfirm?: boolean;
   onConfirm?: () => void;
   onClose: () => void;
   children?: ReactNode;
@@ -23,6 +24,7 @@ export function Dialog({
   confirmLabel = 'Confirm',
   confirmVariant = 'primary',
   size = 'md',
+  autoCloseOnConfirm = true,
   onConfirm,
   onClose,
   children,
@@ -31,6 +33,11 @@ export function Dialog({
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return undefined;
@@ -41,7 +48,7 @@ export function Dialog({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
       }
     };
 
@@ -50,7 +57,7 @@ export function Dialog({
       window.removeEventListener('keydown', onKeyDown);
       previousFocusRef.current?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -105,7 +112,9 @@ export function Dialog({
               size="sm"
               onClick={() => {
                 onConfirm();
-                onClose();
+                if (autoCloseOnConfirm) {
+                  onClose();
+                }
               }}
             >
               {confirmLabel}

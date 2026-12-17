@@ -80,9 +80,18 @@ Requires authenticated session plus `admin` or `clinical_reviewer` role (`403 FO
 - Returns `status: 'cannot_build_plan'` (and `422 CANNOT_BUILD_PLAN` on `POST /api/plans`) when eligible catalog content is insufficient rather than padding with unsuitable poses.
 - `GET /api/plans` and `GET /api/plans/:id` enforce strict caller ownership (`userId = req.auth.userId`, returning `404 PLAN_NOT_FOUND` for other users' plans).
 
-#### `POST /api/sessions` (Safety-Gated — Pending Step 10)
+#### `POST /api/sessions`, `GET /api/sessions`, `GET /api/sessions/:id`, `PATCH /api/sessions/:id`, `POST /api/sessions/:id/complete`, `POST /api/sessions/:id/safety-events`, `DELETE /api/sessions/:id` (Authenticated & Safety-Gated — Implemented in Step 10)
 
-Enforces `assertSafetyGateEligible` server-side (`403` when blocked); currently returns `501 SESSION_RUNNER_PENDING_STEP_10` until Step 10 activates live session persistence.
+- `POST /api/sessions` enforces `assertSafetyGateEligible` first (`403 SAFETY_GATE_BLOCKED` / `403 CONSENT_REQUIRED`), starts an owned `in_progress` session with ordered `SessionPose` rows (`variantId`, `plannedSeconds`), optional `pre_session` `PainLog`, `timezone`, and `ruleVersion`.
+- `PATCH /api/sessions/:id` & `POST /api/sessions/:id/complete` persist terminal/intermediate session lifecycles (`in_progress`, `paused`, `completed`, `stopped_safety`, `abandoned`), `totalWallClockSeconds`, `totalValidHoldSeconds`, `trackingCoveragePct`, `overallFormScore`, `postWorseningSymptoms`, `SessionPose` outcomes, `PosePerformanceMetric`, and `SafetyEvent` rows.
+- Post-session `PainLog` rows (`0–10` intake scale) are saved **only** when `postPainCheckConfirmed: true` is explicitly sent.
+- Recomputes timezone-aware daily streaks (deduplicating same-day completions and counting only `completed` sessions) and deterministic conservative progression (`PROGRESSION_RULE_VERSION = '1.0.0'`).
+- `GET /api/sessions`, `GET /api/sessions/:id`, and `DELETE /api/sessions/:id` enforce strict caller ownership (`404 NOT_FOUND` for other users).
+
+#### `GET|POST /api/pain-logs`, `GET|PATCH|DELETE /api/pain-logs/:id` & `PATCH /api/progress/preference` (Authenticated — Implemented in Step 10)
+
+- Full ownership-checked CRUD for pre/post/standalone `0–10` pain logs (`404 NOT_FOUND` across accounts).
+- `PATCH /api/progress/preference` lets the user explicitly choose `keep_current` or `reduce_difficulty` (`moderate -> gentle -> restorative`) at any time.
 
 ### Standard Error Envelope (All Endpoints)
 
@@ -102,13 +111,13 @@ Enforces `assertSafetyGateEligible` server-side (`403` when blocked); currently 
 
 Endpoints below are locked by the product specification and will be implemented in their respective steps:
 
-| Step        | Route Group           | Endpoints                                                                                                                                                             |
-| :---------- | :-------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Step 04** | Auth & Profile        | `GET /api/me`, `PUT /api/me/onboarding`, `PUT /api/me/consent`, `DELETE /api/me`                                                                                      |
-| **Step 04** | Intake & Safety Gate  | `GET /api/intake/current`, `PUT /api/intake/draft`, `POST /api/intake/submit`                                                                                         |
-| **Step 05** | Pose Library          | `GET /api/poses`, `GET /api/poses/:slug`, `GET /api/poses/:slug/variants`, `GET /api/conditions`, `POST/PUT /api/admin/poses` (Implemented)                           |
-| **Step 05** | Session Planner       | `POST /api/plans/preview`, `POST /api/plans`, `GET /api/plans`, `GET /api/plans/:id` (Implemented)                                                                    |
-| **Step 10** | Sessions & Logs       | `POST /api/sessions`, `GET /api/sessions`, `GET /api/sessions/:id`, `PATCH /api/sessions/:id/complete`, `POST /api/sessions/:id/safety-events`, `POST /api/pain-logs` |
-| **Step 11** | Progress & Analytics  | `GET /api/progress/summary`, `GET /api/progress/trends`                                                                                                               |
-| **Step 12** | Explanations & Report | `POST /api/ai/explain`, `POST /api/reports/wellness-pdf`, `GET /api/reports/:id`                                                                                      |
-| **Step 13** | Privacy Controls      | `GET /api/privacy/export`, `DELETE /api/privacy/account`                                                                                                              |
+| Step        | Route Group           | Endpoints                                                                                                                                                                                                                         |
+| :---------- | :-------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Step 04** | Auth & Profile        | `GET /api/me`, `PUT /api/me/onboarding`, `PUT /api/me/consent`, `DELETE /api/me`                                                                                                                                                  |
+| **Step 04** | Intake & Safety Gate  | `GET /api/intake/current`, `PUT /api/intake/draft`, `POST /api/intake/submit`                                                                                                                                                     |
+| **Step 05** | Pose Library          | `GET /api/poses`, `GET /api/poses/:slug`, `GET /api/poses/:slug/variants`, `GET /api/conditions`, `POST/PUT /api/admin/poses` (Implemented)                                                                                       |
+| **Step 05** | Session Planner       | `POST /api/plans/preview`, `POST /api/plans`, `GET /api/plans`, `GET /api/plans/:id` (Implemented)                                                                                                                                |
+| **Step 10** | Sessions & Logs       | `POST/GET /api/sessions`, `GET/PATCH/DELETE /api/sessions/:id`, `POST /api/sessions/:id/complete`, `POST /api/sessions/:id/safety-events`, `GET/POST/PATCH/DELETE /api/pain-logs`, `PATCH /api/progress/preference` (Implemented) |
+| **Step 11** | Progress & Analytics  | `GET /api/progress/summary`, `GET /api/progress/trends`                                                                                                                                                                           |
+| **Step 12** | Explanations & Report | `POST /api/ai/explain`, `POST /api/reports/wellness-pdf`, `GET /api/reports/:id`                                                                                                                                                  |
+| **Step 13** | Privacy Controls      | `GET /api/privacy/export`, `DELETE /api/privacy/account`                                                                                                                                                                          |

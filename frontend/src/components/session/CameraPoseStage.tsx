@@ -20,11 +20,19 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { STARTER_POSE_CATALOG } from '@yoga/shared';
+import {
+  PROGRESSION_RULE_VERSION,
+  STARTER_POSE_CATALOG,
+  type AdaptiveProgressionDecision,
+  type StreakCalculationResult,
+  type TransitionSessionInput,
+} from '@yoga/shared';
+import { completeSessionApi, startSessionApi, transitionSessionApi } from '../../api/sessions';
 import {
   useCameraPoseStream,
   type UseCameraPoseStreamOptions,
 } from '../../hooks/useCameraPoseStream';
+import { useAuthStore } from '../../store/useAuthStore';
 import { useVoiceStore } from '../../store/useVoiceStore';
 import {
   SYNTHETIC_LANDMARK_SEQUENCES,
@@ -65,8 +73,27 @@ const FRAMING_TIPS = [
 
 export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
   const { showToast } = useToast();
+  const accessToken = useAuthStore((s) => s.accessToken);
+  const markSessionExpired = useAuthStore((s) => s.markSessionExpired);
   const [confirmEndOpen, setConfirmEndOpen] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<'all' | 'camera' | 'anatomy'>('all');
+  const [persistedSessionId, setPersistedSessionId] = useState<string | null>(null);
+  const [prePainRating, setPrePainRating] = useState(2);
+  const [checkInOpen, setCheckInOpen] = useState(false);
+  const [checkInTargetStatus, setCheckInTargetStatus] = useState<
+    'completed' | 'stopped_safety' | 'abandoned'
+  >('completed');
+  const [postPainRating, setPostPainRating] = useState(2);
+  const [postPainNotes, setPostPainNotes] = useState('');
+  const [postWorseningSymptoms, setPostWorseningSymptoms] = useState(false);
+  const [savingCheckIn, setSavingCheckIn] = useState(false);
+  const [checkInError, setCheckInError] = useState<string | null>(null);
+  const [savedSummary, setSavedSummary] = useState<{
+    savedPainLog: boolean;
+    status: string;
+    streak: StreakCalculationResult | null;
+    decision: AdaptiveProgressionDecision | null;
+  } | null>(null);
 
   const voiceMuted = useVoiceStore((s) => s.muted);
   const voiceVolume = useVoiceStore((s) => s.volume);
@@ -140,6 +167,181 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
   const currentSlot = sessionSnapshot.currentSlot;
   const isSessionPlaying =
     sessionSnapshot.status === 'running' || sessionSnapshot.status === 'resting';
+
+  function buildPoseOutcomes(): TransitionSessionInput['poseOutcomes'] {
+    const coverageRatio = Math.max(0, Math.min(1, holdProgress.coveragePct / 100));
+    const consistency = holdProgress.descriptiveConsistencyScore ?? 0;
+    return sessionSnapshot.slots.map((slot) => ({
+      poseSlug: slot.pose.slug,
+      variantSlug: slot.selectedVariant?.slug ?? null,
+      sequenceOrder: slot.sequenceOrder,
+      phase: slot.phase,
+      plannedSeconds: Math.max(10, Math.min(600, slot.plannedHoldSeconds)),
+      wallClockSeconds: Math.max(0, Math.round(slot.wallClockMs / 1000)),
+      validHoldSeconds: Math.max(0, Math.round(slot.validHoldMs / 1000)),
+      status: slot.completed
+        ? 'completed'
+        : slot.skipped
+          ? 'skipped'
+          : checkInTargetStatus === 'stopped_safety'
+            ? 'stopped_safety'
+            : 'pending',
+      greenPercent: Math.max(0, Math.min(100, consistency)),
+      amberPercent: Math.max(0, Math.min(100, 100 - consistency)),
+      redPercent: 0,
+      avgAngleDeg: null,
+      estimatedDepthRatio: depthProxy.smoothedDepth,
+      lowVisibilityRatio: Number((1 - coverageRatio).toFixed(2)),
+    }));
+  }
+
+  function handleStartOrResume() {
+    if (sessionSnapshot.status === 'paused') {
+      resumeGuidedSession();
+      return;
+    }
+
+    setSavedSummary(null);
+    setCheckInError(null);
+    startGuidedSession();
+
+    if (!accessToken) {
+      return;
+    }
+
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    void startSessionApi(
+      {
+        timezone,
+        ruleVersion: PROGRESSION_RULE_VERSION,
+        prePainRating,
+        poses: sessionSnapshot.slots.map((slot) => ({
+          poseSlug: slot.pose.slug,
+          variantSlug: slot.selectedVariant?.slug ?? null,
+          sequenceOrder: slot.sequenceOrder,
+          phase: slot.phase,
+          plannedSeconds: Math.max(10, Math.min(600, slot.plannedHoldSeconds)),
+        })),
+      },
+      accessToken,
+      markSessionExpired
+    )
+      .then((created) => {
+        setPersistedSessionId(created.id);
+      })
+      .catch((err) => {
+        const message =
+          err instanceof Error ? err.message : 'Unable to persist session start on server.';
+        showToast('Session running locally — server sync notice: ' + message, 'warning');
+      });
+  }
+
+  function openPostSessionCheckIn(targetStatus: 'completed' | 'stopped_safety' | 'abandoned') {
+    setCheckInTargetStatus(targetStatus);
+    setPostPainRating(prePainRating);
+    setPostPainNotes('');
+    setPostWorseningSymptoms(targetStatus === 'stopped_safety');
+    setCheckInError(null);
+    setCheckInOpen(true);
+  }
+
+  async function handleSavePostSessionCheckIn(confirmPainSave: boolean) {
+    setSavingCheckIn(true);
+    setCheckInError(null);
+
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const payload: TransitionSessionInput = {
+      status: checkInTargetStatus,
+      timezone,
+      ruleVersion: PROGRESSION_RULE_VERSION,
+      totalWallClockSeconds: Math.max(0, Math.round(sessionSnapshot.totalWallClockMs / 1000)),
+      totalValidHoldSeconds: Math.max(0, Math.round(sessionSnapshot.totalValidHoldMs / 1000)),
+      trackingCoveragePct: holdProgress.coveragePct,
+      overallFormScore: holdProgress.descriptiveConsistencyScore,
+      notes: postPainNotes.trim() || undefined,
+      poseOutcomes: buildPoseOutcomes(),
+      safetyEvents:
+        checkInTargetStatus === 'stopped_safety'
+          ? [
+              {
+                poseSlug: activePose.slug,
+                eventType: 'user_stopped_pain',
+                severity: 'hard_stop',
+                details:
+                  safetyInterruption.stopInstructionEn ||
+                  'User stopped session via pain/dizziness safety control.',
+              },
+            ]
+          : [],
+      postPainCheckConfirmed: confirmPainSave,
+      ...(confirmPainSave
+        ? {
+            postPainRating,
+            postPainNotes: postPainNotes.trim() || undefined,
+            postWorseningSymptoms,
+          }
+        : { postWorseningSymptoms }),
+    };
+
+    if (!accessToken) {
+      setSavingCheckIn(false);
+      setCheckInOpen(false);
+      setSavedSummary({
+        savedPainLog: false,
+        status: checkInTargetStatus,
+        streak: null,
+        decision: null,
+      });
+      showToast(
+        confirmPainSave
+          ? 'Sign in to store your post-session check-in in history. Local session ended safely.'
+          : 'Session ended locally without saving a pain entry.',
+        'info'
+      );
+      return;
+    }
+
+    try {
+      let targetSessionId = persistedSessionId;
+      if (!targetSessionId) {
+        const started = await startSessionApi(
+          {
+            timezone,
+            ruleVersion: PROGRESSION_RULE_VERSION,
+            prePainRating,
+          },
+          accessToken,
+          markSessionExpired
+        );
+        targetSessionId = started.id;
+        setPersistedSessionId(started.id);
+      }
+
+      const result =
+        checkInTargetStatus === 'completed'
+          ? await completeSessionApi(targetSessionId, payload, accessToken, markSessionExpired)
+          : await transitionSessionApi(targetSessionId, payload, accessToken, markSessionExpired);
+
+      setSavedSummary({
+        savedPainLog: Boolean(result.postPainLog),
+        status: result.session.status,
+        streak: result.streak,
+        decision: result.progressionDecision,
+      });
+      setPersistedSessionId(null);
+      setCheckInOpen(false);
+      showToast(
+        result.postPainLog
+          ? 'Session and confirmed pain check-in saved.'
+          : 'Session summary saved (pain log skipped).',
+        'success'
+      );
+    } catch (err) {
+      setCheckInError(err instanceof Error ? err.message : 'Unable to save session check-in.');
+    } finally {
+      setSavingCheckIn(false);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -260,9 +462,7 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
                   sessionSnapshot.status === 'stopped' ||
                   safetyInterruption.state !== 'active'
                 }
-                onClick={
-                  sessionSnapshot.status === 'paused' ? resumeGuidedSession : startGuidedSession
-                }
+                onClick={handleStartOrResume}
               >
                 <Play className="h-4 w-4" aria-hidden="true" />
                 {sessionSnapshot.status === 'paused' ? 'Resume Session' : 'Start Guided Session'}
@@ -315,25 +515,48 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
             </Button>
           </div>
 
-          <div className="min-w-[230px]">
-            <Select
-              surface="light"
-              label="Easier Variant for Active Pose"
-              value={activeVariant?.slug ?? ''}
-              onChange={(val) => {
-                const res = switchSessionVariant(val === '' ? null : val);
-                if (!res.switched && res.reason) {
-                  showToast(res.reason, 'error');
-                }
-              }}
-              options={[
-                { value: '', label: `Base: ${activePose.commonNameEn}` },
-                ...activePose.variants.map((v) => ({
-                  value: v.slug,
-                  label: `Variant: ${v.titleEn}`,
-                })),
-              ]}
-            />
+          <div className="flex flex-wrap items-end gap-3">
+            {sessionSnapshot.status === 'ready' && (
+              <div className="min-w-[165px]">
+                <Select
+                  surface="light"
+                  label="Pre-Session Pain (0–10)"
+                  value={String(prePainRating)}
+                  onChange={(val) => setPrePainRating(Number(val))}
+                  options={[
+                    { value: '0', label: '0 — No pain' },
+                    { value: '1', label: '1 — Minimal' },
+                    { value: '2', label: '2 — Mild stiffness' },
+                    { value: '3', label: '3 — Mild discomfort' },
+                    { value: '4', label: '4 — Moderate' },
+                    { value: '5', label: '5 — Moderate' },
+                    { value: '6', label: '6 — Uncomfortable' },
+                    { value: '7', label: '7 — High' },
+                    { value: '8', label: '8 — Severe' },
+                  ]}
+                />
+              </div>
+            )}
+            <div className="min-w-[230px]">
+              <Select
+                surface="light"
+                label="Easier Variant for Active Pose"
+                value={activeVariant?.slug ?? ''}
+                onChange={(val) => {
+                  const res = switchSessionVariant(val === '' ? null : val);
+                  if (!res.switched && res.reason) {
+                    showToast(res.reason, 'error');
+                  }
+                }}
+                options={[
+                  { value: '', label: `Base: ${activePose.commonNameEn}` },
+                  ...activePose.variants.map((v) => ({
+                    value: v.slug,
+                    label: `Variant: ${v.titleEn}`,
+                  })),
+                ]}
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -446,10 +669,54 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
               <Button variant="outline" size="sm" onClick={resumeAfterSafetyStop}>
                 I Feel Safe — Resume Gently
               </Button>
-              <Button variant="destructive" size="sm" onClick={endSessionFromSafetyStop}>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => {
+                  endSessionFromSafetyStop();
+                  openPostSessionCheckIn('stopped_safety');
+                }}
+              >
                 End Session Safely
               </Button>
             </div>
+          </div>
+        </Alert>
+      )}
+
+      {sessionSnapshot.status === 'completed' && !savedSummary && !checkInOpen && (
+        <Alert variant="success" title="Guided Session Completed — Confirm Pain Check-In">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs">
+              Review your post-session comfort rating (0–10) before saving this session&apos;s pain
+              log and progression update.
+            </p>
+            <Button variant="primary" size="sm" onClick={() => openPostSessionCheckIn('completed')}>
+              Confirm Post-Session Pain Check-In
+            </Button>
+          </div>
+        </Alert>
+      )}
+
+      {savedSummary && (
+        <Alert variant="info" title="Post-Session Check-In Summary">
+          <div className="space-y-1 text-xs">
+            <p>
+              Recorded status: <strong>{savedSummary.status}</strong> &bull; Pain check-in:{' '}
+              <strong>
+                {savedSummary.savedPainLog ? 'Confirmed & Saved' : 'Not saved (skipped or guest)'}
+              </strong>
+              {savedSummary.streak && (
+                <>
+                  {' '}
+                  &bull; Active streak:{' '}
+                  <strong>{savedSummary.streak.currentStreakDays} day(s)</strong>
+                </>
+              )}
+            </p>
+            {savedSummary.decision && (
+              <p className="text-[#5A5244]">{savedSummary.decision.reason}</p>
+            )}
           </div>
         </Alert>
       )}
@@ -931,7 +1198,14 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
         cancelLabel="Keep Practicing"
         confirmLabel="Confirm End Session"
         confirmVariant="destructive"
-        onConfirm={() => stopGuidedSession()}
+        onConfirm={() => {
+          setConfirmEndOpen(false);
+          stopGuidedSession();
+          const allPosesDone =
+            sessionSnapshot.progressPct >= 100 ||
+            sessionSnapshot.slots.every((s) => s.completed || s.skipped);
+          openPostSessionCheckIn(allPosesDone ? 'completed' : 'abandoned');
+        }}
         onClose={() => setConfirmEndOpen(false)}
       >
         <p className="text-xs text-[#211F1B]">
@@ -939,6 +1213,122 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
           <strong>{(sessionSnapshot.totalValidHoldMs / 1000).toFixed(1)}s</strong> across{' '}
           <strong>{sessionSnapshot.totalPoses}</strong> planned poses.
         </p>
+      </Dialog>
+
+      <Dialog
+        open={checkInOpen}
+        heading="Post-Session Pain & Recovery Check-In"
+        description="Saved only after you confirm below. Uses the same 0–10 pain scale as intake."
+        cancelLabel="Skip Pain Check-In"
+        confirmLabel={savingCheckIn ? 'Saving…' : 'Confirm & Save Check-In'}
+        confirmVariant="primary"
+        size="lg"
+        autoCloseOnConfirm={false}
+        onConfirm={() => void handleSavePostSessionCheckIn(true)}
+        onClose={() => {
+          if (!savingCheckIn) {
+            void handleSavePostSessionCheckIn(false);
+          }
+        }}
+      >
+        <div className="space-y-4 text-xs text-[#211F1B]">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="post-session-status-select"
+                className="mb-1 block text-xs font-semibold text-[#14231B]"
+              >
+                Session Outcome
+              </label>
+              <select
+                id="post-session-status-select"
+                value={checkInTargetStatus}
+                onChange={(e) =>
+                  setCheckInTargetStatus(
+                    e.target.value as 'completed' | 'stopped_safety' | 'abandoned'
+                  )
+                }
+                className="w-full rounded-lg border border-[#AA8950]/70 bg-[#FAF6EC] px-3 py-2 text-xs text-[#211F1B]"
+              >
+                <option value="completed">Completed Session (counts toward daily streak)</option>
+                <option value="abandoned">
+                  Stopped Early / Partial Practice (no streak credit)
+                </option>
+                <option value="stopped_safety">Safety / Symptom Stop (locks progression)</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="post-session-pain-rating"
+                className="mb-1 block text-xs font-semibold text-[#14231B]"
+              >
+                Post-Session Pain Rating (0–10 scale)
+              </label>
+              <select
+                id="post-session-pain-rating"
+                value={String(postPainRating)}
+                onChange={(e) => setPostPainRating(Number(e.target.value))}
+                className="w-full rounded-lg border border-[#AA8950]/70 bg-[#FAF6EC] px-3 py-2 text-xs text-[#211F1B]"
+              >
+                <option value="0">0 — No pain</option>
+                <option value="1">1 — Barely noticeable</option>
+                <option value="2">2 — Mild stiffness</option>
+                <option value="3">3 — Mild discomfort</option>
+                <option value="4">4 — Moderate discomfort</option>
+                <option value="5">5 — Moderate pain</option>
+                <option value="6">6 — Uncomfortable</option>
+                <option value="7">7 — High pain (consider stopping earlier)</option>
+                <option value="8">8 — Severe pain</option>
+                <option value="9">9 — Very severe pain</option>
+                <option value="10">10 — Extreme pain</option>
+              </select>
+            </div>
+          </div>
+
+          <label className="flex items-start gap-2.5 rounded-lg border border-[#AA8950]/50 bg-[#F2E9D5] p-3">
+            <input
+              type="checkbox"
+              checked={postWorseningSymptoms}
+              onChange={(e) => setPostWorseningSymptoms(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-[#9D4029]"
+            />
+            <span>
+              <strong>New or worsening symptoms?</strong> Check if you noticed sharp pain, tingling,
+              numbness, dizziness, or joint locking during or after this session.
+            </span>
+          </label>
+
+          <div>
+            <label
+              htmlFor="post-session-notes"
+              className="mb-1 block text-xs font-semibold text-[#14231B]"
+            >
+              Optional Reflection Notes
+            </label>
+            <textarea
+              id="post-session-notes"
+              rows={2}
+              maxLength={300}
+              value={postPainNotes}
+              onChange={(e) => setPostPainNotes(e.target.value)}
+              placeholder="e.g., Seated variant felt comfortable on lower back."
+              className="w-full rounded-lg border border-[#AA8950]/70 bg-[#FAF6EC] px-3 py-2 text-xs text-[#211F1B]"
+            />
+          </div>
+
+          <p className="text-[11px] text-[#5A5244]">
+            Valid hold: <strong>{(sessionSnapshot.totalValidHoldMs / 1000).toFixed(1)}s</strong>{' '}
+            &bull; Coverage: <strong>{holdProgress.coveragePct}%</strong>. Your pain log is saved
+            only when you click <strong>Confirm &amp; Save Check-In</strong>.
+          </p>
+
+          {checkInError && (
+            <Alert variant="error" title="Could Not Save Check-In">
+              {checkInError}
+            </Alert>
+          )}
+        </div>
       </Dialog>
     </div>
   );
