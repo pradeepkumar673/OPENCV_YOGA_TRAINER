@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice" fill="none">
+  <defs>
+    <radialGradient id="sanctuaryMoon" cx="76%" cy="32%" r="36%">
+      <stop offset="0%" stop-color="#FAF6EC" stop-opacity="0.92" />
+      <stop offset="55%" stop-color="#F4C8D2" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#14231B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="canopyHill1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#203B2B" />
+      <stop offset="100%" stop-color="#14231B" />
+    </linearGradient>
+    <linearGradient id="canopyHill2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#294C36" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#14231B" />
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="720" fill="#14231B" />
+  <circle cx="1080" cy="235" r="240" fill="url(#sanctuaryMoon)" />
+  <circle cx="1080" cy="235" r="108" fill="#FAF6EC" fill-opacity="0.14" stroke="#E9A6B7" stroke-opacity="0.35" stroke-width="2" />
+  <path d="M0 490 Q320 380 680 465 T1440 420 L1440 720 L0 720 Z" fill="url(#canopyHill2)" />
+  <path d="M0 560 Q420 470 840 545 T1440 510 L1440 720 L0 720 Z" fill="url(#canopyHill1)" />
+  <g stroke="#AA8950" stroke-opacity="0.35" stroke-width="2">
+    <path d="M980 470 Q1080 390 1180 470" />
+    <path d="M1015 470 Q1080 415 1145 470" />
+  </g>
+</svg>

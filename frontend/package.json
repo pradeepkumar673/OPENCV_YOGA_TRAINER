@@ -12,9 +12,13 @@
   },
   "dependencies": {
     "@yoga/shared": "*",
+    "clsx": "^2.1.1",
     "lucide-react": "^0.511.0",
+    "motion": "^15.0.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "react-router-dom": "^7.18.8",
+    "tailwind-merge": "^3.7.3",
     "zod": "^3.24.2"
   },
   "devDependencies": {

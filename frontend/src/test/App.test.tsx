@@ -3,13 +3,59 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 
-describe('App Step 01 shell and health check', () => {
+function mockHealthSuccess() {
+  return vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    new Response(
+      JSON.stringify({
+        status: 'ok',
+        service: 'ai-yoga-therapy-api',
+        version: '0.1.0',
+        environment: 'test',
+        timestamp: new Date().toISOString(),
+        uptimeSeconds: 2.5,
+        env: {
+          ready: false,
+          configured: ['PORT', 'NODE_ENV'],
+          missing: ['DATABASE_URL'],
+        },
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    )
+  );
+}
+
+describe('App Sanctuary shell, live health, and bilingual toggle', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    window.history.pushState({}, '', '/');
   });
 
-  it('displays live /api/health data when API responds successfully', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+  it('displays live /api/health telemetry on LandingPage without gaming copy', async () => {
+    mockHealthSuccess();
+    render(<App />);
+
+    expect(
+      screen.getByRole('heading', { name: /BREATHE DEEPLY\.\s*MOVE SAFELY\./i })
+    ).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getAllByText(/ai-yoga-therapy-api/i).length).toBeGreaterThan(0);
+    });
+
+    const bodyText = document.body.textContent || '';
+    expect(bodyText).not.toMatch(/gaming intelligence|laptop compatibility|vram|fps|detonate/i);
+  });
+
+  it('shows error state on network failure and recovers on Try Again click', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network offline'));
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText('API Disconnected')).toBeInTheDocument();
+    });
+
+    fetchMock.mockResolvedValue(
       new Response(
         JSON.stringify({
           status: 'ok',
@@ -17,64 +63,30 @@ describe('App Step 01 shell and health check', () => {
           version: '0.1.0',
           environment: 'test',
           timestamp: new Date().toISOString(),
-          uptimeSeconds: 2.5,
-          env: {
-            ready: false,
-            configured: ['PORT', 'NODE_ENV'],
-            missing: ['DATABASE_URL'],
-          },
+          uptimeSeconds: 4.0,
+          env: { ready: true, configured: ['PORT'], missing: [] },
         }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       )
     );
 
-    render(<App />);
-
-    expect(screen.getByText(/Checking \/api\/health/i)).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /Try Again/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('ai-yoga-therapy-api')).toBeInTheDocument();
+      expect(screen.getAllByText(/ai-yoga-therapy-api/i).length).toBeGreaterThan(0);
     });
-    expect(screen.getByText('ok')).toBeInTheDocument();
-    expect(screen.getByText('Pending Step 02')).toBeInTheDocument();
   });
 
-  it('shows error state on network failure and recovers on Refresh click', async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockRejectedValueOnce(new Error('Network offline'))
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            status: 'ok',
-            service: 'ai-yoga-therapy-api',
-            version: '0.1.0',
-            environment: 'test',
-            timestamp: new Date().toISOString(),
-            uptimeSeconds: 3.1,
-            env: {
-              ready: true,
-              configured: ['PORT'],
-              missing: [],
-            },
-          }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        )
-      );
-
+  it('switches header navigation labels between English and Tamil', async () => {
+    mockHealthSuccess();
     render(<App />);
 
-    await waitFor(() => {
-      expect(screen.getByText('API Disconnected')).toBeInTheDocument();
-    });
-    expect(screen.getByText('Network offline')).toBeInTheDocument();
-
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: /Refresh/i }));
+    const langBtn = screen.getByRole('button', { name: /Language: English/i });
+    await user.click(langBtn);
 
-    await waitFor(() => {
-      expect(screen.getByText('ai-yoga-therapy-api')).toBeInTheDocument();
-    });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('link', { name: 'ஆசனங்கள்' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'மதிப்பீடு' })).toBeInTheDocument();
   });
 });

@@ -64,4 +64,16 @@
 ## 4. Asset & Licensing Discipline
 
 - **MIT-licensed code/patterns** (e.g., `sakuga-vfx` vendor scripts if adopted in Step 03) must retain their `LICENSE` file and attribution.
-- **Personal / gaming brand assets** in the reference project (`commander-crest-logo.png`, `ToriiShrineArtwork.jsx` personal commander strings, `SocialPreviewDock` personal social links, `SlideToDetonate` comic blast) are **not** copied verbatim; Step 03 will create original yoga/botanical/Sanctuary SVG artwork and yoga-domain copy.
+- **Personal / gaming brand assets** in the reference project (`commander-crest-logo.png`, `ToriiShrineArtwork.jsx` personal commander strings, `SocialPreviewDock` personal social links, `SlideToDetonate` comic blast) are **not** copied verbatim; Step 03 creates original yoga/botanical/Sanctuary SVG artwork (`frontend/src/assets/sanctuary/`) and yoga-domain copy.
+
+---
+
+## 5. Visual Regression & Screenshot Capture (Step 03 Baseline)
+
+Run the Playwright visual suite to capture desktop (`1440×900`), tablet (`768×1024`), and mobile (`390×844`) views across the intro, landing page, design codex, and mobile drawer:
+
+```bash
+npm run test:e2e
+```
+
+Screenshots are written to `test-results/step03-screenshots/` (`01-intro-desktop.png`, `02-landing-desktop.png`, `03-codex-desktop.png`, `04-landing-tablet.png`, `05-mobile-drawer.png`).

@@ -1,7 +1,48 @@
 @import 'tailwindcss';
 
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+}
+
 :root {
   color-scheme: dark;
+
+  /* Semantic Surface & Foreground Tokens */
+  --background: #14231b;
+  --foreground: #faf6ec;
+  --card: #1a2e23;
+  --card-foreground: #faf6ec;
+  --popover: #1a2e23;
+  --popover-foreground: #faf6ec;
+  --primary: #aa8950;
+  --primary-foreground: #14231b;
+  --secondary: #203b2b;
+  --secondary-foreground: #faf6ec;
+  --muted: #294c36;
+  --muted-foreground: #c9d2c4;
+  --accent: #294c36;
+  --accent-foreground: #faf6ec;
+  --border: rgba(170, 137, 80, 0.35);
+  --ring: #e9a6b7;
+
+  /* Core Sanctuary Forest & Parchment Palette (Adapted from PC Specs Reference) */
   --color-dark-forest: #14231b;
   --color-deep-forest: #203b2b;
   --color-forest-green: #294c36;
@@ -15,14 +56,39 @@
   --color-blossom-pink: #e9a6b7;
   --color-soft-petal: #f4c8d2;
 
+  /* Typography */
   --font-display: 'Chakra Petch', 'Space Grotesk', 'Noto Sans Tamil', sans-serif;
+  --font-anime: 'Chakra Petch', 'Space Grotesk', sans-serif;
+  --font-anime-script: 'Kaushan Script', Georgia, cursive;
+  --font-manga-outline: 'Syne', 'Chakra Petch', sans-serif;
   --font-sans: 'Space Grotesk', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+  --font-tamil: 'Noto Sans Tamil', 'Latha', 'Vijaya', sans-serif;
   --font-numeric: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing, Radii, Shadows, Z-Index & Motion */
+  --space-section: 4rem;
+  --space-card: 1.25rem;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --shadow-forest: 0 18px 42px -16px rgba(10, 18, 13, 0.72);
+  --shadow-parchment: 0 14px 34px -14px rgba(33, 31, 27, 0.24);
+  --shadow-gold: 5px 6px 0 rgba(170, 137, 80, 0.48);
+  --z-sticky: 40;
+  --z-popover: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+  --z-intro: 200;
+  --duration-fast: 150ms;
+  --duration-normal: 260ms;
+  --duration-slow: 520ms;
+  --ease-sanctuary: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html,
   body {
+    overflow-x: hidden;
     font-family: var(--font-sans);
     background-color: var(--color-dark-forest);
     color: var(--color-warm-ivory);
@@ -36,6 +102,25 @@
     letter-spacing: 0.03em;
   }
 
+  .font-anime {
+    font-family: var(--font-anime);
+    letter-spacing: 0.06em;
+  }
+
+  .font-anime-script {
+    font-family: var(--font-anime-script);
+    letter-spacing: 0.01em;
+  }
+
+  .font-manga-outline {
+    font-family: var(--font-manga-outline);
+    letter-spacing: 0.04em;
+  }
+
+  .font-tamil {
+    font-family: var(--font-tamil);
+  }
+
   .font-numeric {
     font-family: var(--font-numeric);
     font-variant-numeric: tabular-nums lining-nums;
@@ -45,6 +130,137 @@
     outline: 2.5px solid var(--color-blossom-pink);
     outline-offset: 2px;
   }
+}
+
+.forest-surface {
+  background-color: var(--color-deep-forest);
+  background-image:
+    radial-gradient(circle at 14% 16%, rgba(113, 138, 93, 0.14), transparent 46%),
+    radial-gradient(circle at 86% 84%, rgba(233, 166, 183, 0.08), transparent 44%);
+}
+
+.ink-wash-surface {
+  background-color: #192d21;
+  background-image:
+    radial-gradient(circle at 15% 18%, rgba(170, 137, 80, 0.1), transparent 46%),
+    radial-gradient(circle at 85% 82%, rgba(233, 166, 183, 0.06), transparent 44%);
+}
+
+.parchment-surface {
+  background-color: var(--color-parchment);
+  color: var(--color-ink-black);
+  background-image: radial-gradient(circle at 80% 10%, rgba(250, 246, 236, 0.7), transparent 55%);
+}
+
+.parchment-card {
+  background-color: var(--color-warm-ivory);
+  color: var(--color-ink-black);
+  border: 2px solid var(--color-ink-black);
+  box-shadow: var(--shadow-gold);
+}
+
+.codex-panel-border {
+  border: 2px solid rgba(170, 137, 80, 0.65);
+  box-shadow:
+    inset 0 0 0 1px rgba(250, 246, 236, 0.08),
+    5px 6px 0 rgba(10, 18, 13, 0.85);
+}
+
+.manga-halftone {
+  background-image: radial-gradient(rgba(33, 31, 27, 0.09) 1.25px, transparent 1.25px);
+  background-size: 10px 10px;
+}
+
+.manga-halftone-dark {
+  background-image: radial-gradient(rgba(170, 137, 80, 0.11) 1.25px, transparent 1.25px);
+  background-size: 12px 12px;
+}
+
+.manga-speedlines {
+  background-image: repeating-linear-gradient(
+    -14deg,
+    rgba(250, 246, 236, 0.025) 0px,
+    rgba(250, 246, 236, 0.025) 2px,
+    transparent 2px,
+    transparent 26px
+  );
+}
+
+.nav-torn-paper {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(250, 246, 236, 0.7), transparent 58%),
+    radial-gradient(ellipse at 82% 100%, rgba(196, 170, 118, 0.28), transparent 52%),
+    linear-gradient(180deg, #f1e8d2 0%, #ecdfc3 56%, #e6d8ba 100%);
+}
+
+.nav-editorial-link {
+  position: relative;
+}
+
+.nav-editorial-link::after {
+  content: '';
+  position: absolute;
+  left: 0.45rem;
+  right: 0.45rem;
+  bottom: 0.12rem;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-vermilion),
+    var(--color-antique-gold),
+    var(--color-forest-green)
+  );
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms var(--ease-sanctuary);
+}
+
+.nav-editorial-link:hover::after,
+.nav-editorial-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.nav-editorial-link[aria-current='page']::after {
+  transform: scaleX(0);
+}
+
+@keyframes sakugaHeaderTipPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.sakuga-header-tip {
+  transform-origin: 50% 0%;
+  animation: sakugaHeaderTipPop var(--duration-normal) var(--ease-sanctuary) both;
+  box-shadow: 4px 5px 0 #aa8950;
+}
+
+@keyframes petalDrift {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(38px, 140px, 0) rotate(120deg);
+    opacity: 0;
+  }
+}
+
+.sanctuary-petal {
+  animation: petalDrift 7.5s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
