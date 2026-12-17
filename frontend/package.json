@@ -4,14 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "sync:mediapipe": "node ../scripts/sync-mediapipe-wasm.mjs",
+    "dev": "npm run sync:mediapipe && vite",
+    "build": "npm run sync:mediapipe && tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.22",
+    "@mediapipe/tasks-vision": "1.4.0",
     "@supabase/supabase-js": "^2.120.1",
     "@yoga/shared": "*",
     "clsx": "^2.1.1",

@@ -10,15 +10,10 @@ import { DesignSystemPage } from './pages/DesignSystemPage';
 import { LandingPage } from './pages/LandingPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { PoseLibraryPage } from './pages/PoseLibraryPage';
+import { SessionPage } from './pages/SessionPage';
 import { SessionPlannerPage } from './pages/SessionPlannerPage';
 import { SignInPage } from './pages/SignInPage';
-import {
-  DashboardPage,
-  HistoryPage,
-  ReportPage,
-  SessionPage,
-  SettingsPage,
-} from './pages/WorkflowRoutePages';
+import { DashboardPage, HistoryPage, ReportPage, SettingsPage } from './pages/WorkflowRoutePages';
 import { useAuthStore } from './store/useAuthStore';
 import type { UiLanguage } from './theme/yogaCopy';
 

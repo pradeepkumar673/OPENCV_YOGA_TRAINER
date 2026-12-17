@@ -20,17 +20,17 @@ OPENCV_YOGA_TRAINER/
 
 ## 2. Technology Baseline
 
-| Layer                      | Choice                                                                                     | Role                                                                               |
-| :------------------------- | :----------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
-| **Frontend (`frontend/`)** | React 19, Vite 6, TypeScript, Tailwind CSS v4                                              | Responsive UI, camera overlay, SVG muscle map, session player                      |
-| **State & Routing**        | React Router, Zustand, TanStack Query, React Hook Form + Zod                               | Added incrementally in Steps 03–04                                                 |
-| **Motion & Reference UI**  | Custom Sanctuary CSS tokens, Framer Motion (`motion`), `prefers-reduced-motion`            | Reproduces PC Specs visual/interaction system (Step 03)                            |
-| **Vision (Client-Local)**  | MediaPipe Tasks Vision Pose Landmarker, `getUserMedia`, Canvas 2D, `requestAnimationFrame` | Local 33-landmark pose estimation; zero video upload (Steps 06–07)                 |
-| **Voice**                  | Browser `SpeechSynthesis` API                                                              | Bilingual Tamil/English single-cue speech with text fallback (Step 08)             |
-| **Backend (`backend/`)**   | Node.js 20+, Express 5, TypeScript, Helmet, CORS, Zod                                      | REST API, deterministic planner, server-side safety gates, Gemini proxy            |
-| **Database & Auth**        | Supabase PostgreSQL, Prisma ORM, Supabase Auth, Supabase Storage                           | Relational persistence, identity verification, RLS, private PDF storage (Step 02+) |
-| **AI Explanations**        | Gemini API (server-side only)                                                              | Plain-language English/Tamil explanation of approved pose/metric data (Step 12)    |
-| **Testing & CI**           | Vitest, React Testing Library, Supertest, Playwright, ESLint, Prettier, GitHub Actions     | Automated unit, integration, contract, UI, and CI verification                     |
+| Layer                      | Choice                                                                                                                           | Role                                                                                                                  |
+| :------------------------- | :------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| **Frontend (`frontend/`)** | React 19, Vite 6, TypeScript, Tailwind CSS v4                                                                                    | Responsive UI, camera overlay, SVG muscle map, session player                                                         |
+| **State & Routing**        | React Router, Zustand, TanStack Query, React Hook Form + Zod                                                                     | Added incrementally in Steps 03–04                                                                                    |
+| **Motion & Reference UI**  | Custom Sanctuary CSS tokens, Framer Motion (`motion`), `prefers-reduced-motion`                                                  | Reproduces PC Specs visual/interaction system (Step 03)                                                               |
+| **Vision (Client-Local)**  | `@mediapipe/tasks-vision@1.4.0` (Pose Landmarker Lite `float16`, Apache-2.0), `getUserMedia`, Canvas 2D, `requestAnimationFrame` | Local 33-landmark pose estimation & skeleton overlay (`scripts/sync-mediapipe-wasm.mjs`); zero video upload (Step 06) |
+| **Voice**                  | Browser `SpeechSynthesis` API                                                                                                    | Bilingual Tamil/English single-cue speech with text fallback (Step 08)                                                |
+| **Backend (`backend/`)**   | Node.js 20+, Express 5, TypeScript, Helmet, CORS, Zod                                                                            | REST API, deterministic planner, server-side safety gates, Gemini proxy                                               |
+| **Database & Auth**        | Supabase PostgreSQL, Prisma ORM, Supabase Auth, Supabase Storage                                                                 | Relational persistence, identity verification, RLS, private PDF storage (Step 02+)                                    |
+| **AI Explanations**        | Gemini API (server-side only)                                                                                                    | Plain-language English/Tamil explanation of approved pose/metric data (Step 12)                                       |
+| **Testing & CI**           | Vitest, React Testing Library, Supertest, Playwright, ESLint, Prettier, GitHub Actions                                           | Automated unit, integration, contract, UI, and CI verification                                                        |
 
 ---
 

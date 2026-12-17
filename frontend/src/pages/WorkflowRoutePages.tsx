@@ -1,17 +1,9 @@
 import type { ReactNode } from 'react';
-import {
-  Activity,
-  CalendarClock,
-  Camera,
-  FileText,
-  Flower2,
-  Settings,
-  ShieldCheck,
-} from 'lucide-react';
+import { Activity, CalendarClock, FileText, Settings, ShieldCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { type UiLanguage } from '../theme/yogaCopy';
 import { PageShell } from '../components/layout/PageShell';
-import { Alert, Badge, EmptyState, WellnessStatPanel } from '../components/ui';
+import { Alert, Badge, EmptyState } from '../components/ui';
 
 interface RouteFrameProps {
   badge: string;
@@ -62,42 +54,6 @@ function SanctuaryRouteFrame({
 interface RouteProps {
   language: UiLanguage;
   onToggleLanguage: () => void;
-}
-
-export function SessionPage(props: RouteProps) {
-  return (
-    <SanctuaryRouteFrame
-      {...props}
-      badge="Steps 06–09 Target • Live Coaching"
-      title="Guided Yoga Session & Posture Sanctuary"
-      tamilTitle="நேரலை தோரணை வழிகாட்டுதல்"
-      description="Upcoming live camera MediaPipe 33-landmark overlay, smoothed joint-angle traffic-light cues, Tamil/English voice, and front/back muscle map."
-      icon={Camera}
-    >
-      <div className="grid gap-4 md:grid-cols-3">
-        <WellnessStatPanel
-          label="Pose Estimation"
-          value="33 Landmarks"
-          subtext="Local browser MediaPipe (Step 06)"
-          icon={Camera}
-        />
-        <WellnessStatPanel
-          label="Spoken Coaching"
-          value="EN / தமிழ்"
-          subtext="One calm correction at a time (Step 08)"
-          icon={Flower2}
-          tone="blossom"
-        />
-        <WellnessStatPanel
-          label="Muscle Map"
-          value="Depth Proxy"
-          subtext="Visual cue only, never EMG (Step 09)"
-          icon={Activity}
-          tone="forest"
-        />
-      </div>
-    </SanctuaryRouteFrame>
-  );
 }
 
 export function DashboardPage(props: RouteProps) {

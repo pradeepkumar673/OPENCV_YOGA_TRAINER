@@ -7,7 +7,7 @@
 | **03** | Visual foundation        | PC Specs UI/UX transfer, design system, Sanctuary intro, and responsive application shell   | **Completed**                                    |
 | **04** | User entry & safety      | Authentication, onboarding, health intake, consent and deterministic red-flag safety gate   | **Completed**                                    |
 | **05** | Yoga intelligence        | Pose library, condition metadata, variants and deterministic 15–20-minute session planner   | **Completed**                                    |
-| **06** | Vision foundation        | Live camera permissions, MediaPipe Pose Landmarker (33 landmarks) & skeleton overlay        | Pending                                          |
+| **06** | Vision foundation        | Live camera permissions, MediaPipe Pose Landmarker (33 landmarks) & skeleton overlay        | **Completed**                                    |
 | **07** | Posture intelligence     | Angle engine, smoothing, calibration, traffic-light feedback and safety interruptions       | Pending                                          |
 | **08** | Guided coaching          | Session player, hold timer, controls, easier variants and bilingual Tamil/English voice     | Pending                                          |
 | **09** | Anatomy visualization    | Front/back human muscle anatomy SVG map & estimated pose-depth visual indicator             | Pending                                          |

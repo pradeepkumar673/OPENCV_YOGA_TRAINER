@@ -3,9 +3,9 @@
 ## 1. Core Privacy Principles
 
 1. **Zero Raw Video Storage or Upload by Default**
-   - Webcam streams accessed via `getUserMedia` are processed 100% locally in the user's browser using MediaPipe Tasks Vision.
-   - Raw video, camera frames, screenshots, or audio recordings are **never** transmitted to the API, stored in Supabase Storage, or written to disk by default.
-   - Only derived numeric posture metrics (joint-angle summaries, visibility flags, hold durations, form state counts) and user-submitted logs are persisted.
+   - Webcam streams accessed via `getUserMedia` are processed 100% locally in the user's browser using `@mediapipe/tasks-vision@1.4.0` (Pose Landmarker Lite `float16/1`, Apache-2.0; local WASM synced via `scripts/sync-mediapipe-wasm.mjs`).
+   - Raw video, camera frames, screenshots, or raw landmark streams are **never** transmitted to the API, logged to stdout/storage, or written to disk; all media tracks stop immediately when stopping the camera or exiting `/session`.
+   - Only derived numeric posture metrics (joint-angle summaries, visibility flags, hold durations, form state counts) and user-submitted logs are persisted in later steps.
 
 2. **Minimum Necessary Health & Wellness Data**
    - Collect only fields directly required for conservative session planning and progress tracking (goal, age range where needed, selected conditions/limitations, red-flag boolean outcome, pain rating, session logs, language/accessibility preferences).
