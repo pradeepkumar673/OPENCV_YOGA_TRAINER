@@ -574,12 +574,18 @@ export function AssessmentPage({
             </p>
 
             {displayedEvaluation.eligibleForPlanning && intakeStatusLabel === 'submitted' && (
-              <div className="mt-4">
+              <div className="mt-4 flex flex-wrap gap-3">
                 <Link
-                  to="/poses"
+                  to="/plan"
                   className="inline-flex items-center rounded-md border border-[#AA8950] bg-[#F1E8D2] px-4 py-2 text-xs font-bold text-[#211F1B] transition hover:bg-[#FAF6EC]"
                 >
-                  Browse Eligible Poses (Planner in Step 05)
+                  Open 15–20 Min Session Planner
+                </Link>
+                <Link
+                  to="/poses"
+                  className="inline-flex items-center rounded-md border border-[#AA8950]/50 px-4 py-2 text-xs font-semibold text-[#FAF6EC] transition hover:bg-[#192D21]"
+                >
+                  Browse Pose Library
                 </Link>
               </div>
             )}

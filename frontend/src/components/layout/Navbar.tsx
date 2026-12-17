@@ -29,6 +29,13 @@ const NAV_ITEMS = [
     end: false,
   },
   {
+    to: '/plan',
+    label: 'Planner',
+    ta: 'திட்டம்',
+    hint: '15–20 min safe routine & variant builder',
+    end: false,
+  },
+  {
     to: '/session',
     label: 'Session',
     ta: 'பயிற்சி',

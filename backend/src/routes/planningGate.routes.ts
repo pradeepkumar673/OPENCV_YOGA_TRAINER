@@ -3,6 +3,12 @@ import type { PrismaClient } from '@prisma/client';
 import { ApiErrorResponseSchema } from '@yoga/shared';
 import type { AuthenticatedRequest } from '../middleware/auth.js';
 import { assertSafetyGateEligible } from '../services/intake.service.js';
+import {
+  createAndConfirmPlan,
+  getOwnedPlanById,
+  listUserPlans,
+  previewUserPlan,
+} from '../services/planner.service.js';
 
 export function createPlanningGateRouter(
   prisma: PrismaClient | null,
@@ -31,15 +37,8 @@ export function createPlanningGateRouter(
     requireAuth,
     async (req: AuthenticatedRequest, res, next) => {
       try {
-        await assertSafetyGateEligible(prisma!, req.auth!.userId);
-        res.status(501).json(
-          ApiErrorResponseSchema.parse({
-            error: {
-              code: 'PLANNER_PENDING_STEP_05',
-              message: 'Safety gate passed. Deterministic pose planner activates in Step 05.',
-            },
-          })
-        );
+        const generatedPlan = await previewUserPlan(prisma!, req.auth!.userId, req.body);
+        res.status(200).json({ data: generatedPlan });
       } catch (err) {
         next(err);
       }
@@ -48,15 +47,26 @@ export function createPlanningGateRouter(
 
   router.post('/plans', requireDb, requireAuth, async (req: AuthenticatedRequest, res, next) => {
     try {
-      await assertSafetyGateEligible(prisma!, req.auth!.userId);
-      res.status(501).json(
-        ApiErrorResponseSchema.parse({
-          error: {
-            code: 'PLANNER_PENDING_STEP_05',
-            message: 'Safety gate passed. Deterministic pose planner activates in Step 05.',
-          },
-        })
-      );
+      const result = await createAndConfirmPlan(prisma!, req.auth!.userId, req.body);
+      res.status(201).json({ data: result });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/plans', requireDb, requireAuth, async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const plans = await listUserPlans(prisma!, req.auth!.userId);
+      res.status(200).json({ data: { plans } });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/plans/:id', requireDb, requireAuth, async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const plan = await getOwnedPlanById(prisma!, req.auth!.userId, String(req.params.id ?? ''));
+      res.status(200).json({ data: { plan } });
     } catch (err) {
       next(err);
     }

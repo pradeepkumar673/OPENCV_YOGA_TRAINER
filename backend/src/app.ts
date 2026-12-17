@@ -18,6 +18,12 @@ import { createHealthRouter } from './routes/health.routes.js';
 import { createIntakeRouter } from './routes/intake.routes.js';
 import { createMeRouter } from './routes/me.routes.js';
 import { createPlanningGateRouter } from './routes/planningGate.routes.js';
+import {
+  createAdminPosesRouter,
+  createConditionsRouter,
+  createPosesRouter,
+  type AdminResolver,
+} from './routes/poses.routes.js';
 import { createSafetyRulesRouter } from './routes/safetyRules.routes.js';
 import { createProfileResolver } from './services/ownership.js';
 
@@ -26,6 +32,7 @@ export interface CreateAppOptions {
   prisma?: PrismaClient | null;
   verifyToken?: TokenVerifier;
   resolveProfile?: ProfileResolver;
+  isAdminResolver?: AdminResolver;
 }
 
 export function createApp({
@@ -33,6 +40,7 @@ export function createApp({
   prisma = null,
   verifyToken,
   resolveProfile,
+  isAdminResolver,
 }: CreateAppOptions = {}) {
   const app = express();
   const config = getEnvConfig(envSource);
@@ -66,6 +74,12 @@ export function createApp({
   app.use('/api/safety-rules', createSafetyRulesRouter(prisma));
   app.use('/api/me', createMeRouter({ prisma, supabaseAdmin, requireIdentity, requireAuth }));
   app.use('/api/intake', createIntakeRouter(prisma, requireAuth));
+  app.use('/api/poses', createPosesRouter(prisma, requireAuth));
+  app.use('/api/conditions', createConditionsRouter(prisma, requireAuth));
+  app.use(
+    '/api/admin/poses',
+    createAdminPosesRouter({ prisma, requireAuth, supabaseAdmin, isAdminResolver })
+  );
   app.use('/api', createPlanningGateRouter(prisma, requireAuth));
 
   app.use((_req, res) => {
@@ -86,6 +100,10 @@ export function createApp({
       typeof (err as { status: unknown }).status === 'number'
         ? (err as { status: number }).status
         : 500;
+
+    if (status >= 500 && process.env.NODE_ENV !== 'production') {
+      console.error('[api] Unhandled server error:', err);
+    }
 
     const code =
       typeof err === 'object' &&

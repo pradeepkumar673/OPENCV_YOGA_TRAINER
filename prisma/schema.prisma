@@ -305,6 +305,11 @@ model Pose {
   instructionsTa         String         @db.Text
   breathingCueEn         String         @db.VarChar(240)
   breathingCueTa         String         @db.VarChar(280)
+  formChecks             Json?
+  stopConditions         Json?
+  avoidTags              Json?
+  transitionCueEn        String?        @db.VarChar(240)
+  transitionCueTa        String?        @db.VarChar(280)
   provenanceSource       String         @db.VarChar(160)
   provenanceStatus       ReviewStatus   @default(demo_only)
   reviewerName           String?        @db.VarChar(120)
@@ -337,6 +342,7 @@ model PoseVariant {
   substitutionRationale String   @db.Text
   instructionsEn        String   @db.Text
   instructionsTa        String   @db.Text
+  resolvesAvoidTags     Json?
   targetAngleOverrides  Json?
   isDemoSeed            Boolean  @default(false)
   isEnabled             Boolean  @default(true)

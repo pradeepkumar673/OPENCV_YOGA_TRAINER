@@ -22,7 +22,7 @@ test.describe('Step 03 Sanctuary UI, Intro, Navigation & Responsive Captures', (
 
     // Navigate through key routes on desktop
     await page.getByRole('link', { name: 'Pose Library', exact: true }).first().click();
-    await expect(page.getByRole('heading', { name: /Yoga Pose Library/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Yoga Therapy Pose Library/i })).toBeVisible();
 
     await page.getByRole('link', { name: 'Codex', exact: true }).first().click();
     await expect(

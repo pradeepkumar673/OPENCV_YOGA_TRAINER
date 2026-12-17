@@ -9,6 +9,7 @@ export interface DialogProps {
   cancelLabel?: string;
   confirmLabel?: string;
   confirmVariant?: 'primary' | 'destructive';
+  size?: 'md' | 'lg';
   onConfirm?: () => void;
   onClose: () => void;
   children?: ReactNode;
@@ -21,6 +22,7 @@ export function Dialog({
   cancelLabel = 'Cancel',
   confirmLabel = 'Confirm',
   confirmVariant = 'primary',
+  size = 'md',
   onConfirm,
   onClose,
   children,
@@ -68,7 +70,7 @@ export function Dialog({
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
-        className="w-full max-w-md rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-6 text-[#211F1B] shadow-[6px_7px_0_#AA8950] outline-none"
+        className={`w-full ${size === 'lg' ? 'max-w-2xl max-h-[85vh] overflow-y-auto' : 'max-w-md'} rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-6 text-[#211F1B] shadow-[6px_7px_0_#AA8950] outline-none`}
       >
         <div className="flex items-start justify-between gap-3">
           <div>

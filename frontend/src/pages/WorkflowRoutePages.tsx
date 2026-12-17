@@ -11,7 +11,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { type UiLanguage } from '../theme/yogaCopy';
 import { PageShell } from '../components/layout/PageShell';
-import { Alert, Badge, EmptyState, PoseCard, WellnessStatPanel } from '../components/ui';
+import { Alert, Badge, EmptyState, WellnessStatPanel } from '../components/ui';
 
 interface RouteFrameProps {
   badge: string;
@@ -94,46 +94,6 @@ export function SessionPage(props: RouteProps) {
           subtext="Visual cue only, never EMG (Step 09)"
           icon={Activity}
           tone="forest"
-        />
-      </div>
-    </SanctuaryRouteFrame>
-  );
-}
-
-export function PoseLibraryPage(props: RouteProps) {
-  return (
-    <SanctuaryRouteFrame
-      {...props}
-      badge="Step 05 Target • Catalog"
-      title="Yoga Pose Library & Easier Variants"
-      tamilTitle="யோகா ஆசனத் தொகுப்பு"
-      description="Browse structured poses with target angles, required camera views, condition suitability tags, and provenance status."
-      icon={Flower2}
-    >
-      <div className="grid gap-6 md:grid-cols-2">
-        <PoseCard
-          sanskritName="Tadasana"
-          commonNameEn="Mountain Pose (Supported)"
-          commonNameTa="தாடாசனம்"
-          difficulty="gentle"
-          durationSeconds={60}
-          cameraView="front"
-          primaryMuscle="Quadriceps & Deep Core"
-          provenanceLabel="Demo Seed"
-          suitabilityNote="Chair-supported variant included for knee comfort."
-          surface="light"
-        />
-        <PoseCard
-          sanskritName="Marjaryasana-Bitilasana"
-          commonNameEn="Gentle Cat-Cow Mobility"
-          commonNameTa="பூனை-பசு இயக்கம்"
-          difficulty="gentle"
-          durationSeconds={75}
-          cameraView="side"
-          primaryMuscle="Spinal Extensors"
-          provenanceLabel="Demo Seed"
-          suitabilityNote="Seated variant available to avoid kneeling pressure."
-          surface="light"
         />
       </div>
     </SanctuaryRouteFrame>

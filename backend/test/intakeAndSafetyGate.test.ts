@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import type { PrismaClient } from '@prisma/client';
-import { RED_FLAG_DEFINITIONS } from '@yoga/shared';
+import { RED_FLAG_DEFINITIONS, STARTER_POSE_CATALOG } from '@yoga/shared';
 import { createApp } from '../src/app.js';
 
 const USER_A_AUTH = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -230,6 +230,20 @@ function createStep04PrismaMock() {
       },
     },
     healthCondition: { findMany: async () => [] },
+    pose: {
+      findMany: async () =>
+        STARTER_POSE_CATALOG.map((p) => ({
+          ...p,
+          isEnabled: true,
+          contraindications: p.conditionRules.map((r) => ({
+            suitability: r.suitability,
+            avoidTag: r.avoidTag,
+            rationale: r.rationale,
+            condition: { slug: r.conditionSlug },
+            safetyRule: { reviewStatus: r.reviewStatus },
+          })),
+        })),
+    },
     userConditionSelection: { updateMany: async () => ({ count: 0 }), upsert: async () => ({}) },
     redFlagResponse: {
       create: async ({ data }: { data: unknown }) => {
@@ -405,7 +419,7 @@ describe('Step 04 Onboarding, Health Intake, Safety Gate & Ownership', () => {
       .send({});
     expect(blockedPlan.status).toBe(403);
 
-    // Submit with clinician clearance -> passes safety gate (returns 501 Step 05 pending, not 403)
+    // Submit with clinician clearance -> passes safety gate and generates plan preview
     const clearedPreg = await request(app)
       .post('/api/intake/submit')
       .set('Authorization', 'Bearer token-a')
@@ -427,8 +441,10 @@ describe('Step 04 Onboarding, Health Intake, Safety Gate & Ownership', () => {
       .post('/api/plans/preview')
       .set('Authorization', 'Bearer token-a')
       .send({});
-    expect(eligiblePlan.status).toBe(501);
-    expect(eligiblePlan.body.error.code).toBe('PLANNER_PENDING_STEP_05');
+    expect(eligiblePlan.status).toBe(200);
+    expect(eligiblePlan.body.data.status).toBe('ready');
+    expect(eligiblePlan.body.data.totalDurationSeconds).toBeGreaterThanOrEqual(900);
+    expect(eligiblePlan.body.data.totalDurationSeconds).toBeLessThanOrEqual(1200);
 
     // Consent revocation blocks further intake/planning
     const revokeRes = await request(app)

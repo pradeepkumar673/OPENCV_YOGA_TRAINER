@@ -9,11 +9,12 @@ import { AssessmentPage } from './pages/AssessmentPage';
 import { DesignSystemPage } from './pages/DesignSystemPage';
 import { LandingPage } from './pages/LandingPage';
 import { OnboardingPage } from './pages/OnboardingPage';
+import { PoseLibraryPage } from './pages/PoseLibraryPage';
+import { SessionPlannerPage } from './pages/SessionPlannerPage';
 import { SignInPage } from './pages/SignInPage';
 import {
   DashboardPage,
   HistoryPage,
-  PoseLibraryPage,
   ReportPage,
   SessionPage,
   SettingsPage,
@@ -71,6 +72,14 @@ export function App() {
                   path="/poses"
                   element={
                     <PoseLibraryPage language={language} onToggleLanguage={toggleLanguage} />
+                  }
+                />
+                <Route
+                  path="/plan"
+                  element={
+                    <ProtectedRoute>
+                      <SessionPlannerPage language={language} onToggleLanguage={toggleLanguage} />
+                    </ProtectedRoute>
                   }
                 />
                 <Route
