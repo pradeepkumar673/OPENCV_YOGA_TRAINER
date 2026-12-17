@@ -135,6 +135,18 @@ enum AuditActorRole {
   admin_reviewer
 }
 
+enum IntakeStatus {
+  draft
+  submitted
+}
+
+enum SafetyGateStatus {
+  eligible_with_precautions
+  blocked_red_flag
+  blocked_clinician_clearance
+  blocked_high_pain
+}
+
 // ============================================================================
 // User Identity, Consent & Intake
 // ============================================================================
@@ -166,8 +178,36 @@ model UserProfile {
   voicePreference        VoicePreference?
   generatedReports       GeneratedReport[]
   auditEvents            AuditEvent[]
+  healthIntakes          HealthIntake[]
 
   @@index([deletedAt])
+}
+
+model HealthIntake {
+  id                               String           @id @default(uuid()) @db.Uuid
+  userId                           String           @db.Uuid
+  status                           IntakeStatus     @default(draft)
+  primaryGoal                      String           @db.VarChar(64)
+  selectedConditions               Json
+  currentPainRating                Int              @default(0)
+  movementLimitations              Json
+  isPregnant                       Boolean          @default(false)
+  isPostSurgery                    Boolean          @default(false)
+  clinicianClearanceConfirmed      Boolean          @default(false)
+  limitationNote                   String?          @db.VarChar(240)
+  redFlags                         Json
+  nonMedicalClearanceAcknowledged  Boolean          @default(false)
+  safetyGateStatus                 SafetyGateStatus @default(blocked_clinician_clearance)
+  safetyGateReasons                Json
+  submittedAt                      DateTime?
+  deletedAt                        DateTime?
+  createdAt                        DateTime         @default(now())
+  updatedAt                        DateTime         @updatedAt
+
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+  @@index([userId, status])
 }
 
 model ConsentRecord {

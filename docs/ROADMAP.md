@@ -5,7 +5,7 @@
 | **01** | Foundation               | Repository foundation, product contract, architecture, UI reference map, health check & CI  | **Completed**                                    |
 | **02** | Data foundation          | Supabase PostgreSQL schema, Prisma migrations, idempotent seed data and RLS                 | **Implemented (Local DB Verification Deferred)** |
 | **03** | Visual foundation        | PC Specs UI/UX transfer, design system, Sanctuary intro, and responsive application shell   | **Completed**                                    |
-| **04** | User entry & safety      | Authentication, onboarding, health intake, consent and deterministic red-flag safety gate   | Pending                                          |
+| **04** | User entry & safety      | Authentication, onboarding, health intake, consent and deterministic red-flag safety gate   | **Completed**                                    |
 | **05** | Yoga intelligence        | Pose library, condition metadata, variants and deterministic 15–20-minute session planner   | Pending                                          |
 | **06** | Vision foundation        | Live camera permissions, MediaPipe Pose Landmarker (33 landmarks) & skeleton overlay        | Pending                                          |
 | **07** | Posture intelligence     | Angle engine, smoothing, calibration, traffic-light feedback and safety interruptions       | Pending                                          |

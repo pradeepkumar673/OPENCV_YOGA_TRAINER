@@ -3,10 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { Button, Dialog, Tabs, Tooltip } from '../components/ui';
+import { useAuthStore } from '../store/useAuthStore';
 
 describe('Accessible shared UI components & all routes', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    useAuthStore.getState().setSession(null, null, 'unauthenticated');
     window.history.pushState({}, '', '/');
   });
 
@@ -58,39 +60,53 @@ describe('Accessible shared UI components & all routes', () => {
   });
 
   it.each([
-    ['/', /BREATHE DEEPLY/i],
-    ['/sign-in', /Sign In & Sanctuary Account/i],
-    ['/onboarding', /Onboarding & Explicit Consent/i],
-    ['/assessment', /Condition Intake & Red-Flag Screening/i],
-    ['/session', /Guided Yoga Session & Posture Sanctuary/i],
-    ['/poses', /Yoga Pose Library & Easier Variants/i],
-    ['/dashboard', /Wellness Progress Dashboard/i],
-    ['/history', /Session History & Pain Logs/i],
-    ['/settings', /Preferences, Voice & Privacy Controls/i],
-    ['/report', /Physiotherapist-Ready Wellness Report/i],
-    ['/design-system', /Design Tokens & Accessible UI Components/i],
-  ])('renders route %s consistently inside the shared shell', async (path, headingPattern) => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          status: 'ok',
-          service: 'ai-yoga-therapy-api',
-          version: '0.1.0',
-          environment: 'test',
-          timestamp: new Date().toISOString(),
-          uptimeSeconds: 1,
-          env: { ready: false, configured: [], missing: [] },
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      )
-    );
+    ['/', /BREATHE DEEPLY/i, false],
+    ['/sign-in', /Account & Session Access/i, false],
+    ['/onboarding', /Sanctuary Onboarding & Consent/i, true],
+    ['/assessment', /Health Intake & Red-Flag Screening/i, true],
+    ['/session', /Guided Yoga Session & Posture Sanctuary/i, false],
+    ['/poses', /Yoga Pose Library & Easier Variants/i, false],
+    ['/dashboard', /Wellness Progress Dashboard/i, true],
+    ['/history', /Session History & Pain Logs/i, true],
+    ['/settings', /Preferences, Voice & Privacy Controls/i, true],
+    ['/report', /Physiotherapist-Ready Wellness Report/i, true],
+    ['/design-system', /Design Tokens & Accessible UI Components/i, false],
+  ])(
+    'renders route %s consistently inside the shared shell',
+    async (path, headingPattern, requiresAuth) => {
+      if (requiresAuth) {
+        useAuthStore
+          .getState()
+          .setSession(
+            { id: 'auth-test', email: 'test@example.com' },
+            'test-token',
+            'authenticated'
+          );
+      }
 
-    window.history.pushState({}, '', path);
-    render(<App />);
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            status: 'ok',
+            service: 'ai-yoga-therapy-api',
+            version: '0.1.0',
+            environment: 'test',
+            timestamp: new Date().toISOString(),
+            uptimeSeconds: 1,
+            env: { ready: false, configured: [], missing: [] },
+            data: { profile: null, consents: [], intake: null, safetyGate: null },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
 
-    expect(screen.getByRole('heading', { name: headingPattern })).toBeInTheDocument();
-    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
-    expect(await screen.findByText(/ai-yoga-therapy-api/i)).toBeInTheDocument();
-    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
-  });
+      window.history.pushState({}, '', path);
+      render(<App />);
+
+      expect(await screen.findByRole('heading', { name: headingPattern })).toBeInTheDocument();
+      expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
+      expect(await screen.findByText(/ai-yoga-therapy-api/i)).toBeInTheDocument();
+      expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+    }
+  );
 });

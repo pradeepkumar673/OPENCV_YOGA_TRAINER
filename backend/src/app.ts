@@ -4,10 +4,20 @@ import helmet from 'helmet';
 import type { PrismaClient } from '@prisma/client';
 import { ApiErrorResponseSchema } from '@yoga/shared';
 import { getEnvConfig } from './config/env.js';
-import { createSupabaseTokenVerifier, type TokenVerifier } from './lib/supabase.js';
-import { createRequireAuthMiddleware, type ProfileResolver } from './middleware/auth.js';
+import {
+  createSupabaseServerClient,
+  createSupabaseTokenVerifier,
+  type TokenVerifier,
+} from './lib/supabase.js';
+import {
+  createRequireAuthMiddleware,
+  createRequireIdentityMiddleware,
+  type ProfileResolver,
+} from './middleware/auth.js';
 import { createHealthRouter } from './routes/health.routes.js';
+import { createIntakeRouter } from './routes/intake.routes.js';
 import { createMeRouter } from './routes/me.routes.js';
+import { createPlanningGateRouter } from './routes/planningGate.routes.js';
 import { createSafetyRulesRouter } from './routes/safetyRules.routes.js';
 import { createProfileResolver } from './services/ownership.js';
 
@@ -27,10 +37,15 @@ export function createApp({
   const app = express();
   const config = getEnvConfig(envSource);
 
+  const supabaseAdmin = createSupabaseServerClient(envSource);
   const tokenVerifier = verifyToken ?? createSupabaseTokenVerifier(envSource);
   const profileResolver: ProfileResolver =
     resolveProfile ??
     (prisma ? createProfileResolver(prisma) : async (_supabaseAuthId: string) => null);
+
+  const requireIdentity = createRequireIdentityMiddleware({
+    verifyToken: tokenVerifier,
+  });
 
   const requireAuth = createRequireAuthMiddleware({
     verifyToken: tokenVerifier,
@@ -49,7 +64,9 @@ export function createApp({
 
   app.use('/api/health', createHealthRouter({ envSource, prisma }));
   app.use('/api/safety-rules', createSafetyRulesRouter(prisma));
-  app.use('/api/me', createMeRouter(prisma, requireAuth));
+  app.use('/api/me', createMeRouter({ prisma, supabaseAdmin, requireIdentity, requireAuth }));
+  app.use('/api/intake', createIntakeRouter(prisma, requireAuth));
+  app.use('/api', createPlanningGateRouter(prisma, requireAuth));
 
   app.use((_req, res) => {
     const body = ApiErrorResponseSchema.parse({
@@ -80,6 +97,14 @@ export function createApp({
           ? 'INTERNAL_ERROR'
           : 'REQUEST_ERROR';
 
+    const details =
+      typeof err === 'object' &&
+      err !== null &&
+      'details' in err &&
+      Array.isArray((err as { details: unknown }).details)
+        ? (err as { details: unknown[] }).details
+        : undefined;
+
     const body = ApiErrorResponseSchema.parse({
       error: {
         code,
@@ -89,6 +114,7 @@ export function createApp({
             : err instanceof Error
               ? err.message
               : 'Request failed.',
+        ...(details ? { details } : {}),
       },
     });
 

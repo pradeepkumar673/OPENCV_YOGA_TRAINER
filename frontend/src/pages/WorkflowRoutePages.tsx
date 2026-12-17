@@ -1,16 +1,12 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Activity,
   CalendarClock,
   Camera,
-  ClipboardCheck,
   FileText,
   Flower2,
-  KeyRound,
   Settings,
   ShieldCheck,
-  UserCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { type UiLanguage } from '../theme/yogaCopy';
@@ -66,72 +62,6 @@ function SanctuaryRouteFrame({
 interface RouteProps {
   language: UiLanguage;
   onToggleLanguage: () => void;
-}
-
-export function SignInPage(props: RouteProps) {
-  return (
-    <SanctuaryRouteFrame
-      {...props}
-      badge="Step 04 Target • Auth"
-      title="Sign In & Sanctuary Account"
-      tamilTitle="உள்நுழைவு மற்றும் கணக்கு"
-      description="Supabase Auth sign-in, sign-up, and session restoration shell styled with the Sanctuary palette."
-      icon={KeyRound}
-    >
-      <Alert variant="info" title="Authentication Shell Ready">
-        Supabase Auth flows (`signIn`, `signUp`, `signOut`, and account deletion) wire up in Step
-        04.
-      </Alert>
-      <EmptyState
-        surface="light"
-        title="Sign-In Workflow Activates in Step 04"
-        description="You can preview the Landing Page, Pose Library layout, and Design Codex in this step."
-        action={
-          <Link
-            to="/onboarding"
-            className="inline-flex rounded-md border-2 border-[#211F1B] bg-[#203B2B] px-4 py-2 text-xs font-bold text-[#FAF6EC]"
-          >
-            Preview Onboarding Flow
-          </Link>
-        }
-      />
-    </SanctuaryRouteFrame>
-  );
-}
-
-export function OnboardingPage(props: RouteProps) {
-  return (
-    <SanctuaryRouteFrame
-      {...props}
-      badge="Step 04 Target • Consent & Preferences"
-      title="Onboarding & Explicit Consent"
-      tamilTitle="விருப்பங்கள் மற்றும் சம்மதம்"
-      description="Collects display name, Tamil/English language preference, accessibility settings, camera consent, and data-processing consent."
-      icon={UserCheck}
-    >
-      <Alert variant="warning" title="Privacy First">
-        Camera consent is optional and raw video is processed strictly locally in the browser.
-      </Alert>
-    </SanctuaryRouteFrame>
-  );
-}
-
-export function AssessmentPage(props: RouteProps) {
-  return (
-    <SanctuaryRouteFrame
-      {...props}
-      badge="Step 04 Target • Safety Gate"
-      title="Condition Intake & Red-Flag Screening"
-      tamilTitle="உடல் நல மதிப்பீடு மற்றும் பாதுகாப்பு சோதனை"
-      description="Deterministic red-flag screening, pain scale (0–10), movement limitations, and pregnancy/post-surgery clinician clearance checks."
-      icon={ClipboardCheck}
-    >
-      <Alert variant="error" title="Non-Medical Clearance Notice">
-        Passing the questionnaire never constitutes medical clearance. Positive red-flag responses
-        immediately halt automated session planning on both client and server.
-      </Alert>
-    </SanctuaryRouteFrame>
-  );
 }
 
 export function SessionPage(props: RouteProps) {

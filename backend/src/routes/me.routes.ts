@@ -1,12 +1,22 @@
 import { Router } from 'express';
 import type { PrismaClient } from '@prisma/client';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import {
   ApiErrorResponseSchema,
+  ConsentUpdateInputSchema,
   CreatePainLogInputSchema,
+  OnboardingInputSchema,
   UpdatePainLogInputSchema,
 } from '@yoga/shared';
-import type { AuthenticatedRequest } from '../middleware/auth.js';
+import type { AuthenticatedRequest, IdentityRequest } from '../middleware/auth.js';
+import {
+  bootstrapUserProfile,
+  getOnboardingAndConsents,
+  requestAccountDeletion,
+  saveOnboardingAndConsents,
+  updateConsentRecord,
+} from '../services/intake.service.js';
 import {
   createOwnedPainLog,
   getOwnedPainLogById,
@@ -17,11 +27,19 @@ import {
 } from '../services/ownership.js';
 
 const UuidParamSchema = z.string().uuid();
+const BootstrapInputSchema = z.object({
+  displayName: z.string().trim().min(1).max(100).optional(),
+});
 
-export function createMeRouter(
-  prisma: PrismaClient | null,
-  requireAuth: ReturnType<typeof import('../middleware/auth.js').createRequireAuthMiddleware>
-) {
+export function createMeRouter(options: {
+  prisma: PrismaClient | null;
+  supabaseAdmin: SupabaseClient | null;
+  requireIdentity: ReturnType<
+    typeof import('../middleware/auth.js').createRequireIdentityMiddleware
+  >;
+  requireAuth: ReturnType<typeof import('../middleware/auth.js').createRequireAuthMiddleware>;
+}) {
+  const { prisma, supabaseAdmin, requireIdentity, requireAuth } = options;
   const router = Router();
 
   router.use((_req, res, next) => {
@@ -39,12 +57,110 @@ export function createMeRouter(
     next();
   });
 
+  // Identity-only endpoints for initial profile provisioning / onboarding
+  router.post('/bootstrap', requireIdentity, async (req: IdentityRequest, res, next) => {
+    const parsed = BootstrapInputSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json(
+        ApiErrorResponseSchema.parse({
+          error: { code: 'VALIDATION_ERROR', message: 'Invalid bootstrap payload.' },
+        })
+      );
+      return;
+    }
+
+    try {
+      const profile = await bootstrapUserProfile(
+        prisma!,
+        req.authIdentity!.supabaseAuthId,
+        parsed.data.displayName
+      );
+      res.status(200).json({ data: profile });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.put('/onboarding', requireIdentity, async (req: IdentityRequest, res, next) => {
+    const parsed = OnboardingInputSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json(
+        ApiErrorResponseSchema.parse({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid onboarding preferences payload.',
+            details: parsed.error.issues,
+          },
+        })
+      );
+      return;
+    }
+
+    try {
+      const result = await saveOnboardingAndConsents(
+        prisma!,
+        req.authIdentity!.supabaseAuthId,
+        parsed.data
+      );
+      res.status(200).json({ data: result });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Profile-scoped authenticated endpoints
   router.use(requireAuth);
 
   router.get('/profile', async (req: AuthenticatedRequest, res, next) => {
     try {
       const profile = await getOwnedProfile(prisma!, req.auth!.userId);
       res.status(200).json({ data: profile });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/onboarding', async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const result = await getOnboardingAndConsents(prisma!, req.auth!.userId);
+      res.status(200).json({ data: result });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.put('/consent', async (req: AuthenticatedRequest, res, next) => {
+    const parsed = ConsentUpdateInputSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json(
+        ApiErrorResponseSchema.parse({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid consent update payload.',
+            details: parsed.error.issues,
+          },
+        })
+      );
+      return;
+    }
+
+    try {
+      const record = await updateConsentRecord(prisma!, req.auth!.userId, parsed.data);
+      res.status(200).json({ data: record });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.delete('/', async (req: AuthenticatedRequest, res, next) => {
+    try {
+      await requestAccountDeletion(
+        prisma!,
+        req.auth!.userId,
+        req.auth!.supabaseAuthId,
+        supabaseAdmin
+      );
+      res.status(204).send();
     } catch (err) {
       next(err);
     }

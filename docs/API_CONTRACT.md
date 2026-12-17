@@ -51,6 +51,24 @@ Returns the authenticated caller's `UserProfile` scoped strictly by `req.auth.us
 
 CRUD endpoints for the caller's own `PainLog` records (`0–10` validated scale). All queries and mutations enforce ownership (`userId = req.auth.userId`, `deletedAt: null`) and return `404` for records owned by other users.
 
+### Auth, Onboarding, Intake & Safety Gate (Implemented in Step 04)
+
+#### `POST /api/me/bootstrap` & `GET|PUT /api/me/onboarding` (Authenticated — Bearer Supabase JWT)
+
+Provisions the caller's `UserProfile` on first login and persists minimal onboarding preferences plus versioned `ConsentRecord` entries (`camera`, `data_processing`).
+
+#### `PUT /api/me/consent` & `DELETE /api/me` (Authenticated — Bearer Supabase JWT)
+
+Allows granting or revoking individual consent records (`camera`, `data_processing`, `clinician_clearance_ack`) with timestamps, and soft-deletes user profile/intake/pain records on account deletion request.
+
+#### `GET /api/intake/current`, `PUT /api/intake/draft`, `POST /api/intake/submit` (Authenticated — Bearer Supabase JWT)
+
+Persists intake drafts and submitted health intakes (`primaryGoal`, `selectedConditions`, `currentPainRating`, `movementLimitations`, pregnancy/post-surgery clinician clearance, red-flag screening, and non-medical clearance acknowledgment). Evaluates deterministic safety gate server-side (`eligible_with_precautions`, `blocked_red_flag`, `blocked_clinician_clearance`, `blocked_high_pain`).
+
+#### Safety-Gated Endpoints: `POST /api/plans/preview`, `POST /api/plans`, `POST /api/sessions`
+
+Enforce `assertSafetyGateEligible` server-side before planning or session start. Any positive red flag, missing clinician clearance for pregnancy/post-surgery, severe pain (`8–10`), missing intake, or revoked data-processing consent returns `403 SAFETY_GATE_BLOCKED` / `403 CONSENT_REQUIRED`.
+
 ### Standard Error Envelope (All Endpoints)
 
 ```json

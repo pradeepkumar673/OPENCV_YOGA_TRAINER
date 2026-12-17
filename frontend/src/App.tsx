@@ -1,27 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { PageTransitionProvider } from './components/fx/PageTransition';
 import { SanctuaryIntroProvider } from './components/fx/SanctuaryIntro';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { ToastProvider } from './components/ui/Toast';
+import { AssessmentPage } from './pages/AssessmentPage';
 import { DesignSystemPage } from './pages/DesignSystemPage';
 import { LandingPage } from './pages/LandingPage';
+import { OnboardingPage } from './pages/OnboardingPage';
+import { SignInPage } from './pages/SignInPage';
 import {
-  AssessmentPage,
   DashboardPage,
   HistoryPage,
-  OnboardingPage,
   PoseLibraryPage,
   ReportPage,
   SessionPage,
   SettingsPage,
-  SignInPage,
 } from './pages/WorkflowRoutePages';
+import { useAuthStore } from './store/useAuthStore';
 import type { UiLanguage } from './theme/yogaCopy';
 
 export function App() {
   const [language, setLanguage] = useState<UiLanguage>('en');
   const toggleLanguage = () => setLanguage((prev) => (prev === 'en' ? 'ta' : 'en'));
+  const initializeAuth = useAuthStore((s) => s.initialize);
+
+  useEffect(() => initializeAuth(), [initializeAuth]);
 
   return (
     <BrowserRouter>
@@ -40,11 +45,23 @@ export function App() {
                 />
                 <Route
                   path="/onboarding"
-                  element={<OnboardingPage language={language} onToggleLanguage={toggleLanguage} />}
+                  element={
+                    <ProtectedRoute>
+                      <OnboardingPage
+                        language={language}
+                        onToggleLanguage={toggleLanguage}
+                        onApplyLanguage={setLanguage}
+                      />
+                    </ProtectedRoute>
+                  }
                 />
                 <Route
                   path="/assessment"
-                  element={<AssessmentPage language={language} onToggleLanguage={toggleLanguage} />}
+                  element={
+                    <ProtectedRoute>
+                      <AssessmentPage language={language} onToggleLanguage={toggleLanguage} />
+                    </ProtectedRoute>
+                  }
                 />
                 <Route
                   path="/session"
@@ -58,19 +75,35 @@ export function App() {
                 />
                 <Route
                   path="/dashboard"
-                  element={<DashboardPage language={language} onToggleLanguage={toggleLanguage} />}
+                  element={
+                    <ProtectedRoute>
+                      <DashboardPage language={language} onToggleLanguage={toggleLanguage} />
+                    </ProtectedRoute>
+                  }
                 />
                 <Route
                   path="/history"
-                  element={<HistoryPage language={language} onToggleLanguage={toggleLanguage} />}
+                  element={
+                    <ProtectedRoute>
+                      <HistoryPage language={language} onToggleLanguage={toggleLanguage} />
+                    </ProtectedRoute>
+                  }
                 />
                 <Route
                   path="/settings"
-                  element={<SettingsPage language={language} onToggleLanguage={toggleLanguage} />}
+                  element={
+                    <ProtectedRoute>
+                      <SettingsPage language={language} onToggleLanguage={toggleLanguage} />
+                    </ProtectedRoute>
+                  }
                 />
                 <Route
                   path="/report"
-                  element={<ReportPage language={language} onToggleLanguage={toggleLanguage} />}
+                  element={
+                    <ProtectedRoute>
+                      <ReportPage language={language} onToggleLanguage={toggleLanguage} />
+                    </ProtectedRoute>
+                  }
                 />
                 <Route
                   path="/design-system"

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Flower2, Languages, Menu, Settings, Sparkles, User, X } from 'lucide-react';
 import { useSanctuaryIntro } from '../fx/sanctuaryIntroContext';
+import { useAuthStore } from '../../store/useAuthStore';
 import { YOGA_COPY, type UiLanguage } from '../../theme/yogaCopy';
 import { Tooltip } from '../ui/Tooltip';
 
@@ -86,6 +87,8 @@ export interface NavbarProps {
 
 export function Navbar({ transparentOverHero = false, language, onToggleLanguage }: NavbarProps) {
   const { replayIntro } = useSanctuaryIntro();
+  const authStatus = useAuthStore((s) => s.status);
+  const authUser = useAuthStore((s) => s.user);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -210,7 +213,11 @@ export function Navbar({ transparentOverHero = false, language, onToggleLanguage
               className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#AA8950] bg-[#14231B] px-3 text-xs font-bold tracking-wide text-[#FAF6EC] shadow-sm transition hover:border-[#E9A6B7] hover:bg-[#203B2B]"
             >
               <User className="h-3.5 w-3.5 text-[#E9A6B7]" aria-hidden="true" />
-              <span>Sign In</span>
+              <span>
+                {authStatus === 'authenticated' && authUser
+                  ? authUser.displayName || 'Account'
+                  : 'Sign In'}
+              </span>
             </Link>
           </div>
 
