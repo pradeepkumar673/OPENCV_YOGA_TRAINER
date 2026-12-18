@@ -77,3 +77,14 @@ npm run test:e2e
 ```
 
 Screenshots are written to `test-results/step03-screenshots/` (`01-intro-desktop.png`, `02-landing-desktop.png`, `03-codex-desktop.png`, `04-landing-tablet.png`, `05-mobile-drawer.png`).
+
+---
+
+## 6. Step 13 Reference Fidelity, Accessibility (WCAG 2.2 AA) & Offline UX Audit
+
+- **Token & Surface Parity:** Preserved exact Botanical Forest (`#14231B`, `#203B2B`, `#294C36`), Parchment (`#F1E8D2`, `#FAF6EC`, `#E5D7B9`), Gold (`#AA8950`), Vermilion (`#A94C36`), and Blossom Focus (`#E9A6B7`) tokens across all 13 implemented routes (`Home`, `Pose Library`, `Assessment`, `Planner`, `Session`, `Dashboard`, `History`, `History/:id`, `Report`, `Settings`, `Onboarding`, `SignIn`, `Codex`) without any leftover gaming/commander/hardware copy.
+- **Accessibility Controls & Documented Exceptions:**
+  - **Keyboard & Focus:** Skip-to-main link first in Tab order; `Dialog` traps focus initialization cleanly without stealing focus on state re-render (`onCloseRef`), dismisses on `Escape`, and restores prior trigger focus.
+  - **Screen-Reader & Motion Alternatives:** Interactive Muscle Anatomy SVG provides a **Text List View** (`prefers-reduced-motion` auto-default); Dashboard Recharts visualizations include explicit **View Table** toggles (`<thead>/<tbody>` tabular data).
+  - **Known Exception:** Native OS Tamil TTS voice availability depends on browser/platform speech packs; when absent, spoken cues fall back transparently to visible English/Tamil on-screen captions without silent failure.
+- **Mobile & Offline Resilience:** On mobile (`390×844`), `/session` uses `Camera Only` / `Muscle Map` / `Combined View` tabs while keeping safety-stop & session player controls continuously pinned above; `PageShell` surfaces browser offline transitions cleanly, and `CameraPoseStage` retains unsynced session completion drafts locally with one-click **Retry Server Sync**.

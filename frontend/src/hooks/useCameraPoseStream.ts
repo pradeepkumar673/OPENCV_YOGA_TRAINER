@@ -26,6 +26,7 @@ import {
   type TrackingQuality,
 } from '@yoga/shared';
 import { cancelAllSpeech, speakCueText, type SpeechDispatchResult } from '../audio/speechService';
+import { useAuthStore } from '../store/useAuthStore';
 import { useVoiceStore } from '../store/useVoiceStore';
 import { evaluateFramingReadiness } from '../vision/framingReadiness';
 import {
@@ -837,6 +838,16 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
     }, 250);
     return () => window.clearInterval(timer);
   }, [sessionSnapshot.status, syncAfterPoseTransition]);
+
+  // Stop camera tracks and clear speech immediately if the user signs out
+  useEffect(() => {
+    return useAuthStore.subscribe((state, prev) => {
+      if (prev.accessToken && !state.accessToken) {
+        stopCamera();
+        cancelAllSpeech();
+      }
+    });
+  }, [stopCamera]);
 
   useEffect(() => {
     return () => {

@@ -106,6 +106,12 @@ Requires authenticated session plus `admin` or `clinical_reviewer` role (`403 FO
 - `POST /api/reports/wellness-pdf`: Requires `nonDiagnosticDisclaimerAck: true`, computes exact period metrics from PostgreSQL records, renders a single-page A4 PDF (`pdfkit`), uploads privately to Supabase Storage (`private-wellness-reports/{userId}/{reportId}.pdf`) or authorized fallback cache, and returns short-lived signed/scoped download URLs.
 - `GET /api/reports`, `GET /api/reports/:id`, `GET /api/reports/:id/download`, `DELETE /api/reports/:id`: Strict caller ownership checks (`404 NOT_FOUND` across accounts) + private storage cleanup on delete.
 
+#### `GET /api/privacy/summary`, `GET /api/privacy/export` & `DELETE /api/privacy/account` (Authenticated — Implemented in Step 13)
+
+- `GET /api/privacy/summary`: Returns caller's versioned `ConsentRecord` entries (`camera`, `data_processing`, `clinician_clearance_ack`), record counts (`sessions`, `painLogs`, `reports`), and documented retention policy metadata.
+- `GET /api/privacy/export`: Streams caller-only personal JSON download (`Content-Disposition: attachment; filename="yoga-privacy-export-YYYY-MM-DD.json"`, `Cache-Control: no-store`) including profile, consents, health intakes, session plans, sessions, pain logs, progression state, and report metadata, appending an `AuditEvent`.
+- `DELETE /api/privacy/account`: Removes caller PDF objects from `private-wellness-reports`, soft-deletes PostgreSQL user records (`UserProfile`, `HealthIntake`, `SessionPlan`, `Session`, `SafetyEvent`, `PainLog`, `GeneratedReport`), records anonymized audit entry, and invokes `supabaseAdmin.auth.admin.deleteUser`.
+
 ### Standard Error Envelope (All Endpoints)
 
 ```json
@@ -132,5 +138,5 @@ Endpoints below are locked by the product specification and will be implemented 
 | **Step 05** | Session Planner       | `POST /api/plans/preview`, `POST /api/plans`, `GET /api/plans`, `GET /api/plans/:id` (Implemented)                                                                                                                                |
 | **Step 10** | Sessions & Logs       | `POST/GET /api/sessions`, `GET/PATCH/DELETE /api/sessions/:id`, `POST /api/sessions/:id/complete`, `POST /api/sessions/:id/safety-events`, `GET/POST/PATCH/DELETE /api/pain-logs`, `PATCH /api/progress/preference` (Implemented) |
 | **Step 11** | Progress & Analytics  | `GET /api/progress/summary`, `GET /api/progress/trends`, filtered `GET /api/sessions` (Implemented)                                                                                                                               |
-| **Step 12** | Explanations & Report | `POST /api/ai/explain`, `POST /api/ai/feedback`, `GET                                                                                                                                                                             | DELETE /api/reports/:id`, `POST /api/reports/wellness-pdf`, `GET /api/reports/:id/download` (Implemented) |
-| **Step 13** | Privacy Controls      | `GET /api/privacy/export`, `DELETE /api/privacy/account`                                                                                                                                                                          |
+| **Step 12** | Explanations & Report | `POST /api/ai/explain`, `POST /api/ai/feedback`, `GET\|DELETE /api/reports/:id`, `POST /api/reports/wellness-pdf`, `GET /api/reports/:id/download` (Implemented)                                                                  |
+| **Step 13** | Privacy Controls      | `GET /api/privacy/summary`, `GET /api/privacy/export`, `DELETE /api/privacy/account` (Implemented)                                                                                                                                |

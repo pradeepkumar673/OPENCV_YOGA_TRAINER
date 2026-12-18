@@ -71,6 +71,26 @@ const FRAMING_TIPS = [
   'Fitted clothing: Contrast against the background helps landmark stability.',
 ];
 
+interface UnsyncedSessionDraft {
+  targetSessionId: string | null;
+  status: 'completed' | 'stopped_safety' | 'abandoned';
+  payload: TransitionSessionInput;
+  prePainRating: number;
+  savedAt: string;
+}
+
+const UNSYNCED_DRAFT_KEY = 'yoga_unsynced_session_draft';
+
+function readUnsyncedDraft(): UnsyncedSessionDraft | null {
+  try {
+    const raw = window.sessionStorage.getItem(UNSYNCED_DRAFT_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as UnsyncedSessionDraft;
+  } catch {
+    return null;
+  }
+}
+
 export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
   const { showToast } = useToast();
   const accessToken = useAuthStore((s) => s.accessToken);
@@ -88,6 +108,10 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
   const [postWorseningSymptoms, setPostWorseningSymptoms] = useState(false);
   const [savingCheckIn, setSavingCheckIn] = useState(false);
   const [checkInError, setCheckInError] = useState<string | null>(null);
+  const [unsyncedDraft, setUnsyncedDraft] = useState<UnsyncedSessionDraft | null>(() =>
+    readUnsyncedDraft()
+  );
+  const [retryingDraftSync, setRetryingDraftSync] = useState(false);
   const [savedSummary, setSavedSummary] = useState<{
     savedPainLog: boolean;
     status: string;
@@ -329,6 +353,8 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
         decision: result.progressionDecision,
       });
       setPersistedSessionId(null);
+      window.sessionStorage.removeItem(UNSYNCED_DRAFT_KEY);
+      setUnsyncedDraft(null);
       setCheckInOpen(false);
       showToast(
         result.postPainLog
@@ -337,9 +363,66 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
         'success'
       );
     } catch (err) {
-      setCheckInError(err instanceof Error ? err.message : 'Unable to save session check-in.');
+      const msg = err instanceof Error ? err.message : 'Unable to save session check-in.';
+      const draft: UnsyncedSessionDraft = {
+        targetSessionId: persistedSessionId,
+        status: checkInTargetStatus,
+        payload,
+        prePainRating,
+        savedAt: new Date().toISOString(),
+      };
+      try {
+        window.sessionStorage.setItem(UNSYNCED_DRAFT_KEY, JSON.stringify(draft));
+      } catch {
+        // Ignore storage quota issues cleanly
+      }
+      setUnsyncedDraft(draft);
+      setCheckInError(
+        `${msg} Your completed session details are preserved locally — click Retry Server Sync when online.`
+      );
     } finally {
       setSavingCheckIn(false);
+    }
+  }
+
+  async function handleRetryUnsyncedDraft() {
+    if (!unsyncedDraft || !accessToken) return;
+    setRetryingDraftSync(true);
+    try {
+      let sid = unsyncedDraft.targetSessionId;
+      if (!sid) {
+        const started = await startSessionApi(
+          {
+            timezone: unsyncedDraft.payload.timezone,
+            ruleVersion: PROGRESSION_RULE_VERSION,
+            prePainRating: unsyncedDraft.prePainRating,
+          },
+          accessToken,
+          markSessionExpired
+        );
+        sid = started.id;
+      }
+      const result =
+        unsyncedDraft.status === 'completed'
+          ? await completeSessionApi(sid, unsyncedDraft.payload, accessToken, markSessionExpired)
+          : await transitionSessionApi(sid, unsyncedDraft.payload, accessToken, markSessionExpired);
+
+      window.sessionStorage.removeItem(UNSYNCED_DRAFT_KEY);
+      setUnsyncedDraft(null);
+      setSavedSummary({
+        savedPainLog: Boolean(result.postPainLog),
+        status: result.session.status,
+        streak: result.streak,
+        decision: result.progressionDecision,
+      });
+      showToast('Unsynced local session recovered and saved to server.', 'success');
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'Server still unreachable — local copy kept safely.',
+        'warning'
+      );
+    } finally {
+      setRetryingDraftSync(false);
     }
   }
 
@@ -349,6 +432,40 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
         All webcam frames and 33 MediaPipe body landmarks stay 100% inside your browser memory. Raw
         video, snapshots, and raw landmark streams are never uploaded or logged.
       </Alert>
+
+      {unsyncedDraft && (
+        <Alert variant="warning" title="Locally Saved Session (Unsynced with Server)">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span>
+              Your session ({unsyncedDraft.status}, saved{' '}
+              {new Date(unsyncedDraft.savedAt).toLocaleTimeString()}) could not reach the API yet
+              and is preserved safely in browser memory.
+            </span>
+            <div className="flex gap-2">
+              {accessToken && (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={retryingDraftSync}
+                  onClick={() => void handleRetryUnsyncedDraft()}
+                >
+                  {retryingDraftSync ? 'Syncing…' : 'Retry Server Sync'}
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  window.sessionStorage.removeItem(UNSYNCED_DRAFT_KEY);
+                  setUnsyncedDraft(null);
+                }}
+              >
+                Discard Draft
+              </Button>
+            </div>
+          </div>
+        </Alert>
+      )}
 
       {/* Guided Session Player Header */}
       <section

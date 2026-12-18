@@ -19,6 +19,7 @@ import { createHealthRouter } from './routes/health.routes.js';
 import { createIntakeRouter } from './routes/intake.routes.js';
 import { createMeRouter } from './routes/me.routes.js';
 import { createPlanningGateRouter } from './routes/planningGate.routes.js';
+import { createPrivacyRouter } from './routes/privacy.routes.js';
 import {
   createAdminPosesRouter,
   createConditionsRouter,
@@ -91,6 +92,7 @@ export function createApp({
   app.use('/api/progress', createProgressRouter(prisma, requireAuth));
   app.use('/api/ai', createAiRouter(prisma, requireAuth, { envSource }));
   app.use('/api/reports', createReportsRouter(prisma, supabaseAdmin, requireAuth));
+  app.use('/api/privacy', createPrivacyRouter(prisma, supabaseAdmin, requireAuth));
   app.use('/api', createPlanningGateRouter(prisma, requireAuth));
 
   app.use((_req, res) => {

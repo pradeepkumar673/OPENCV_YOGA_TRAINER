@@ -30,6 +30,7 @@
 
 ## 3. Data Retention, Export & Deletion
 
-- Users can export their persisted profile, intake history, session records, pain logs, and safety events in structured JSON (plus non-diagnostic PDF summary).
-- Account deletion removes or anonymizes user-owned profile, intake, session, pain, and generated report records in PostgreSQL and private Supabase Storage, and revokes the Supabase Auth account.
+- Users can export their persisted profile, intake history, session records, pain logs, and safety events in structured JSON (`GET /api/privacy/export`, downloadable from `/settings` Privacy Center and `/history`), plus generate one-page non-diagnostic PDFs (`/report`).
+- Account deletion (`DELETE /api/privacy/account` or `/settings`) removes or soft-deletes user-owned profile, intake, plan, session, safety-event, pain, and generated report records in PostgreSQL and private Supabase Storage (`private-wellness-reports`), and revokes the Supabase Auth account.
+- Signing out (`useAuthStore` transition) immediately terminates active browser camera `MediaStreamTrack`s and clears queued Web Speech audio (`frontend/src/hooks/useCameraPoseStream.ts`).
 - `.gitignore` explicitly blocks `.env*` (except `.env.example`), `*.pem`, `*.key`, `*.sql` dumps, `*.webm`/`*.mp4`/`*.wav`, and `data/private/` / `exports/private/`.
