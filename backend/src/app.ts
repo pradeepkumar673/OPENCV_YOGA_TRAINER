@@ -5,6 +5,11 @@ import type { PrismaClient } from '@prisma/client';
 import { ApiErrorResponseSchema } from '@yoga/shared';
 import { getEnvConfig } from './config/env.js';
 import {
+  createSafeRequestLogger,
+  reportErrorToSentryIfConfigured,
+  type LogSink,
+} from './lib/observability.js';
+import {
   createSupabaseServerClient,
   createSupabaseTokenVerifier,
   type TokenVerifier,
@@ -14,6 +19,7 @@ import {
   createRequireIdentityMiddleware,
   type ProfileResolver,
 } from './middleware/auth.js';
+import { createApiRateLimiter } from './middleware/rateLimit.js';
 import { createAiRouter, createReportsRouter } from './routes/aiAndReports.routes.js';
 import { createHealthRouter } from './routes/health.routes.js';
 import { createIntakeRouter } from './routes/intake.routes.js';
@@ -40,6 +46,11 @@ export interface CreateAppOptions {
   verifyToken?: TokenVerifier;
   resolveProfile?: ProfileResolver;
   isAdminResolver?: AdminResolver;
+  logSink?: LogSink;
+  rateLimitMaxPerMinute?: {
+    sensitive?: number;
+    aiAndReports?: number;
+  };
 }
 
 export function createApp({
@@ -48,6 +59,8 @@ export function createApp({
   verifyToken,
   resolveProfile,
   isAdminResolver,
+  logSink,
+  rateLimitMaxPerMinute,
 }: CreateAppOptions = {}) {
   const app = express();
   const config = getEnvConfig(envSource);
@@ -69,30 +82,59 @@ export function createApp({
 
   app.disable('x-powered-by');
   app.use(helmet());
+  app.use((_req, res, next) => {
+    res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
+    next();
+  });
+  app.use(createSafeRequestLogger(logSink));
   app.use(
     cors({
       origin: config.clientOrigin.split(',').map((origin) => origin.trim()),
       credentials: true,
     })
   );
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '256kb' }));
+
+  const sensitiveLimiter = createApiRateLimiter({
+    keyPrefix: 'sensitive',
+    maxRequests: rateLimitMaxPerMinute?.sensitive ?? 60,
+    windowMs: 60_000,
+  });
+  const aiAndReportLimiter = createApiRateLimiter({
+    keyPrefix: 'ai_reports',
+    maxRequests: rateLimitMaxPerMinute?.aiAndReports ?? 25,
+    windowMs: 60_000,
+  });
 
   app.use('/api/health', createHealthRouter({ envSource, prisma }));
   app.use('/api/safety-rules', createSafetyRulesRouter(prisma));
-  app.use('/api/me', createMeRouter({ prisma, supabaseAdmin, requireIdentity, requireAuth }));
-  app.use('/api/intake', createIntakeRouter(prisma, requireAuth));
+  app.use(
+    '/api/me',
+    sensitiveLimiter,
+    createMeRouter({ prisma, supabaseAdmin, requireIdentity, requireAuth })
+  );
+  app.use('/api/intake', sensitiveLimiter, createIntakeRouter(prisma, requireAuth));
   app.use('/api/poses', createPosesRouter(prisma, requireAuth));
   app.use('/api/conditions', createConditionsRouter(prisma, requireAuth));
   app.use(
     '/api/admin/poses',
+    sensitiveLimiter,
     createAdminPosesRouter({ prisma, requireAuth, supabaseAdmin, isAdminResolver })
   );
   app.use('/api/sessions', createSessionsRouter(prisma, requireAuth));
   app.use('/api/pain-logs', createPainLogsRouter(prisma, requireAuth));
   app.use('/api/progress', createProgressRouter(prisma, requireAuth));
-  app.use('/api/ai', createAiRouter(prisma, requireAuth, { envSource }));
-  app.use('/api/reports', createReportsRouter(prisma, supabaseAdmin, requireAuth));
-  app.use('/api/privacy', createPrivacyRouter(prisma, supabaseAdmin, requireAuth));
+  app.use('/api/ai', aiAndReportLimiter, createAiRouter(prisma, requireAuth, { envSource }));
+  app.use(
+    '/api/reports',
+    aiAndReportLimiter,
+    createReportsRouter(prisma, supabaseAdmin, requireAuth)
+  );
+  app.use(
+    '/api/privacy',
+    sensitiveLimiter,
+    createPrivacyRouter(prisma, supabaseAdmin, requireAuth)
+  );
   app.use('/api', createPlanningGateRouter(prisma, requireAuth));
 
   app.use((_req, res) => {
@@ -105,7 +147,7 @@ export function createApp({
     res.status(404).json(body);
   });
 
-  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
     const status =
       typeof err === 'object' &&
       err !== null &&
@@ -127,6 +169,11 @@ export function createApp({
         : status >= 500
           ? 'INTERNAL_ERROR'
           : 'REQUEST_ERROR';
+
+    if (status >= 500) {
+      const cleanPath = req.originalUrl.split('?')[0] ?? req.path;
+      void reportErrorToSentryIfConfigured(err, { path: cleanPath, status, code }, envSource);
+    }
 
     const details =
       typeof err === 'object' &&

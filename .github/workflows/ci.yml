@@ -68,3 +68,6 @@ jobs:
 
       - name: Run production build
         run: npm run build
+
+      - name: Verify frontend bundle has zero source maps or secret leaks
+        run: npm run security:check
