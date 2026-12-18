@@ -5,11 +5,13 @@ import {
   ConditionSuitability,
   DifficultyTier,
   MuscleInvolvementRole,
+  PainTiming,
   PoseCategory,
   PreferredLanguage,
   PrismaClient,
   ReviewStatus,
   RuleSeverity,
+  SessionStatus,
 } from '@prisma/client';
 import { STARTER_CONDITIONS, STARTER_POSE_CATALOG } from '../packages/shared/src/poses.js';
 
@@ -408,6 +410,128 @@ export async function runSeed(prisma: PrismaClient): Promise<void> {
       create: {
         ...t,
         reviewStatus: ReviewStatus.demo_only,
+      },
+    });
+  }
+
+  // 6. Synthetic 7-Day Demo Persona History (strictly non-production, clearly flagged isDemoSeed = true)
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    typeof prisma.userProfile?.upsert === 'function' &&
+    typeof prisma.session?.upsert === 'function' &&
+    typeof prisma.painLog?.upsert === 'function' &&
+    typeof prisma.progressState?.upsert === 'function'
+  ) {
+    const demoProfileId = '00000000-0000-4000-8000-0000000000d1';
+    const demoAuthId = '00000000-0000-4000-8000-0000000000a1';
+
+    await prisma.userProfile.upsert({
+      where: { supabaseAuthId: demoAuthId },
+      update: {
+        displayName: 'DEMO ONLY — Arjun (Synthetic)',
+        preferredLanguage: PreferredLanguage.en,
+        primaryGoal: 'DEMO: Gentle lower-back mobility',
+      },
+      create: {
+        id: demoProfileId,
+        supabaseAuthId: demoAuthId,
+        displayName: 'DEMO ONLY — Arjun (Synthetic)',
+        preferredLanguage: PreferredLanguage.en,
+        primaryGoal: 'DEMO: Gentle lower-back mobility',
+      },
+    });
+
+    const baseEnd = new Date('2026-12-17T09:30:00.000Z');
+    for (let dayOffset = 6; dayOffset >= 0; dayOffset--) {
+      const idx = 7 - dayOffset;
+      const sessionId = `00000000-0000-4000-8000-00000000010${idx}`;
+      const prePainId = `00000000-0000-4000-8000-00000000020${idx}`;
+      const postPainId = `00000000-0000-4000-8000-00000000030${idx}`;
+      const start = new Date(baseEnd.getTime() - dayOffset * 24 * 60 * 60 * 1000);
+      const end = new Date(start.getTime() + 15 * 60 * 1000);
+
+      await prisma.session.upsert({
+        where: { id: sessionId },
+        update: {
+          status: SessionStatus.completed,
+          notes: `DEMO ONLY: Synthetic sample session Day ${idx}`,
+          isDemoSeed: true,
+        },
+        create: {
+          id: sessionId,
+          userId: demoProfileId,
+          status: SessionStatus.completed,
+          ruleVersion: '1.0.0',
+          timezone: 'Asia/Kolkata',
+          startedAt: start,
+          endedAt: end,
+          plannedPoseCount: 4,
+          completedPoseCount: 4,
+          totalWallClockSeconds: 900,
+          totalValidHoldSeconds: 720 + idx * 10,
+          trackingCoveragePct: 84 + idx,
+          overallFormScore: 80 + idx,
+          postWorseningSymptoms: false,
+          isDemoSeed: true,
+          notes: `DEMO ONLY: Synthetic sample session Day ${idx}`,
+        },
+      });
+
+      await prisma.painLog.upsert({
+        where: { id: prePainId },
+        update: { painRating: 4, isDemoSeed: true },
+        create: {
+          id: prePainId,
+          userId: demoProfileId,
+          sessionId,
+          timing: PainTiming.pre_session,
+          painRating: 4,
+          bodyArea: 'lower_back',
+          notes: 'DEMO ONLY: Synthetic pre-session check-in',
+          isDemoSeed: true,
+          loggedAt: start,
+        },
+      });
+
+      await prisma.painLog.upsert({
+        where: { id: postPainId },
+        update: { painRating: 3, isDemoSeed: true },
+        create: {
+          id: postPainId,
+          userId: demoProfileId,
+          sessionId,
+          timing: PainTiming.post_session,
+          painRating: 3,
+          bodyArea: 'lower_back',
+          notes: 'DEMO ONLY: Synthetic post-session check-in',
+          isDemoSeed: true,
+          loggedAt: end,
+        },
+      });
+    }
+
+    await prisma.progressState.upsert({
+      where: { userId: demoProfileId },
+      update: {
+        currentStreakDays: 7,
+        longestStreakDays: 7,
+        totalCompletedSessions: 7,
+        lastSessionAt: baseEnd,
+        currentDifficultyTier: DifficultyTier.gentle,
+        progressionLockedBySafety: false,
+        lastAdjustmentReason:
+          'DEMO_SEED: Synthetic 7-day sample history for non-production demonstration only.',
+      },
+      create: {
+        userId: demoProfileId,
+        currentStreakDays: 7,
+        longestStreakDays: 7,
+        totalCompletedSessions: 7,
+        lastSessionAt: baseEnd,
+        currentDifficultyTier: DifficultyTier.gentle,
+        progressionLockedBySafety: false,
+        lastAdjustmentReason:
+          'DEMO_SEED: Synthetic 7-day sample history for non-production demonstration only.',
       },
     });
   }

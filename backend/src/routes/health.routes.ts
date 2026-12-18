@@ -13,7 +13,7 @@ export interface HealthRouterOptions {
 export function createHealthRouter({
   envSource = process.env,
   prisma = null,
-  version = '0.1.0',
+  version = '1.0.0',
 }: HealthRouterOptions = {}) {
   const router = Router();
 

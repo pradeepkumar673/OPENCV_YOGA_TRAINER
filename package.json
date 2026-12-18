@@ -1,6 +1,6 @@
 {
   "name": "ai-yoga-therapy-coach",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Condition-aware AI Yoga Therapy Coach wellness prototype with MediaPipe posture guidance, muscle map, Tamil/English voice, and conservative progression.",
