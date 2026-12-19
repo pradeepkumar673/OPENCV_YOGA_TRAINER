@@ -207,11 +207,11 @@ export function FallingLeaves() {
       return {
         x: startX,
         y: startY,
-        vx: -16 - Math.random() * 20,
-        vy: 34 + depth * 32,
+        vx: (Math.random() - 0.5) * 14,
+        vy: 46 + depth * 32,
         size: 2.8 + depth * 1.4,
         angle: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 2.0,
+        spin: (Math.random() - 0.5) * 1.8,
         phase: Math.random() * Math.PI * 2,
         flipFreq: 1.6 + Math.random() * 1.3,
         paletteIdx: idx % LEAF_PALETTES.length,
@@ -370,11 +370,11 @@ export function FallingLeaves() {
         if (!p) continue;
         if (!reducedMotion) {
           const prevY = p.y;
-          const windX = Math.sin(sec * 0.85 + p.phase) * 24;
+          const windX = Math.sin(sec * 0.8 + p.phase) * 12;
           p.x += (p.vx + windX) * dt;
           p.y += p.vy * dt - scrollDelta * 0.78;
-          p.vy = lerpVal(p.vy, 52 + (i % 4) * 12, dt * 1.4);
-          p.vx = lerpVal(p.vx, -18, dt * 0.9);
+          p.vy = lerpVal(p.vy, 54 + (i % 4) * 10, dt * 1.6);
+          p.vx = lerpVal(p.vx, 0, dt * 2.0);
           p.angle += p.spin * dt;
 
           // Gentle pointer breeze
@@ -427,31 +427,15 @@ export function FallingLeaves() {
                 break;
               }
 
-              // Box rim is full: glide the leaf smoothly along the top edge toward the nearest corner
-              // so it cascades into the gap between cards instead of disappearing behind the card
-              const centerX = (rect.left + rect.right) * 0.5;
-              const dir = p.x < centerX ? -1 : 1;
-              p.y = rect.top - 2.4;
-              p.vx = dir * Math.max(78, Math.abs(p.vx) + 42);
-              p.vy = 10;
-              p.angle += dir * 2.4 * dt;
+              // Box rim is full: gently spill leaves near corners into the gap, or let them pass softly
+              const distLeft = Math.abs(p.x - rect.left);
+              const distRight = Math.abs(rect.right - p.x);
+              if (Math.min(distLeft, distRight) < 48) {
+                const dir = distLeft < distRight ? -1 : 1;
+                p.vx += dir * 42 * dt;
+              }
             }
             if (caught) continue;
-          }
-
-          // Smoothly deflect any leaf already descending into a card's side edge into the gutter
-          for (let b = 0; b < liveRects.length; b += 1) {
-            const surface = liveRects[b];
-            if (!surface) continue;
-            const r = surface.rect;
-            if (p.x >= r.left - 3 && p.x <= r.right + 3 && p.y >= r.top + 1 && p.y <= r.bottom) {
-              const distLeft = Math.abs(p.x - r.left);
-              const distRight = Math.abs(r.right - p.x);
-              const exitDir = distLeft < distRight ? -1 : 1;
-              p.x += exitDir * Math.min(18, 120 * dt);
-              p.vx = exitDir * 68;
-              break;
-            }
           }
 
           // Recycle off-screen leaves cleanly
