@@ -69,15 +69,32 @@ export function KolamRouteTransition() {
       }}
     >
       <svg
-        viewBox="0 0 600 600"
+        viewBox="0 0 960 600"
+        preserveAspectRatio="xMidYMid slice"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="relative h-[106vmin] w-[106vmin] max-w-none"
+        className="relative h-full w-full"
         style={{
           animation: 'kolamBloom 1250ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
         }}
       >
         <defs>
+          {/* Seamless edge-to-edge rice-flour Kolam pulli background grid */}
+          <pattern id="kolam-full-bg" width="120" height="120" patternUnits="userSpaceOnUse">
+            <g stroke="#FFFDF7" strokeOpacity="0.28" strokeWidth="1.8" fill="none">
+              <path d="M60 12 C78 36 84 48 60 60 C36 48 42 36 60 12 Z" />
+              <path d="M60 108 C78 84 84 72 60 60 C36 72 42 84 60 108 Z" />
+              <path d="M12 60 C36 42 48 36 60 60 C48 84 36 78 12 60 Z" />
+              <path d="M108 60 C84 42 72 36 60 60 C72 84 84 78 108 60 Z" />
+              <circle cx="60" cy="60" r="46" strokeDasharray="5 7" strokeOpacity="0.22" />
+            </g>
+            <circle cx="60" cy="60" r="4" fill="#1CA9E6" fillOpacity="0.55" />
+            <circle cx="0" cy="0" r="3" fill="#FFFDF7" fillOpacity="0.35" />
+            <circle cx="120" cy="0" r="3" fill="#FFFDF7" fillOpacity="0.35" />
+            <circle cx="0" cy="120" r="3" fill="#FFFDF7" fillOpacity="0.35" />
+            <circle cx="120" cy="120" r="3" fill="#FFFDF7" fillOpacity="0.35" />
+          </pattern>
+
           {/* Authentic rice-flour chalk grain + subtle shadow */}
           <filter id="kolam-chalk" x="-10%" y="-10%" width="120%" height="120%">
             <feTurbulence
@@ -105,7 +122,16 @@ export function KolamRouteTransition() {
           </linearGradient>
         </defs>
 
-        <g filter="url(#kolam-chalk)" strokeLinecap="round" strokeLinejoin="round">
+        {/* Full-screen chalk Kolam pattern covering 100% of the viewport */}
+        <rect x="-120" y="-120" width="1200" height="840" fill="url(#kolam-full-bg)" />
+
+        {/* Centered primary 6-fold Shatkona Kolam (translated to 480, 300 on 960x600 canvas) */}
+        <g
+          transform="translate(180 0)"
+          filter="url(#kolam-chalk)"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           {/* 1. Center Turquoise Bindu + White Ring + 12 Pulli Dots + Outer Circle */}
           <circle cx="300" cy="300" r="10.5" fill="#1CA9E6" stroke="#FFFDF7" strokeWidth="3.2" />
           {centerRingDots.map((dot, i) => (
