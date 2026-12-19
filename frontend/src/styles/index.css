@@ -129,11 +129,11 @@
   0% {
     opacity: 0;
   }
-  28% {
+  18% {
     opacity: 1;
   }
-  72% {
-    opacity: 0.92;
+  80% {
+    opacity: 0.96;
   }
   100% {
     opacity: 0;
@@ -143,15 +143,19 @@
 @keyframes kolamBloom {
   0% {
     opacity: 0;
-    transform: scale(0.76) rotate(-18deg);
+    transform: scale(0.84) rotate(-12deg);
   }
-  45% {
+  30% {
     opacity: 1;
     transform: scale(1) rotate(0deg);
   }
+  78% {
+    opacity: 1;
+    transform: scale(1.04) rotate(6deg);
+  }
   100% {
     opacity: 0;
-    transform: scale(1.12) rotate(16deg);
+    transform: scale(1.12) rotate(14deg);
   }
 }
 

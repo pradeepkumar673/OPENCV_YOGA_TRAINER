@@ -877,10 +877,10 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
         </Button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid items-start gap-4 lg:grid-cols-12">
         {/* Left / Main Viewport */}
         <div
-          className={`space-y-4 lg:col-span-2 ${
+          className={`space-y-4 lg:col-span-7 xl:col-span-8 ${
             mobilePanel === 'anatomy' ? 'hidden lg:block' : ''
           }`}
         >
@@ -1159,8 +1159,12 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
           </div>
         </div>
 
-        {/* Right / Anatomy Map, Calibration, Hold Timer & Framing Guidance */}
-        <div className={`space-y-4 ${mobilePanel === 'camera' ? 'hidden lg:block' : ''}`}>
+        {/* Right / Muscle Stretch Visualization & Session Extras */}
+        <div
+          className={`space-y-3 lg:col-span-5 xl:col-span-4 ${
+            mobilePanel === 'camera' ? 'hidden lg:block' : ''
+          }`}
+        >
           <MuscleAnatomyPanel
             pose={activePose}
             depthProxy={depthProxy}
@@ -1214,101 +1218,112 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
             </p>
           </div>
 
-          {/* Calibration Readiness Card */}
-          <div className="rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-5 text-[#211F1B] shadow-[4px_5px_0_rgba(170,137,80,0.4)]">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#5A5244]">
-                Neutral Calibration
-              </span>
-              <Badge
-                surface="light"
-                variant={calibration.status === 'calibrated' ? 'moss' : 'gold'}
-              >
-                {calibration.status} ({calibration.progressPct}%)
-              </Badge>
-            </div>
-            <p className="mt-2 text-xs text-[#14231B]">{calibration.messageEn}</p>
-            <p className="mt-1.5 text-[11px] text-[#5A5244]">{calibration.disclaimer}</p>
-            <Button
-              variant="outline"
-              surface="light"
-              size="sm"
-              className="mt-3"
-              onClick={resetCalibration}
-            >
-              Recalibrate Neutral Baseline
-            </Button>
-          </div>
-
-          <div className="rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-5 text-[#211F1B] shadow-[4px_5px_0_rgba(170,137,80,0.4)]">
-            <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#5A5244]">
+          {/* Extra Session Details: Calibration & Framing (expanded after completion or on demand) */}
+          <details
+            open={sessionSnapshot.status === 'completed' || readiness.visibleLandmarksCount > 0}
+            className="group rounded-xl border border-[#242923]/15 bg-[#FAF6EC] p-4 text-[#211F1B]"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold tracking-wider text-[#183629] uppercase">
+              <span className="inline-flex items-center gap-2">
                 <Eye className="h-4 w-4 text-[#294C36]" aria-hidden="true" />
-                Framing & Visibility
+                Calibration &amp; Framing Details
               </span>
               <Badge surface="light" variant={readinessMeta.variant}>
                 {readinessMeta.label}
               </Badge>
-            </div>
+            </summary>
 
-            <h3 className="font-display mt-3 text-lg font-bold text-[#14231B]">
-              {readiness.headlineEn}
-            </h3>
-            <p className="font-tamil mt-0.5 text-xs text-[#5A5244]">{readiness.headlineTa}</p>
-            <p className="mt-2 text-xs leading-relaxed text-[#211F1B]">{readiness.guidanceEn}</p>
-            <p className="font-tamil mt-1 text-[11px] text-[#5A5244]">{readiness.guidanceTa}</p>
-
-            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#AA8950]/30 pt-3 text-xs">
-              <div className="rounded-lg bg-[#F1E8D2] p-2.5">
-                <span className="block text-[10px] font-semibold uppercase text-[#5A5244]">
-                  Visible Keypoints
-                </span>
-                <span className="font-numeric text-base font-bold text-[#14231B]">
-                  {readiness.visibleLandmarksCount} / 33
-                </span>
+            <div className="mt-4 space-y-4 border-t border-[#AA8950]/25 pt-4">
+              {/* Calibration Readiness Card */}
+              <div className="rounded-lg border border-[#242923]/12 bg-[#F1E8D2]/70 p-3.5 text-[#211F1B]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold tracking-wider text-[#5A5244] uppercase">
+                    Neutral Calibration
+                  </span>
+                  <Badge
+                    surface="light"
+                    variant={calibration.status === 'calibrated' ? 'moss' : 'gold'}
+                  >
+                    {calibration.status} ({calibration.progressPct}%)
+                  </Badge>
+                </div>
+                <p className="mt-2 text-xs text-[#14231B]">{calibration.messageEn}</p>
+                <p className="mt-1.5 text-[11px] text-[#5A5244]">{calibration.disclaimer}</p>
+                <Button
+                  variant="outline"
+                  surface="light"
+                  size="sm"
+                  className="mt-3"
+                  onClick={resetCalibration}
+                >
+                  Recalibrate Neutral Baseline
+                </Button>
               </div>
-              <div className="rounded-lg bg-[#F1E8D2] p-2.5">
-                <span className="block text-[10px] font-semibold uppercase text-[#5A5244]">
-                  Full Body Framed
-                </span>
-                <span className="font-numeric text-base font-bold text-[#14231B]">
-                  {readiness.fullBodyVisible ? 'Yes' : 'Not yet'}
-                </span>
-              </div>
-            </div>
 
-            <p className="mt-3 flex items-start gap-1.5 text-[11px] text-[#5A5244]">
-              <ShieldCheck
-                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#294C36]"
-                aria-hidden="true"
-              />
-              <span>
-                Visibility readiness confirms camera tracking only — it never assesses medical
-                safety.
-              </span>
-            </p>
-          </div>
+              <div className="rounded-lg border border-[#242923]/12 bg-[#F1E8D2]/70 p-3.5 text-[#211F1B]">
+                <h3 className="font-display text-base font-bold text-[#14231B]">
+                  {readiness.headlineEn}
+                </h3>
+                <p className="font-tamil mt-0.5 text-xs text-[#5A5244]">{readiness.headlineTa}</p>
+                <p className="mt-2 text-xs leading-relaxed text-[#211F1B]">
+                  {readiness.guidanceEn}
+                </p>
+                <p className="font-tamil mt-1 text-[11px] text-[#5A5244]">{readiness.guidanceTa}</p>
 
-          <div className="rounded-xl border border-[#AA8950]/50 bg-[#F2E9D5] p-5 text-[#211F1B]">
-            <h3 className="font-display text-base font-bold text-[#14231B]">
-              Camera Framing Checklist
-            </h3>
-            <ul className="mt-3 space-y-2 text-xs text-[#211F1B]">
-              {FRAMING_TIPS.map((tip) => (
-                <li key={tip} className="flex items-start gap-2">
-                  <span
+                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#AA8950]/30 pt-3 text-xs">
+                  <div className="rounded-lg bg-[#FAF6EC] p-2.5">
+                    <span className="block text-[10px] font-semibold text-[#5A5244] uppercase">
+                      Visible Keypoints
+                    </span>
+                    <span className="font-numeric text-base font-bold text-[#14231B]">
+                      {readiness.visibleLandmarksCount} / 33
+                    </span>
+                  </div>
+                  <div className="rounded-lg bg-[#F1E8D2] p-2.5">
+                    <span className="block text-[10px] font-semibold uppercase text-[#5A5244]">
+                      Full Body Framed
+                    </span>
+                    <span className="font-numeric text-base font-bold text-[#14231B]">
+                      {readiness.fullBodyVisible ? 'Yes' : 'Not yet'}
+                    </span>
+                  </div>
+                </div>
+
+                <p className="mt-3 flex items-start gap-1.5 text-[11px] text-[#5A5244]">
+                  <ShieldCheck
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#294C36]"
                     aria-hidden="true"
-                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#294C36]"
                   />
-                  <span>{tip}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 border-t border-[#AA8950]/30 pt-3 text-[11px] text-[#5A5244]">
-              Model: <strong>{MEDIAPIPE_ASSETS.modelName}</strong> ({MEDIAPIPE_ASSETS.packageName}@
-              {MEDIAPIPE_ASSETS.packageVersion}, {MEDIAPIPE_ASSETS.license}).
-            </p>
-          </div>
+                  <span>
+                    Visibility readiness confirms camera tracking only — it never assesses medical
+                    safety.
+                  </span>
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-[#AA8950]/50 bg-[#F2E9D5] p-5 text-[#211F1B]">
+                <h3 className="font-display text-base font-bold text-[#14231B]">
+                  Camera Framing Checklist
+                </h3>
+                <ul className="mt-3 space-y-2 text-xs text-[#211F1B]">
+                  {FRAMING_TIPS.map((tip) => (
+                    <li key={tip} className="flex items-start gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#294C36]"
+                      />
+                      <span>{tip}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 border-t border-[#AA8950]/30 pt-3 text-[11px] text-[#5A5244]">
+                  Model: <strong>{MEDIAPIPE_ASSETS.modelName}</strong> (
+                  {MEDIAPIPE_ASSETS.packageName}@{MEDIAPIPE_ASSETS.packageVersion},{' '}
+                  {MEDIAPIPE_ASSETS.license}).
+                </p>
+              </div>
+            </div>
+          </details>
         </div>
       </div>
 

@@ -17,7 +17,7 @@ export function SessionPage({ language, onToggleLanguage }: SessionPageProps) {
       : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F3EBD8] text-[#242923]">
+    <div className="bg-traditional-cream flex min-h-screen flex-col text-[#242923]">
       {/* Compact Forest-Green Session Top Bar (no branches overlapping camera) */}
       <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-[#B9A16A]/25 bg-[#10271D] px-4 text-[#FAF7EF] lg:px-6">
         <div className="flex items-center gap-3">
@@ -58,7 +58,7 @@ export function SessionPage({ language, onToggleLanguage }: SessionPageProps) {
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
+      <main id="main-content" className="w-full flex-1 px-3 py-3 sm:px-5 sm:py-4">
         <CameraPoseStage initialPlan={statePlan} />
       </main>
     </div>
