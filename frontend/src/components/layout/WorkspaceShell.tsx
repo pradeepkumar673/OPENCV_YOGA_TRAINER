@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
   CalendarDays,
@@ -18,6 +18,7 @@ import {
 import { useAuthStore } from '../../store/useAuthStore';
 import { type UiLanguage } from '../../theme/yogaCopy';
 import { cn } from '../../lib/utils';
+import { FallingLeaves } from '../editorial/FallingLeaves';
 import { TreeBranchDivider } from '../editorial/TreeBranchDivider';
 
 const SIDEBAR_ITEMS = [
@@ -62,6 +63,8 @@ export function WorkspaceShell({
   maxWidthClass = 'max-w-7xl',
 }: WorkspaceShellProps) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isLiveSessionRoute = pathname.startsWith('/session');
   const authStatus = useAuthStore((s) => s.status);
   const authUser = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
@@ -86,7 +89,8 @@ export function WorkspaceShell({
   const displayName = authUser?.displayName || authUser?.email?.split('@')[0] || 'Maya Lin';
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F3EBD8] text-[#242923] lg:flex-row">
+    <div className="relative flex min-h-screen flex-col bg-[#F3EBD8] text-[#242923] lg:flex-row">
+      {!isLiveSessionRoute && <FallingLeaves />}
       {/* Persistent Deep Forest Editorial Sidebar */}
       <aside className="no-print hidden min-h-screen w-64 shrink-0 flex-col justify-between border-r border-[#B9A16A]/20 bg-[#10271D] p-6 text-[#FAF7EF] lg:flex">
         <div className="flex flex-col gap-8">
@@ -194,8 +198,16 @@ export function WorkspaceShell({
           </div>
         )}
 
-        {/* Forest-Green Editorial Header Band with Subtle Right Branch Transition */}
+        {/* Forest-Green Editorial Header Band with Top & Bottom Branch Framing */}
         <header className="no-print relative overflow-x-clip border-b border-[#B9A16A]/25 bg-[#10271D] px-4 py-6 pb-8 text-[#FAF7EF] sm:px-8 sm:pb-9">
+          <img
+            src="/images/tree-branch-right.png"
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            draggable={false}
+            className="branch-leaf-sway pointer-events-none absolute -top-5 -right-8 z-[5] w-48 object-contain opacity-65 select-none sm:w-64"
+          />
           <div className="relative z-20 mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4">
             <div className="flex items-start gap-3">
               <Link

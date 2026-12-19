@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { WifiOff } from 'lucide-react';
 import { type UiLanguage } from '../../theme/yogaCopy';
+import { FallingLeaves } from '../editorial/FallingLeaves';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
 
@@ -36,7 +37,8 @@ export function PageShell({
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#10271D] text-[#FAF7EF]">
+    <div className="relative flex min-h-screen flex-col bg-[#10271D] text-[#FAF7EF]">
+      <FallingLeaves />
       <Navbar language={language} onToggleLanguage={onToggleLanguage} />
       {!isOnline && (
         <div

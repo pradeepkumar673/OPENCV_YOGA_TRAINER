@@ -16,6 +16,27 @@ export function Navbar({ language, onToggleLanguage }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#B9A16A]/20 bg-[#10271D]/95 text-[#FAF7EF] backdrop-blur">
+      {/* Top-bar botanical canopy framing extending from the upper viewport edges */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[5] overflow-hidden select-none opacity-80"
+      >
+        <img
+          src="/images/tree-branch-right.png"
+          alt=""
+          decoding="async"
+          draggable={false}
+          className="branch-leaf-sway absolute -top-3 -left-8 w-44 -scale-x-100 object-contain sm:w-56 lg:w-64"
+        />
+        <img
+          src="/images/tree-branch-right.png"
+          alt=""
+          decoding="async"
+          draggable={false}
+          className="branch-leaf-sway absolute -top-3 -right-8 w-44 object-contain sm:w-56 lg:w-64"
+        />
+      </div>
+
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-[#B9A16A] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#10271D]"
@@ -23,7 +44,7 @@ export function Navbar({ language, onToggleLanguage }: NavbarProps) {
         Skip to main content
       </a>
 
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="relative z-20 mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-3">
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#B9A16A]/60 bg-[#183629] text-[#B9A16A]">
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
