@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import './instrument.js';
 import { createApp } from './app.js';
 import { getEnvConfig } from './config/env.js';
 import { getPrismaClient } from './db/prisma.js';

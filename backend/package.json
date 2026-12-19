@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "@sentry/node": "^11.28.0",
     "@supabase/supabase-js": "^2.49.4",
     "@yoga/shared": "*",
     "cors": "^2.8.5",

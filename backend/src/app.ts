@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/node';
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
@@ -172,6 +173,7 @@ export function createApp({
 
     if (status >= 500) {
       const cleanPath = req.originalUrl.split('?')[0] ?? req.path;
+      Sentry.captureException(err, { tags: { path: cleanPath, code } });
       void reportErrorToSentryIfConfigured(err, { path: cleanPath, status, code }, envSource);
     }
 
