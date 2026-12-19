@@ -89,7 +89,7 @@ export function WorkspaceShell({
   const displayName = authUser?.displayName || authUser?.email?.split('@')[0] || 'Maya Lin';
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#F3EBD8] text-[#242923] lg:flex-row">
+    <div className="bg-traditional-cream relative flex min-h-screen flex-col text-[#242923] lg:flex-row">
       {!isLiveSessionRoute && <FallingLeaves />}
       {/* Persistent Deep Forest Editorial Sidebar */}
       <aside className="no-print hidden min-h-screen w-64 shrink-0 flex-col justify-between border-r border-[#B9A16A]/20 bg-[#10271D] p-6 text-[#FAF7EF] lg:flex">

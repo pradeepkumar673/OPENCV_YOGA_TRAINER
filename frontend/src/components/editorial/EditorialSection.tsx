@@ -5,9 +5,9 @@ import { TreeBranchDivider, type BranchPosition, type BranchVariant } from './Tr
 export type EditorialSurface = 'forest' | 'cream' | 'ivory';
 
 const SURFACE_CLASSES: Record<EditorialSurface, string> = {
-  forest: 'bg-[#10271D] text-[#FAF7EF]',
-  cream: 'bg-[#F3EBD8] text-[#242923]',
-  ivory: 'bg-[#FAF7EF] text-[#242923]',
+  forest: 'bg-traditional-forest text-[#FAF7EF]',
+  cream: 'bg-traditional-cream text-[#242923]',
+  ivory: 'bg-traditional-ivory text-[#242923]',
 };
 
 export interface EditorialSectionProps {

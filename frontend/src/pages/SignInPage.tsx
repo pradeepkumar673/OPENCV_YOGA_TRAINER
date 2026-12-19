@@ -111,7 +111,7 @@ export function SignInPage({
   }
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-[#F3EBD8] text-[#242923] lg:grid-cols-12">
+    <div className="bg-traditional-cream grid min-h-screen grid-cols-1 text-[#242923] lg:grid-cols-12">
       {/* Left Deep Forest Editorial Column */}
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#10271D] p-10 text-[#FAF7EF] lg:col-span-5 lg:flex xl:col-span-6">
         <img

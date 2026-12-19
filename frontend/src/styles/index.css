@@ -130,6 +130,25 @@
   transform-origin: center left;
 }
 
+/* Traditional Indian Lotus-Kolam & Sacred-Geometry Lattice Textures */
+.bg-traditional-cream {
+  background-color: #f3ebd8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='none'%3E%3Cg stroke='%23B9A16A' stroke-opacity='0.14' stroke-width='0.9'%3E%3Ccircle cx='48' cy='48' r='16'/%3E%3Cpath d='M48 18 C54 30 54 38 48 48 C42 38 42 30 48 18 Z'/%3E%3Cpath d='M48 78 C54 66 54 58 48 48 C42 58 42 66 48 78 Z'/%3E%3Cpath d='M18 48 C30 42 38 42 48 48 C38 54 30 54 18 48 Z'/%3E%3Cpath d='M78 48 C66 42 58 42 48 48 C58 54 66 54 78 48 Z'/%3E%3Cpath d='M0 48 Q24 24 48 0 Q72 24 96 48 Q72 72 48 96 Q24 72 0 48 Z' stroke-opacity='0.1'/%3E%3C/g%3E%3Cg fill='%238A9C79' fill-opacity='0.13'%3E%3Ccircle cx='48' cy='48' r='2.2'/%3E%3Ccircle cx='0' cy='0' r='2'/%3E%3Ccircle cx='96' cy='0' r='2'/%3E%3Ccircle cx='0' cy='96' r='2'/%3E%3Ccircle cx='96' cy='96' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+}
+
+.bg-traditional-ivory {
+  background-color: #faf7ef;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84' fill='none'%3E%3Cg stroke='%23B9A16A' stroke-opacity='0.1' stroke-width='0.8'%3E%3Cpath d='M42 10 L74 42 L42 74 L10 42 Z'/%3E%3Ccircle cx='42' cy='42' r='11'/%3E%3C/g%3E%3Cg fill='%238A9C79' fill-opacity='0.1'%3E%3Ccircle cx='42' cy='42' r='1.8'/%3E%3Ccircle cx='0' cy='42' r='1.4'/%3E%3Ccircle cx='84' cy='42' r='1.4'/%3E%3Ccircle cx='42' cy='0' r='1.4'/%3E%3Ccircle cx='42' cy='84' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 84px 84px;
+}
+
+.bg-traditional-forest {
+  background-color: #10271d;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='none'%3E%3Cg stroke='%23B9A16A' stroke-opacity='0.075' stroke-width='0.9'%3E%3Ccircle cx='48' cy='48' r='16'/%3E%3Cpath d='M48 18 C54 30 54 38 48 48 C42 38 42 30 48 18 Z'/%3E%3Cpath d='M48 78 C54 66 54 58 48 48 C42 58 42 66 48 78 Z'/%3E%3Cpath d='M18 48 C30 42 38 42 48 48 C38 54 30 54 18 48 Z'/%3E%3Cpath d='M78 48 C66 42 58 42 48 48 C58 54 66 54 78 48 Z'/%3E%3Cpath d='M0 48 Q24 24 48 0 Q72 24 96 48 Q72 72 48 96 Q24 72 0 48 Z' stroke-opacity='0.055'/%3E%3C/g%3E%3Cg fill='%23B9A16A' fill-opacity='0.08'%3E%3Ccircle cx='48' cy='48' r='2'/%3E%3Ccircle cx='0' cy='0' r='1.8'/%3E%3Ccircle cx='96' cy='0' r='1.8'/%3E%3Ccircle cx='0' cy='96' r='1.8'/%3E%3Ccircle cx='96' cy='96' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+}
+
 .editorial-fade-in {
   animation: fadeInSoft 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

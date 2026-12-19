@@ -7,7 +7,7 @@ export function Footer() {
   const { healthState } = useApiHealth();
 
   return (
-    <footer className="relative overflow-x-clip border-t border-[#B9A16A]/25 bg-[#10271D] pt-28 pb-14 text-xs text-[#FAF7EF]/75 sm:pt-32">
+    <footer className="bg-traditional-forest relative overflow-x-clip border-t border-[#B9A16A]/25 pt-28 pb-14 text-xs text-[#FAF7EF]/75 sm:pt-32">
       <TreeBranchDivider position="both" variant="footer-arch" placement="top-boundary" />
 
       <div className="relative z-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
