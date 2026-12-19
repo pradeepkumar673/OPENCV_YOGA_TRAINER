@@ -41,6 +41,7 @@ import {
 import { MEDIAPIPE_ASSETS } from '../../vision/types';
 import { Alert, Badge, Button, Dialog, Select, useToast } from '../ui';
 import { MuscleAnatomyPanel } from './MuscleAnatomyPanel';
+import { PoseReferenceIllustration } from '../ui/PoseReferenceIllustration';
 
 const READINESS_BADGE_MAP: Record<
   string,
@@ -426,6 +427,10 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
     }
   }
 
+  const completedPosesCount = sessionSnapshot.slots.filter((s) => s.completed).length;
+  const showPreSessionBriefing =
+    sessionSnapshot.status === 'ready' && !isLiveActive && !isRunningFixture;
+
   return (
     <div className="space-y-6">
       <Alert variant="info" title="On-Device Privacy Guarantee">
@@ -510,6 +515,14 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
           <div className="flex flex-wrap items-center gap-4 text-right">
             <div>
               <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5A5244]">
+                Completed Reps
+              </span>
+              <span className="font-numeric text-2xl font-bold text-[#14231B]">
+                {completedPosesCount} / {sessionSnapshot.totalPoses}
+              </span>
+            </div>
+            <div>
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5A5244]">
                 Remaining Hold
               </span>
               <span className="font-numeric text-2xl font-bold text-[#14231B]">
@@ -544,21 +557,37 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
           </div>
         </div>
 
-        {/* Instructions & Breathing Cue (EN/TA) */}
-        <div className="mt-4 grid gap-3 rounded-lg border border-[#AA8950]/35 bg-[#F2E9D5] p-3.5 text-xs sm:grid-cols-2">
-          <div>
-            <p className="font-bold text-[#14231B]">Posture Instructions</p>
-            <p className="mt-1 text-[#211F1B]">
-              {activeVariant ? activeVariant.instructionsEn : activePose.instructionsEn}
-            </p>
-            <p className="font-tamil mt-1 text-[#5A5244]">
-              {activeVariant ? activeVariant.instructionsTa : activePose.instructionsTa}
-            </p>
-          </div>
-          <div>
-            <p className="font-bold text-[#1C4731]">Breathing Guidance</p>
-            <p className="mt-1 text-[#211F1B]">{activePose.breathingCueEn}</p>
-            <p className="font-tamil mt-1 text-[#5A5244]">{activePose.breathingCueTa}</p>
+        {/* Pre-Session Briefing with Reference Image & Instructions (before starting) */}
+        <div
+          className={`mt-4 grid items-center gap-4 rounded-lg border border-[#AA8950]/35 bg-[#F2E9D5] p-3.5 text-xs ${
+            showPreSessionBriefing ? 'md:grid-cols-12' : 'sm:grid-cols-2'
+          }`}
+        >
+          {showPreSessionBriefing && (
+            <div className="md:col-span-4">
+              <PoseReferenceIllustration
+                poseSlug={activePose.slug}
+                title={activePose.commonNameEn}
+              />
+            </div>
+          )}
+          <div className={showPreSessionBriefing ? 'space-y-2 md:col-span-8' : ''}>
+            <div className={showPreSessionBriefing ? 'grid gap-3 sm:grid-cols-2' : ''}>
+              <div>
+                <p className="font-bold text-[#14231B]">Posture Instructions</p>
+                <p className="mt-1 text-[#211F1B]">
+                  {activeVariant ? activeVariant.instructionsEn : activePose.instructionsEn}
+                </p>
+                <p className="font-tamil mt-1 text-[#5A5244]">
+                  {activeVariant ? activeVariant.instructionsTa : activePose.instructionsTa}
+                </p>
+              </div>
+              <div>
+                <p className="font-bold text-[#1C4731]">Breathing Guidance</p>
+                <p className="mt-1 text-[#211F1B]">{activePose.breathingCueEn}</p>
+                <p className="font-tamil mt-1 text-[#5A5244]">{activePose.breathingCueTa}</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -934,7 +963,7 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
             {/* Stable Aspect-Ratio Video + Skeleton Overlay Canvas */}
             <div
               ref={containerRef}
-              className="relative aspect-video w-full overflow-hidden rounded-lg border border-[#AA8950]/50 bg-[#0A130E]"
+              className="relative aspect-video min-h-[340px] w-full overflow-hidden rounded-lg border border-[#AA8950]/50 bg-[#0A130E] lg:min-h-[58vh]"
             >
               <video
                 ref={videoRef}
@@ -949,6 +978,57 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
                 aria-label="Live 33-landmark pose skeleton overlay"
                 className="pointer-events-none absolute inset-0 h-full w-full"
               />
+
+              {/* Live Timer & Completed Reps HUD Overlay on Camera */}
+              {(isSessionPlaying || isLiveActive || isRunningFixture) && (
+                <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 rounded-lg border border-[#B9A16A]/45 bg-[#10271D]/88 px-3 py-1.5 text-xs text-[#FAF7EF] backdrop-blur-xs">
+                    <Clock className="h-3.5 w-3.5 text-[#B9A16A]" aria-hidden="true" />
+                    <span className="font-mono font-semibold tabular-nums">
+                      {sessionSnapshot.status === 'resting'
+                        ? `Rest ${Math.ceil(sessionSnapshot.restRemainingMs / 1000)}s`
+                        : `${sessionSnapshot.poseRemainingSeconds}s`}
+                    </span>
+                    <span className="text-[#FAF7EF]/50">•</span>
+                    <span className="font-mono text-[11px] text-[#DCE7D2] tabular-nums">
+                      Completed {completedPosesCount}/{sessionSnapshot.totalPoses}
+                    </span>
+                  </div>
+                  <div className="rounded-lg border border-[#B9A16A]/45 bg-[#10271D]/88 px-3 py-1.5 text-[11px] font-medium text-[#FAF7EF] backdrop-blur-xs">
+                    Hold: {(currentSlot.validHoldMs / 1000).toFixed(1)}s
+                  </div>
+                </div>
+              )}
+
+              {/* Exercise Completed Banner + Next Exercise Action */}
+              {(sessionSnapshot.status === 'resting' || currentSlot.completed) &&
+                sessionSnapshot.status !== 'completed' && (
+                  <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#8A9C79] bg-[#10271D]/95 p-4 text-[#FAF7EF] shadow-lg backdrop-blur-xs">
+                    <div>
+                      <p className="text-[11px] font-semibold tracking-wider text-[#B9A16A] uppercase">
+                        Exercise Completed
+                      </p>
+                      <p className="font-editorial text-lg font-semibold">
+                        {activePose.commonNameEn} • {(currentSlot.validHoldMs / 1000).toFixed(1)}s
+                        held
+                      </p>
+                    </div>
+                    {sessionSnapshot.currentIndex < sessionSnapshot.totalPoses - 1 ? (
+                      <Button variant="primary" size="sm" onClick={nextGuidedPose}>
+                        Move to Next Exercise
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => openPostSessionCheckIn('completed')}
+                      >
+                        Finish &amp; Check-In
+                      </Button>
+                    )}
+                  </div>
+                )}
 
               {!isLiveActive && !isRunningFixture && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
@@ -1077,6 +1157,7 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
               ) : (
                 jointEvaluations.map((ev) => {
                   const badgeMeta = FORM_BADGE_MAP[ev.status] ?? FORM_BADGE_MAP.unavailable!;
+
                   return (
                     <div
                       key={ev.jointName}
