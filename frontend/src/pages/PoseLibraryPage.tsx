@@ -287,6 +287,7 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
               <PoseCard
                 key={pose.slug}
                 poseSlug={pose.slug}
+                imageUrl={pose.referenceImageUrl}
                 sanskritName={pose.sanskritName}
                 commonNameEn={pose.commonNameEn}
                 commonNameTa={pose.commonNameTa}
@@ -327,6 +328,7 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
           <div className="space-y-5">
             <PoseReferenceIllustration
               poseSlug={activePose.slug}
+              imageUrl={activePose.referenceImageUrl}
               title={activePose.commonNameEn}
               className="mx-auto max-w-md"
             />

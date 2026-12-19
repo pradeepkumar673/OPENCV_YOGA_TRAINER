@@ -85,6 +85,7 @@ interface DbPoseRow {
   transitionCueTa: string | null;
   provenanceSource: string;
   provenanceStatus: ReviewStatus;
+  referenceImageUrl?: string | null;
   isDemoSeed: boolean;
   muscles: Array<{
     muscleRegionId: string;
@@ -193,6 +194,7 @@ export function mapDbPoseToDto(row: DbPoseRow): PoseDto {
     })),
     provenanceSource: row.provenanceSource,
     provenanceStatus: row.provenanceStatus,
+    referenceImageUrl: row.referenceImageUrl ?? `/images/poses/${row.slug}.jpg`,
     isDemoSeed: row.isDemoSeed,
   });
 }

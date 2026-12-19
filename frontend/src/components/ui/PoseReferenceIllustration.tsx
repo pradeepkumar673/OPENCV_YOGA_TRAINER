@@ -3,16 +3,18 @@ import { cn } from '../../lib/utils';
 
 export interface PoseReferenceIllustrationProps {
   poseSlug: string;
+  imageUrl?: string | null;
   title?: string;
   className?: string;
 }
 
 /**
- * Real human yoga posture reference photograph for each pose in the SanaMotion library,
- * with graceful fallback to the hero sanctuary practitioner photo for custom/unknown slugs.
+ * Human yoga posture reference photograph for each pose in the SanaMotion library,
+ * preferring the database-seeded `referenceImageUrl` with local/hero fallback.
  */
 export function PoseReferenceIllustration({
   poseSlug,
+  imageUrl,
   title,
   className = '',
 }: PoseReferenceIllustrationProps) {
@@ -20,7 +22,7 @@ export function PoseReferenceIllustration({
   const src =
     failedSlug === poseSlug
       ? '/images/hero_yoga_practitioner.jpg'
-      : `/images/poses/${poseSlug}.jpg`;
+      : imageUrl || `/images/poses/${poseSlug}.jpg`;
 
   return (
     <div

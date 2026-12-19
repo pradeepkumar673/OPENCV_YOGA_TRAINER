@@ -95,6 +95,7 @@ export const PoseDtoSchema = z.object({
   conditionRules: z.array(PoseConditionRuleDtoSchema),
   provenanceSource: z.string().min(1),
   provenanceStatus: ReviewStatusSchema,
+  referenceImageUrl: z.string().nullable().optional(),
   isDemoSeed: z.boolean(),
 });
 

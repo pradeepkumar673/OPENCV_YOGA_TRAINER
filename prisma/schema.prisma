@@ -310,6 +310,7 @@ model Pose {
   avoidTags              Json?
   transitionCueEn        String?        @db.VarChar(240)
   transitionCueTa        String?        @db.VarChar(280)
+  referenceImageUrl      String?        @db.VarChar(300)
   provenanceSource       String         @db.VarChar(160)
   provenanceStatus       ReviewStatus   @default(demo_only)
   reviewerName           String?        @db.VarChar(120)

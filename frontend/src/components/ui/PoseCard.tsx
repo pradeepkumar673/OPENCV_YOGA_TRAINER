@@ -6,6 +6,7 @@ import { PoseReferenceIllustration } from './PoseReferenceIllustration';
 
 export interface PoseCardProps {
   poseSlug?: string;
+  imageUrl?: string | null;
   sanskritName: string;
   commonNameEn: string;
   commonNameTa: string;
@@ -22,6 +23,7 @@ export interface PoseCardProps {
 
 export function PoseCard({
   poseSlug,
+  imageUrl,
   sanskritName,
   commonNameEn,
   commonNameTa,
@@ -49,11 +51,9 @@ export function PoseCard({
     >
       <div>
         {poseSlug && (
-          <PoseReferenceIllustration poseSlug={poseSlug} title={commonNameEn} className="mb-4" />
-        )}
-        {poseSlug && (
           <PoseReferenceIllustration
             poseSlug={poseSlug}
+            imageUrl={imageUrl}
             title={commonNameEn}
             className="mb-4"
           />

@@ -567,6 +567,7 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
             <div className="md:col-span-4">
               <PoseReferenceIllustration
                 poseSlug={activePose.slug}
+                imageUrl={activePose.referenceImageUrl}
                 title={activePose.commonNameEn}
               />
             </div>
