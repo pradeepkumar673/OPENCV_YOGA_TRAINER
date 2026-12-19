@@ -20,6 +20,7 @@ import {
 import {
   isSpeechSynthesisSupported,
   listAvailableVoices,
+  playRemoteTamilVoiceFallback,
   selectBestVoiceForLanguage,
   speakCueText,
   type SpeechDispatchResult,
@@ -113,14 +114,32 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
   const englishVoice = selectBestVoiceForLanguage(voices, 'en');
 
   const runVoiceTest = (targetLang: 'en' | 'ta') => {
+    const textEn = 'Breathe gently and keep both shoulders relaxed away from your ears.';
+    const textTa = 'மூச்சை மெதுவாக இழுத்து தோள்களைத் தளர்வாக வைத்திருக்கவும்.';
     const result = speakCueText({
-      textEn: 'Breathe gently and keep both shoulders relaxed away from your ears.',
-      textTa: 'மூச்சை மெதுவாக இழுத்து தோள்களைத் தளர்வாக வைத்திருக்கவும்.',
+      textEn,
+      textTa,
       targetLanguage: targetLang,
       muted,
       volume,
       preferredVoiceURI: selectedVoiceURI,
     });
+    if (targetLang === 'ta' && result.status === 'voice_unavailable_fallback_text' && !muted) {
+      setTestResult({
+        ...result,
+        spoken: true,
+        status: 'speaking',
+        voiceName: 'SanaMotion Neural Tamil (ta-IN)',
+        voiceLang: 'ta-IN',
+        notice: 'Playing Tamil neural voice via SanaMotion Audio.',
+      });
+      void playRemoteTamilVoiceFallback({ text: textTa, volume }).then((ok) => {
+        if (!ok) {
+          setTestResult(result);
+        }
+      });
+      return;
+    }
     setTestResult(result);
   };
 

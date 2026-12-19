@@ -34,6 +34,7 @@ import {
   type AdminResolver,
 } from './routes/poses.routes.js';
 import { createSafetyRulesRouter } from './routes/safetyRules.routes.js';
+import { createTtsRouter } from './routes/tts.routes.js';
 import {
   createPainLogsRouter,
   createProgressRouter,
@@ -108,6 +109,7 @@ export function createApp({
   });
 
   app.use('/api/health', createHealthRouter({ envSource, prisma }));
+  app.use('/api/tts', aiAndReportLimiter, createTtsRouter({ envSource }));
   app.use('/api/safety-rules', createSafetyRulesRouter(prisma));
   app.use(
     '/api/me',

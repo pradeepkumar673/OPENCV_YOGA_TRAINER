@@ -25,7 +25,12 @@ import {
   type SafetyInterruptionSnapshot,
   type TrackingQuality,
 } from '@yoga/shared';
-import { cancelAllSpeech, speakCueText, type SpeechDispatchResult } from '../audio/speechService';
+import {
+  cancelAllSpeech,
+  playRemoteTamilVoiceFallback,
+  speakCueText,
+  type SpeechDispatchResult,
+} from '../audio/speechService';
 import { useAuthStore } from '../store/useAuthStore';
 import { useVoiceStore } from '../store/useVoiceStore';
 import { evaluateFramingReadiness } from '../vision/framingReadiness';
@@ -346,7 +351,7 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
     }
     if (dispatch.dispatched) {
       const prefs = voicePrefsRef.current;
-      let result = speakCueText({
+      const result = speakCueText({
         textEn: dispatch.dispatched.entry.textEn,
         textTa: dispatch.dispatched.entry.textTa,
         targetLanguage: prefs.language,
@@ -371,29 +376,49 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
           }
         },
       });
-      // If Tamil OS voice is missing on this browser, still speak the English audio cue
-      // while preserving Tamil captions and the voice-pack notice so practice isn't silent.
+      // If Tamil OS voice is missing on this browser, synthesize real Tamil audio via /api/tts;
+      // only fall back to English audio if the TTS endpoint is unavailable.
       if (
         prefs.language === 'ta' &&
         result.status === 'voice_unavailable_fallback_text' &&
         !prefs.muted &&
         prefs.autoSpeakCues
       ) {
-        const enFallback = speakCueText({
-          textEn: dispatch.dispatched.entry.textEn,
-          textTa: dispatch.dispatched.entry.textTa,
-          targetLanguage: 'en',
-          muted: false,
-          volume: prefs.volume,
-          cancelPrevious: true,
+        setLastSpeechStatus({
+          ...result,
+          spoken: true,
+          status: 'speaking',
+          voiceName: 'SanaMotion Neural Tamil (ta-IN)',
+          voiceLang: 'ta-IN',
+          notice: 'Playing Tamil neural voice via SanaMotion Audio.',
         });
-        if (enFallback.spoken) {
-          result = {
-            ...enFallback,
-            notice:
-              'Tamil (ta-IN) OS voice not installed in this browser — speaking English audio cue with Tamil captions.',
-          };
-        }
+        void playRemoteTamilVoiceFallback({
+          text: dispatch.dispatched.entry.textTa,
+          volume: prefs.volume,
+          onEnd: () => {
+            const next = correctionQueueRef.current.markSpeechEnded(performance.now());
+            if (next.dispatched) {
+              const p = voicePrefsRef.current;
+              void playRemoteTamilVoiceFallback({
+                text: next.dispatched.entry.textTa,
+                volume: p.volume,
+              });
+            }
+          },
+        }).then((ok) => {
+          if (!ok) {
+            const enFallback = speakCueText({
+              textEn: dispatch.dispatched!.entry.textEn,
+              textTa: dispatch.dispatched!.entry.textTa,
+              targetLanguage: 'en',
+              muted: false,
+              volume: prefs.volume,
+              cancelPrevious: true,
+            });
+            setLastSpeechStatus(enFallback);
+          }
+        });
+        return;
       }
       setLastSpeechStatus(result);
     }

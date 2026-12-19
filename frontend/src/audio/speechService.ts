@@ -61,7 +61,81 @@ export function selectBestVoiceForLanguage<
   return null;
 }
 
+let activeRemoteAudio: HTMLAudioElement | null = null;
+let activeRemoteAudioUrl: string | null = null;
+const remoteTtsBlobCache = new Map<string, Blob>();
+
+export function stopRemoteAudio(): void {
+  if (activeRemoteAudio) {
+    try {
+      activeRemoteAudio.pause();
+      activeRemoteAudio.src = '';
+    } catch {
+      // Ignore audio cleanup errors
+    }
+    activeRemoteAudio = null;
+  }
+  if (activeRemoteAudioUrl) {
+    try {
+      URL.revokeObjectURL(activeRemoteAudioUrl);
+    } catch {
+      // Ignore revoke errors
+    }
+    activeRemoteAudioUrl = null;
+  }
+}
+
+export async function playRemoteTamilVoiceFallback(options: {
+  text: string;
+  volume: number;
+  onEnd?: () => void;
+}): Promise<boolean> {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') {
+    return false;
+  }
+  const trimmed = options.text.trim();
+  if (!trimmed) return false;
+
+  try {
+    stopRemoteAudio();
+    let blob = remoteTtsBlobCache.get(trimmed);
+    if (!blob) {
+      const apiBase = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+      const res = await fetch(`${apiBase}/api/tts`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: trimmed, language: 'ta' }),
+      });
+      if (!res.ok) return false;
+      blob = await res.blob();
+      remoteTtsBlobCache.set(trimmed, blob);
+    }
+
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    audio.volume = Math.max(0, Math.min(1, options.volume));
+    activeRemoteAudio = audio;
+    activeRemoteAudioUrl = url;
+
+    audio.onended = () => {
+      if (activeRemoteAudio === audio) stopRemoteAudio();
+      options.onEnd?.();
+    };
+    audio.onerror = () => {
+      if (activeRemoteAudio === audio) stopRemoteAudio();
+      options.onEnd?.();
+    };
+
+    await audio.play();
+    return true;
+  } catch {
+    stopRemoteAudio();
+    return false;
+  }
+}
+
 export function cancelAllSpeech(): void {
+  stopRemoteAudio();
   if (typeof window === 'undefined' || typeof window.speechSynthesis?.cancel !== 'function') {
     return;
   }
