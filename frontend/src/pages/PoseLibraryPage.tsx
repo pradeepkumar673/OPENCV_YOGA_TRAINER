@@ -19,6 +19,7 @@ import {
   PoseCard,
   Select,
 } from '../components/ui';
+import { PoseReferenceIllustration } from '../components/ui/PoseReferenceIllustration';
 
 interface PoseLibraryPageProps {
   language: UiLanguage;
@@ -285,6 +286,7 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
             return (
               <PoseCard
                 key={pose.slug}
+                poseSlug={pose.slug}
                 sanskritName={pose.sanskritName}
                 commonNameEn={pose.commonNameEn}
                 commonNameTa={pose.commonNameTa}
@@ -323,6 +325,11 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
       >
         {activePose && (
           <div className="space-y-5">
+            <PoseReferenceIllustration
+              poseSlug={activePose.slug}
+              title={activePose.commonNameEn}
+              className="mx-auto max-w-md"
+            />
             <div className="flex flex-wrap gap-2">
               <Badge variant="moss">{activePose.category}</Badge>
               <Badge variant="gold">{activePose.difficulty}</Badge>

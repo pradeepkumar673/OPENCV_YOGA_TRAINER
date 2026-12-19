@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { Activity, Camera, Clock, ShieldCheck } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Badge } from './Badge';
+import { PoseReferenceIllustration } from './PoseReferenceIllustration';
 
 export interface PoseCardProps {
+  poseSlug?: string;
   sanskritName: string;
   commonNameEn: string;
   commonNameTa: string;
@@ -19,6 +21,7 @@ export interface PoseCardProps {
 }
 
 export function PoseCard({
+  poseSlug,
   sanskritName,
   commonNameEn,
   commonNameTa,
@@ -45,6 +48,16 @@ export function PoseCard({
       )}
     >
       <div>
+        {poseSlug && (
+          <PoseReferenceIllustration poseSlug={poseSlug} title={commonNameEn} className="mb-4" />
+        )}
+        {poseSlug && (
+          <PoseReferenceIllustration
+            poseSlug={poseSlug}
+            title={commonNameEn}
+            className="mb-4"
+          />
+        )}
         <div className="flex items-start justify-between gap-3">
           <div>
             <span
