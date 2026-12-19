@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { KolamRouteTransition } from './components/editorial/KolamRouteTransition';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { ToastProvider } from './components/ui/Toast';
 import { AssessmentPage } from './pages/AssessmentPage';
@@ -31,6 +32,7 @@ export function App() {
     <BrowserRouter>
       <ToastProvider>
         <ErrorBoundary>
+          <KolamRouteTransition />
           <Routes>
             <Route
               path="/"

@@ -207,15 +207,15 @@ export function FallingLeaves() {
       return {
         x: startX,
         y: startY,
-        vx: -18 - Math.random() * 24,
-        vy: 38 + depth * 38,
-        size: 5.2 + depth * 3.0,
+        vx: -16 - Math.random() * 20,
+        vy: 34 + depth * 32,
+        size: 2.8 + depth * 1.4,
         angle: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 2.0,
         phase: Math.random() * Math.PI * 2,
         flipFreq: 1.6 + Math.random() * 1.3,
         paletteIdx: idx % LEAF_PALETTES.length,
-        alpha: 0.76 + Math.random() * 0.2,
+        alpha: 0.78 + Math.random() * 0.18,
         ignoreUntil: 0,
       };
     };
@@ -231,7 +231,7 @@ export function FallingLeaves() {
       isDropdown,
       rect: el.getBoundingClientRect(),
     }));
-    const baseCount = reducedMotion ? 14 : 38;
+    const baseCount = reducedMotion ? 12 : 34;
     const freeLeaves: FreeLeaf[] = Array.from({ length: baseCount }, (_, i) =>
       makeFreeLeaf(false, i, initialRects)
     );
@@ -427,11 +427,31 @@ export function FallingLeaves() {
                 break;
               }
 
-              // Box rim is full: nudge excess falling leaf gracefully off the nearest edge
+              // Box rim is full: glide the leaf smoothly along the top edge toward the nearest corner
+              // so it cascades into the gap between cards instead of disappearing behind the card
               const centerX = (rect.left + rect.right) * 0.5;
-              p.vx += (p.x < centerX ? -1 : 1) * 95 * dt;
+              const dir = p.x < centerX ? -1 : 1;
+              p.y = rect.top - 2.4;
+              p.vx = dir * Math.max(78, Math.abs(p.vx) + 42);
+              p.vy = 10;
+              p.angle += dir * 2.4 * dt;
             }
             if (caught) continue;
+          }
+
+          // Smoothly deflect any leaf already descending into a card's side edge into the gutter
+          for (let b = 0; b < liveRects.length; b += 1) {
+            const surface = liveRects[b];
+            if (!surface) continue;
+            const r = surface.rect;
+            if (p.x >= r.left - 3 && p.x <= r.right + 3 && p.y >= r.top + 1 && p.y <= r.bottom) {
+              const distLeft = Math.abs(p.x - r.left);
+              const distRight = Math.abs(r.right - p.x);
+              const exitDir = distLeft < distRight ? -1 : 1;
+              p.x += exitDir * Math.min(18, 120 * dt);
+              p.vx = exitDir * 68;
+              break;
+            }
           }
 
           // Recycle off-screen leaves cleanly
@@ -449,13 +469,14 @@ export function FallingLeaves() {
           if (p.x > width + 45) p.x = -25;
         }
 
-        // Never obstruct sticky header controls or interior reading areas of cards/boxes
-        if (p.y < navBottom - 2 || isInsideSurfaceInterior(p.x, p.y, liveRects)) {
+        // Never obstruct sticky header controls; softly attenuate if briefly brushing a card edge
+        if (p.y < navBottom - 2) {
           continue;
         }
+        const insideCard = isInsideSurfaceInterior(p.x, p.y, liveRects);
 
         ctx.save();
-        ctx.globalAlpha = p.alpha;
+        ctx.globalAlpha = insideCard ? p.alpha * 0.18 : p.alpha;
         const flip = 0.55 + 0.45 * Math.abs(Math.cos(sec * p.flipFreq + p.phase));
         drawLeafShape(ctx, p.x, p.y, p.size, p.angle, flip, p.paletteIdx);
         ctx.restore();

@@ -125,6 +125,36 @@
   }
 }
 
+@keyframes kolamVeilFade {
+  0% {
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes kolamBloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) rotate(-18deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12) rotate(16deg);
+  }
+}
+
 .branch-leaf-sway {
   animation: leafSway 9s ease-in-out infinite;
   transform-origin: center left;
