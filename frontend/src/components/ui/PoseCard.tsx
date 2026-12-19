@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react';
-import { Activity, Camera, Clock, ShieldCheck } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Activity, Camera, ChevronDown, ChevronUp, Clock, ShieldCheck } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Badge } from './Badge';
+import { Button } from './Button';
+import { ConfidentialFolder } from './ConfidentialFolder';
 import { PoseReferenceIllustration } from './PoseReferenceIllustration';
 
 export interface PoseCardProps {
@@ -37,121 +39,201 @@ export function PoseCard({
   actions,
   className = '',
 }: PoseCardProps) {
+  const [folderOpen, setFolderOpen] = useState(false);
   const isDark = surface === 'dark';
 
-  return (
-    <article
-      className={cn(
-        'flex flex-col justify-between rounded-xl border p-6 transition-colors duration-150',
-        isDark
-          ? 'border-[#B9A16A]/30 bg-[#183629] text-[#FAF7EF] hover:border-[#B9A16A]'
-          : 'border-[#242923]/12 bg-[#FAF7EF] text-[#242923] hover:border-[#183629]/45',
-        className
-      )}
-    >
-      <div>
-        {poseSlug && (
+  const coverNode = (
+    <div className="flex h-full w-full flex-col justify-between border border-[#B9A16A]/55 bg-[#10271D] text-[#FAF7EF]">
+      {/* Large posture reference poster frame */}
+      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden border-b border-[#B9A16A]/40 bg-[#0D1E16]">
+        {poseSlug ? (
           <PoseReferenceIllustration
             poseSlug={poseSlug}
             imageUrl={imageUrl}
             title={commonNameEn}
-            className="mb-4"
+            className="h-full w-full rounded-none border-0"
           />
-        )}
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <span
-              className={cn(
-                'text-[11px] font-semibold tracking-[0.16em] uppercase',
-                isDark ? 'text-[#B9A16A]' : 'text-[#556348]'
-              )}
-            >
-              {sanskritName}
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-[#183629] px-4 text-center">
+            <Activity className="h-7 w-7 text-[#B9A16A]/80" aria-hidden="true" />
+            <span className="font-editorial text-[11px] tracking-widest text-[#FAF7EF]/80 uppercase">
+              Posture Reference
             </span>
-            <h3
-              className={cn(
-                'font-editorial mt-1 text-2xl leading-tight font-semibold',
-                isDark ? 'text-[#FAF7EF]' : 'text-[#10271D]'
-              )}
-            >
-              {commonNameEn}
-            </h3>
-            <p
-              className={cn(
-                'font-tamil mt-0.5 text-xs',
-                isDark ? 'text-[#FAF7EF]/70' : 'text-[#242923]/70'
-              )}
-            >
-              {commonNameTa}
-            </p>
           </div>
-          <Badge surface={surface} variant={difficulty === 'restorative' ? 'gold' : 'moss'}>
+        )}
+
+        <div className="absolute top-2 right-2 flex flex-wrap gap-1">
+          <Badge surface="dark" variant={difficulty === 'restorative' ? 'gold' : 'moss'}>
             {difficulty}
           </Badge>
         </div>
-
-        <dl
-          className={cn(
-            'mt-4 grid gap-2.5 border-t pt-4 text-xs',
-            isDark ? 'border-[#B9A16A]/20' : 'border-[#242923]/10'
-          )}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <dt className="inline-flex items-center gap-1.5 opacity-75">
-              <Clock className="h-3.5 w-3.5 text-[#8A9C79]" aria-hidden="true" />
-              <span>Hold Duration</span>
-            </dt>
-            <dd className="font-mono font-medium tabular-nums">{durationSeconds}s</dd>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <dt className="inline-flex items-center gap-1.5 opacity-75">
-              <Camera className="h-3.5 w-3.5 text-[#8A9C79]" aria-hidden="true" />
-              <span>Camera View</span>
-            </dt>
-            <dd className="font-medium capitalize">{cameraView}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <dt className="inline-flex items-center gap-1.5 opacity-75">
-              <Activity className="h-3.5 w-3.5 text-[#8A9C79]" aria-hidden="true" />
-              <span>Intended Focus</span>
-            </dt>
-            <dd className="text-right font-medium">{primaryMuscle}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <dt className="inline-flex items-center gap-1.5 opacity-75">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#8A9C79]" aria-hidden="true" />
-              <span>Rule Status</span>
-            </dt>
-            <dd>
-              <Badge surface={surface} variant="stone">
-                {provenanceLabel}
-              </Badge>
-            </dd>
-          </div>
-        </dl>
-
-        <div
-          className={cn(
-            'mt-4 rounded-lg border p-3 text-xs leading-relaxed',
-            isDark
-              ? 'border-[#B9A16A]/20 bg-[#10271D]/70 text-[#FAF7EF]/80'
-              : 'border-[#242923]/10 bg-[#F3EBD8]/70 text-[#242923]/80'
-          )}
-        >
-          {suitabilityNote}
-        </div>
+        <span className="absolute bottom-2 left-2 rounded-sm border border-[#B9A16A]/65 bg-[#10271D]/90 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#F3EBD8] tabular-nums">
+          {durationSeconds}s hold
+        </span>
       </div>
 
-      {actions && (
-        <div
-          className={cn(
-            'mt-4 flex items-center justify-end gap-2 border-t pt-3',
-            isDark ? 'border-[#B9A16A]/20' : 'border-[#242923]/10'
-          )}
-        >
-          {actions}
+      {/* Closed-state structured telemetry */}
+      <div className="flex flex-1 flex-col justify-between p-3.5 pr-6">
+        <div>
+          <span className="block truncate text-[10px] font-semibold tracking-[0.14em] text-[#B9A16A] uppercase">
+            {sanskritName}
+          </span>
+          <h3 className="font-editorial mt-0.5 line-clamp-1 text-base leading-snug font-bold text-[#FAF7EF]">
+            {commonNameEn}
+          </h3>
+          <p className="font-tamil mt-0.5 line-clamp-1 text-[11px] text-[#FAF7EF]/75">
+            {commonNameTa}
+          </p>
         </div>
+
+        <dl className="mt-2.5 space-y-1 border-t border-[#B9A16A]/25 pt-2 text-[11px]">
+          <div className="flex items-center justify-between gap-2">
+            <dt className="inline-flex shrink-0 items-center gap-1 text-[#B9A16A]">
+              <Camera className="h-3 w-3" aria-hidden="true" />
+              <span>Camera</span>
+            </dt>
+            <dd className="truncate text-right font-medium text-[#FAF7EF] capitalize">
+              {cameraView}
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="inline-flex shrink-0 items-center gap-1 text-[#B9A16A]">
+              <Activity className="h-3 w-3" aria-hidden="true" />
+              <span>Focus</span>
+            </dt>
+            <dd className="truncate text-right text-[#FAF7EF]">{primaryMuscle}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="inline-flex shrink-0 items-center gap-1 text-[#B9A16A]">
+              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+              <span>Rule</span>
+            </dt>
+            <dd className="truncate text-right text-[#C7D6BE]">{provenanceLabel}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  );
+
+  const letterFrontNode = (
+    <div className="flex h-full flex-col justify-between border border-[#B9A16A]/45 bg-[#FAF7EF] p-4 text-[10px] text-[#242923]/80">
+      <div>
+        <p className="font-mono tracking-widest text-[#C96D61] uppercase">Therapy Dossier</p>
+        <p className="font-editorial mt-2 text-sm font-bold text-[#10271D]">Posture Brief</p>
+        <p className="mt-1 text-[11px] leading-snug">
+          Pulling alignment cues &amp; safety notes for catalog entry{' '}
+          <span className="font-mono text-[#10271D]">{poseSlug || sanskritName}</span>.
+        </p>
+      </div>
+      <div className="border-t border-[#B9A16A]/30 pt-2 font-mono text-[10px] uppercase">
+        Hold: {durationSeconds}s · {cameraView} view
+      </div>
+    </div>
+  );
+
+  const letterBackNode = folderOpen ? (
+    <div className="flex h-full flex-col overflow-y-auto border border-[#B9A16A]/55 bg-[#FAF7EF] p-3.5 text-[11px] text-[#242923]">
+      <div className="flex items-start justify-between gap-2 border-b border-[#B9A16A]/35 pb-2">
+        <div className="min-w-0">
+          <p className="text-[9px] font-semibold tracking-widest text-[#C96D61] uppercase">
+            Open Therapy Dossier
+          </p>
+          <h4 className="font-editorial truncate text-sm font-bold text-[#10271D]">
+            {commonNameEn}
+          </h4>
+          <p className="font-tamil truncate text-[10px] text-[#242923]/70">{commonNameTa}</p>
+        </div>
+        <Badge surface="light" variant={difficulty === 'restorative' ? 'gold' : 'moss'}>
+          {difficulty}
+        </Badge>
+      </div>
+
+      <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1.5 text-[10px]">
+        <div>
+          <dt className="text-[#242923]/65 uppercase">Hold Duration</dt>
+          <dd className="inline-flex items-center gap-1 font-mono font-semibold">
+            <Clock className="h-3 w-3 text-[#8A9C79]" aria-hidden="true" />
+            {durationSeconds}s
+          </dd>
+        </div>
+        <div>
+          <dt className="text-[#242923]/65 uppercase">Camera View</dt>
+          <dd className="font-semibold capitalize">{cameraView}</dd>
+        </div>
+        <div className="col-span-2">
+          <dt className="text-[#242923]/65 uppercase">Intended Focus</dt>
+          <dd className="font-semibold">{primaryMuscle}</dd>
+        </div>
+        <div className="col-span-2">
+          <dt className="text-[#242923]/65 uppercase">Rule Status</dt>
+          <dd className="font-semibold text-[#183629]">{provenanceLabel}</dd>
+        </div>
+      </dl>
+
+      <div className="mt-2.5 rounded-md border border-[#B9A16A]/35 bg-[#F3EBD8]/75 p-2.5 text-[10px] leading-relaxed text-[#242923]/85">
+        {suitabilityNote}
+      </div>
+
+      <p className="mt-auto pt-2 text-right font-mono text-[9px] tracking-wider text-[#242923]/60 uppercase">
+        {sanskritName}
+      </p>
+    </div>
+  ) : (
+    <div className="h-full w-full bg-[#FAF7EF]" aria-hidden="true" />
+  );
+
+  return (
+    <article
+      data-slot="confidential-folder"
+      className={cn(
+        'flex flex-col justify-between rounded-sm border p-3.5 transition-colors',
+        isDark
+          ? 'border-[#B9A16A]/45 bg-[#183629] text-[#FAF7EF] shadow-[0_14px_28px_-14px_rgba(10,18,13,0.65)] hover:border-[#B9A16A]'
+          : 'border-[#B9A16A]/65 bg-[#F3EBD8] text-[#242923] shadow-[0_10px_24px_-12px_rgba(16,39,29,0.22)] hover:border-[#10271D]',
+        className
       )}
+    >
+      <div className="flex justify-center">
+        <ConfidentialFolder
+          stage={false}
+          width={296}
+          height={375}
+          paper="#FAF7EF"
+          title={commonNameEn}
+          subtitle={sanskritName}
+          badge={`${durationSeconds}s`}
+          open={folderOpen}
+          onOpenChange={setFolderOpen}
+          cover={coverNode}
+          letterFront={letterFrontNode}
+          letterBack={letterBackNode}
+          className="w-full"
+        />
+      </div>
+
+      <div
+        className={cn(
+          'mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3',
+          isDark ? 'border-[#B9A16A]/25' : 'border-[#B9A16A]/35'
+        )}
+      >
+        <Button
+          variant="primary"
+          size="sm"
+          aria-expanded={folderOpen}
+          onClick={() => setFolderOpen((prev) => !prev)}
+          className="text-[11px] tracking-wider uppercase"
+        >
+          <span>{folderOpen ? 'CLOSE DETAILS' : 'CLICK FOR MORE DETAILS'}</span>
+          {folderOpen ? (
+            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+        </Button>
+
+        {actions && <div className="flex items-center">{actions}</div>}
+      </div>
     </article>
   );
 }

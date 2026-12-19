@@ -300,12 +300,7 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
                 }
                 suitabilityNote={suitabilityNote}
                 actions={
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full"
-                    onClick={() => setActivePose(pose)}
-                  >
+                  <Button variant="text-light" size="sm" onClick={() => setActivePose(pose)}>
                     Inspect Form &amp; {pose.variants.length} Variant
                     {pose.variants.length === 1 ? '' : 's'}
                   </Button>
