@@ -129,34 +129,54 @@
   0% {
     opacity: 0;
   }
-  18% {
+  12% {
     opacity: 1;
   }
-  80% {
-    opacity: 0.96;
+  84% {
+    opacity: 0.98;
   }
   100% {
     opacity: 0;
   }
 }
 
-@keyframes kolamBloom {
+@keyframes kolamDraw {
   0% {
-    opacity: 0;
-    transform: scale(0.84) rotate(-12deg);
+    stroke-dashoffset: var(--kolam-len, 600);
+    opacity: 0.25;
   }
-  30% {
+  15% {
     opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
-  78% {
-    opacity: 1;
-    transform: scale(1.04) rotate(6deg);
   }
   100% {
-    opacity: 0;
-    transform: scale(1.12) rotate(14deg);
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
+}
+
+@keyframes kolamDotPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.kolam-stroke {
+  stroke-dasharray: var(--kolam-len, 600);
+  stroke-dashoffset: var(--kolam-len, 600);
+  animation: kolamDraw var(--kolam-dur, 420ms) cubic-bezier(0.35, 0, 0.25, 1)
+    var(--kolam-delay, 0ms) forwards;
+}
+
+.kolam-dot {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kolamDotPop 240ms cubic-bezier(0.22, 1, 0.36, 1) var(--kolam-delay, 0ms) forwards;
 }
 
 .branch-leaf-sway {
