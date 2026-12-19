@@ -11,7 +11,9 @@ export async function createLocalPoseLandmarker(options?: {
   modelUrl?: string;
 }): Promise<LocalPoseLandmarkerHandle> {
   const wasmPath = options?.wasmBasePath ?? MEDIAPIPE_ASSETS.localWasmBasePath;
-  const modelUrl = options?.modelUrl ?? MEDIAPIPE_ASSETS.defaultModelUrl;
+  const candidateModels = options?.modelUrl
+    ? [options.modelUrl]
+    : [MEDIAPIPE_ASSETS.localModelUrl, MEDIAPIPE_ASSETS.defaultModelUrl];
 
   let vision;
   try {
@@ -20,31 +22,33 @@ export async function createLocalPoseLandmarker(options?: {
     vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_ASSETS.cdnWasmBasePath);
   }
 
-  let landmarker: PoseLandmarker;
-  try {
-    landmarker = await PoseLandmarker.createFromOptions(vision, {
-      baseOptions: {
-        modelAssetPath: modelUrl,
-        delegate: 'GPU',
-      },
-      runningMode: 'VIDEO',
-      numPoses: 1,
-      minPoseDetectionConfidence: 0.5,
-      minPosePresenceConfidence: 0.5,
-      minTrackingConfidence: 0.5,
-    });
-  } catch {
-    landmarker = await PoseLandmarker.createFromOptions(vision, {
-      baseOptions: {
-        modelAssetPath: modelUrl,
-        delegate: 'CPU',
-      },
-      runningMode: 'VIDEO',
-      numPoses: 1,
-      minPoseDetectionConfidence: 0.5,
-      minPosePresenceConfidence: 0.5,
-      minTrackingConfidence: 0.5,
-    });
+  let landmarker: PoseLandmarker | null = null;
+  let lastError: unknown = null;
+
+  for (const modelAssetPath of candidateModels) {
+    for (const delegate of ['GPU', 'CPU'] as const) {
+      try {
+        landmarker = await PoseLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath,
+            delegate,
+          },
+          runningMode: 'VIDEO',
+          numPoses: 1,
+          minPoseDetectionConfidence: 0.45,
+          minPosePresenceConfidence: 0.45,
+          minTrackingConfidence: 0.45,
+        });
+        break;
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    if (landmarker) break;
+  }
+
+  if (!landmarker) {
+    throw lastError instanceof Error ? lastError : new Error('Failed to initialize PoseLandmarker');
   }
 
   let lastTimestamp = -1;

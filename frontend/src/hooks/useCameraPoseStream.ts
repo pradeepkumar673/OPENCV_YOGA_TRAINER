@@ -346,7 +346,7 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
     }
     if (dispatch.dispatched) {
       const prefs = voicePrefsRef.current;
-      const result = speakCueText({
+      let result = speakCueText({
         textEn: dispatch.dispatched.entry.textEn,
         textTa: dispatch.dispatched.entry.textTa,
         targetLanguage: prefs.language,
@@ -371,6 +371,30 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
           }
         },
       });
+      // If Tamil OS voice is missing on this browser, still speak the English audio cue
+      // while preserving Tamil captions and the voice-pack notice so practice isn't silent.
+      if (
+        prefs.language === 'ta' &&
+        result.status === 'voice_unavailable_fallback_text' &&
+        !prefs.muted &&
+        prefs.autoSpeakCues
+      ) {
+        const enFallback = speakCueText({
+          textEn: dispatch.dispatched.entry.textEn,
+          textTa: dispatch.dispatched.entry.textTa,
+          targetLanguage: 'en',
+          muted: false,
+          volume: prefs.volume,
+          cancelPrevious: true,
+        });
+        if (enFallback.spoken) {
+          result = {
+            ...enFallback,
+            notice:
+              'Tamil (ta-IN) OS voice not installed in this browser — speaking English audio cue with Tamil captions.',
+          };
+        }
+      }
       setLastSpeechStatus(result);
     }
   }, []);
@@ -663,8 +687,11 @@ export function useCameraPoseStream(options: UseCameraPoseStreamOptions = {}) {
 
   const startGuidedSession = useCallback(() => {
     const next = sessionControllerRef.current.start();
-    setSessionSnapshot(next);
-  }, []);
+    syncAfterPoseTransition(next);
+    if (cameraStatus === 'idle' && sourceMode !== 'fixture_replay') {
+      void startCamera();
+    }
+  }, [cameraStatus, sourceMode, startCamera, syncAfterPoseTransition]);
 
   const pauseGuidedSession = useCallback(() => {
     const next = sessionControllerRef.current.pause();
