@@ -3,9 +3,9 @@ import { useLocation } from 'react-router-dom';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
 /**
- * Full-screen hand-drawn crayon/chalk Tamil Kolam route transition overlay.
- * Stays visible for ~1.15s across screen changes, remains pointer-events-none,
- * and respects prefers-reduced-motion and automated test environments.
+ * Full-screen vibrant, realistic hand-sprinkled Tamil Kolam / Rangoli route transition.
+ * Combines rice-flour chalk white, turmeric marigold, kumkum vermilion, emerald, and gold
+ * with SVG powder-grain displacement and soft floor shadow for >= 1.2s per screen change.
  */
 export function KolamRouteTransition() {
   const { pathname } = useLocation();
@@ -36,7 +36,7 @@ export function KolamRouteTransition() {
     });
     const timer = window.setTimeout(() => {
       setTransitionKey((current) => (current === key ? null : current));
-    }, 1220);
+    }, 1260);
 
     return () => {
       window.cancelAnimationFrame(raf);
@@ -48,136 +48,214 @@ export function KolamRouteTransition() {
     return null;
   }
 
+  const outerPetals = Array.from({ length: 16 }, (_, i) => i * 22.5);
+  const innerPetals = Array.from({ length: 12 }, (_, i) => i * 30);
+  const sparkleDots = Array.from({ length: 24 }, (_, i) => {
+    const rad = (i * 15 * Math.PI) / 180;
+    const r = i % 2 === 0 ? 284 : 254;
+    return {
+      cx: 300 + Math.cos(rad) * r,
+      cy: 300 + Math.sin(rad) * r,
+      r: i % 3 === 0 ? 4.2 : 2.8,
+      color: i % 3 === 0 ? '#FBBF24' : i % 3 === 1 ? '#FFFDF7' : '#FB7185',
+    };
+  });
+
   return (
     <div
       key={transitionKey}
       aria-hidden="true"
       data-testid="kolam-route-transition"
-      className="no-print pointer-events-none fixed inset-0 z-[60] flex items-center justify-center overflow-hidden bg-[#10271D]/92 backdrop-blur-[3px] select-none"
+      className="no-print pointer-events-none fixed inset-0 z-[60] flex items-center justify-center overflow-hidden bg-[#0D2017]/94 backdrop-blur-[3px] select-none"
       style={{
-        animation: 'kolamVeilFade 1200ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        animation: 'kolamVeilFade 1250ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
       }}
     >
+      {/* Subtle warm ceremonial floor glow behind the Rangoli Kolam */}
+      <div
+        className="absolute h-[85vmin] w-[85vmin] rounded-full opacity-55"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(251,191,36,0.22) 0%, rgba(225,29,72,0.12) 38%, rgba(16,185,129,0.08) 62%, transparent 78%)',
+        }}
+      />
+
       <svg
         viewBox="0 0 600 600"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="h-[108vmin] w-[108vmin] max-w-none"
+        className="relative h-[108vmin] w-[108vmin] max-w-none"
         style={{
-          animation: 'kolamBloom 1200ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+          animation: 'kolamBloom 1250ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
         }}
       >
         <defs>
-          {/* Hand-drawn crayon / rice-flour chalk displacement filter */}
-          <filter id="kolam-crayon" x="-10%" y="-10%" width="120%" height="120%">
+          {/* Realistic rice-flour / rangoli powder grain + soft floor shadow */}
+          <filter id="kolam-powder" x="-12%" y="-12%" width="124%" height="124%">
             <feTurbulence
               type="fractalNoise"
-              baseFrequency="0.065"
+              baseFrequency="0.14"
               numOctaves="3"
-              seed="7"
+              seed="11"
               result="noise"
             />
             <feDisplacementMap
               in="SourceGraphic"
               in2="noise"
-              scale="4.2"
+              scale="3.6"
               xChannelSelector="R"
               yChannelSelector="G"
+              result="textured"
+            />
+            <feDropShadow
+              dx="0"
+              dy="3"
+              stdDeviation="2.5"
+              floodColor="#050D09"
+              floodOpacity="0.65"
             />
           </filter>
+
+          <radialGradient id="rangoli-marigold" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stopColor="#FDE68A" />
+            <stop offset="55%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#D97706" />
+          </radialGradient>
+
+          <radialGradient id="rangoli-kumkum" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stopColor="#FDA4AF" />
+            <stop offset="55%" stopColor="#E11D48" />
+            <stop offset="100%" stopColor="#9F1239" />
+          </radialGradient>
+
+          <radialGradient id="rangoli-emerald" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stopColor="#6EE7B7" />
+            <stop offset="60%" stopColor="#10B981" />
+            <stop offset="100%" stopColor="#047857" />
+          </radialGradient>
         </defs>
 
-        <g filter="url(#kolam-crayon)" strokeLinecap="round" strokeLinejoin="round">
-          {/* Full-screen outer chalk Kolam ring & cardinal pulli loops */}
+        <g filter="url(#kolam-powder)" strokeLinecap="round" strokeLinejoin="round">
+          {/* Outer 16-petal vibrant Rangoli scalloped crown */}
+          {outerPetals.map((deg, idx) => (
+            <g key={deg} transform={`rotate(${deg} 300 300)`}>
+              <path
+                d="M300 22 C328 54 334 92 300 124 C266 92 272 54 300 22 Z"
+                fill={idx % 2 === 0 ? 'url(#rangoli-marigold)' : 'url(#rangoli-kumkum)'}
+                fillOpacity="0.82"
+                stroke="#FFFDF7"
+                strokeWidth="3.2"
+              />
+              <circle cx="300" cy="64" r="5" fill="#FFFDF7" />
+            </g>
+          ))}
+
+          {/* Rice-flour chalk outer rings */}
           <circle
             cx="300"
             cy="300"
-            r="272"
-            stroke="#B9A16A"
+            r="268"
+            stroke="#FFFDF7"
             strokeWidth="3.5"
-            strokeOpacity="0.6"
-            strokeDasharray="10 12"
+            strokeOpacity="0.82"
+            strokeDasharray="12 10"
           />
           <circle
             cx="300"
             cy="300"
-            r="236"
-            stroke="#FAF7EF"
+            r="224"
+            stroke="#FBBF24"
             strokeWidth="4.2"
-            strokeOpacity="0.72"
-            strokeDasharray="18 8"
+            strokeOpacity="0.9"
           />
-          <circle cx="300" cy="300" r="175" stroke="#B9A16A" strokeWidth="4" strokeOpacity="0.82" />
           <circle
             cx="300"
             cy="300"
-            r="112"
-            stroke="#FAF7EF"
-            strokeWidth="3.6"
-            strokeOpacity="0.8"
-          />
-
-          {/* Interlaced sacred Kolam squares & sweeping sikku loops */}
-          <path
-            d="M300 28 L572 300 L300 572 L28 300 Z"
-            stroke="#FAF7EF"
-            strokeWidth="4.5"
-            strokeOpacity="0.84"
-          />
-          <path
-            d="M108 108 L492 108 L492 492 L108 492 Z"
-            stroke="#B9A16A"
+            r="172"
+            stroke="#FFFDF7"
             strokeWidth="3.8"
-            strokeOpacity="0.78"
+            strokeOpacity="0.88"
+          />
+
+          {/* Interlaced sacred Kolam squares & Sikku infinity loops */}
+          <path
+            d="M300 58 L542 300 L300 542 L58 300 Z"
+            stroke="#FFFDF7"
+            strokeWidth="4.4"
+            strokeOpacity="0.92"
           />
           <path
-            d="M300 52 C390 140 460 210 548 300 C460 390 390 460 300 548 C210 460 140 390 52 300 C140 210 210 140 300 52 Z"
-            stroke="#C96D61"
-            strokeWidth="3.4"
-            strokeOpacity="0.75"
+            d="M126 126 L474 126 L474 474 L126 474 Z"
+            stroke="#34D399"
+            strokeWidth="4.2"
+            strokeOpacity="0.88"
+          />
+          <path
+            d="M300 72 C378 152 448 222 528 300 C448 378 378 448 300 528 C222 448 152 378 72 300 C152 222 222 152 300 72 Z"
+            fill="url(#rangoli-emerald)"
+            fillOpacity="0.22"
+            stroke="#FBBF24"
+            strokeWidth="3.8"
           />
 
-          {/* 8-petal chalk-drawn lotus Kolam heart */}
-          <g stroke="#FAF7EF" strokeWidth="4.2" strokeOpacity="0.92">
-            <path d="M300 105 C338 180 338 238 300 300 C262 238 262 180 300 105 Z" />
-            <path d="M300 495 C338 420 338 362 300 300 C262 362 262 420 300 495 Z" />
-            <path d="M105 300 C180 262 238 262 300 300 C238 338 180 338 105 300 Z" />
-            <path d="M495 300 C420 262 362 262 300 300 C362 338 420 338 495 300 Z" />
-            <path
-              d="M162 162 C230 198 264 238 300 300 C238 264 198 230 162 162 Z"
-              stroke="#B9A16A"
-            />
-            <path
-              d="M438 162 C370 198 336 238 300 300 C362 264 402 230 438 162 Z"
-              stroke="#B9A16A"
-            />
-            <path
-              d="M162 438 C230 402 264 362 300 300 C238 336 198 370 162 438 Z"
-              stroke="#B9A16A"
-            />
-            <path
-              d="M438 438 C370 402 336 362 300 300 C362 336 402 370 438 438 Z"
-              stroke="#B9A16A"
-            />
-          </g>
+          {/* Inner 12-petal rich shaded Lotus Mandala */}
+          {innerPetals.map((deg, idx) => (
+            <g key={deg} transform={`rotate(${deg} 300 300)`}>
+              <path
+                d="M300 128 C332 184 330 242 300 296 C270 242 268 184 300 128 Z"
+                fill={
+                  idx % 3 === 0
+                    ? 'url(#rangoli-kumkum)'
+                    : idx % 3 === 1
+                      ? 'url(#rangoli-marigold)'
+                      : 'url(#rangoli-emerald)'
+                }
+                fillOpacity="0.88"
+                stroke="#FFFDF7"
+                strokeWidth="3"
+              />
+            </g>
+          ))}
 
-          {/* Traditional Kolam pulli (rice-flour & terracotta chalk dots) */}
-          <g fill="#FAF7EF" fillOpacity="0.9">
-            <circle cx="300" cy="48" r="6" />
-            <circle cx="300" cy="552" r="6" />
-            <circle cx="48" cy="300" r="6" />
-            <circle cx="552" cy="300" r="6" />
-            <circle cx="122" cy="122" r="5.5" />
-            <circle cx="478" cy="122" r="5.5" />
-            <circle cx="122" cy="478" r="5.5" />
-            <circle cx="478" cy="478" r="5.5" />
-            <circle cx="300" cy="195" r="4.5" fill="#C96D61" />
-            <circle cx="300" cy="405" r="4.5" fill="#C96D61" />
-            <circle cx="195" cy="300" r="4.5" fill="#C96D61" />
-            <circle cx="405" cy="300" r="4.5" fill="#C96D61" />
-          </g>
+          {/* Center radiant lotus rosette */}
+          <circle
+            cx="300"
+            cy="300"
+            r="68"
+            fill="#10271D"
+            fillOpacity="0.82"
+            stroke="#FBBF24"
+            strokeWidth="4"
+          />
+          <circle
+            cx="300"
+            cy="300"
+            r="46"
+            fill="url(#rangoli-kumkum)"
+            stroke="#FFFDF7"
+            strokeWidth="3.2"
+          />
+          <circle
+            cx="300"
+            cy="300"
+            r="22"
+            fill="url(#rangoli-marigold)"
+            stroke="#FFFDF7"
+            strokeWidth="2.6"
+          />
+          <circle cx="300" cy="300" r="8" fill="#FFFDF7" />
 
-          <circle cx="300" cy="300" r="16" fill="#B9A16A" />
+          {/* Traditional Pulli (rice-flour & colored powder dots) */}
+          {sparkleDots.map((dot, idx) => (
+            <circle
+              key={idx}
+              cx={dot.cx}
+              cy={dot.cy}
+              r={dot.r}
+              fill={dot.color}
+              fillOpacity="0.95"
+            />
+          ))}
         </g>
       </svg>
     </div>
