@@ -1,161 +1,510 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
-interface LeafSpec {
-  left: string;
-  size: number;
-  duration: string;
-  delay: string;
-  sway: string;
-  drift: string;
-  opacity: number;
-  color: string;
-  vein: string;
-}
-
-const FALLING_LEAVES: LeafSpec[] = [
-  {
-    left: '6%',
-    size: 18,
-    duration: '15s',
-    delay: '0s',
-    sway: '30px',
-    drift: '16px',
-    opacity: 0.72,
-    color: '#467D49',
-    vein: '#8A9C79',
-  },
-  {
-    left: '16%',
-    size: 14,
-    duration: '19s',
-    delay: '3.2s',
-    sway: '-24px',
-    drift: '-12px',
-    opacity: 0.6,
-    color: '#78A364',
-    vein: '#DCE7D2',
-  },
-  {
-    left: '27%',
-    size: 16,
-    duration: '17s',
-    delay: '6.5s',
-    sway: '26px',
-    drift: '20px',
-    opacity: 0.65,
-    color: '#2C5C36',
-    vein: '#8A9C79',
-  },
-  {
-    left: '41%',
-    size: 13,
-    duration: '21s',
-    delay: '1.8s',
-    sway: '-32px',
-    drift: '-18px',
-    opacity: 0.55,
-    color: '#8A9C79',
-    vein: '#FAF7EF',
-  },
-  {
-    left: '56%',
-    size: 17,
-    duration: '16s',
-    delay: '4.4s',
-    sway: '22px',
-    drift: '10px',
-    opacity: 0.68,
-    color: '#467D49',
-    vein: '#B9A16A',
-  },
-  {
-    left: '69%',
-    size: 15,
-    duration: '18s',
-    delay: '8.1s',
-    sway: '-26px',
-    drift: '-14px',
-    opacity: 0.62,
-    color: '#78A364',
-    vein: '#DCE7D2',
-  },
-  {
-    left: '82%',
-    size: 19,
-    duration: '14.5s',
-    delay: '2.4s',
-    sway: '34px',
-    drift: '18px',
-    opacity: 0.7,
-    color: '#2C5C36',
-    vein: '#8A9C79',
-  },
-  {
-    left: '93%',
-    size: 14,
-    duration: '20s',
-    delay: '5.7s',
-    sway: '-22px',
-    drift: '-10px',
-    opacity: 0.58,
-    color: '#467D49',
-    vein: '#B9A16A',
-  },
+const LEAF_PALETTES = [
+  { fill: '#467D49', vein: 'rgba(220, 231, 210, 0.45)' },
+  { fill: '#2C5C36', vein: 'rgba(138, 156, 121, 0.48)' },
+  { fill: '#6E8C58', vein: 'rgba(250, 247, 239, 0.4)' },
+  { fill: '#78A364', vein: 'rgba(220, 231, 210, 0.42)' },
+  { fill: '#365F43', vein: 'rgba(185, 161, 106, 0.36)' },
 ];
 
-/**
- * Gentle falling green forest leaves drifting from the top of the screen down.
- * Strictly pointer-events-none and disabled under prefers-reduced-motion.
- */
-export function FallingLeaves() {
-  const prefersReducedMotion = usePrefersReducedMotion();
+const SURFACE_SELECTOR = [
+  '[role="listbox"]',
+  '[role="menu"]',
+  '[role="alert"]',
+  '[role="dialog"]',
+  'article',
+  'main section[class*="rounded-"]',
+  'main form[class*="rounded-"]',
+  'main div[class*="rounded-"][class*="border"]',
+].join(', ');
 
-  if (prefersReducedMotion) {
-    return null;
+interface FreeLeaf {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  angle: number;
+  spin: number;
+  phase: number;
+  flipFreq: number;
+  paletteIdx: number;
+  alpha: number;
+  ignoreUntil: number;
+}
+
+interface LandedLeaf {
+  relX: number;
+  relY: number;
+  size: number;
+  angle: number;
+  paletteIdx: number;
+  phase: number;
+  lastX: number;
+  lastY: number;
+}
+
+interface TrackedSurface {
+  el: Element;
+  isDropdown: boolean;
+}
+
+interface SurfaceRect {
+  el: Element;
+  isDropdown: boolean;
+  rect: DOMRect;
+}
+
+function lerpVal(current: number, target: number, factor: number): number {
+  return current + (target - current) * Math.min(1, factor);
+}
+
+function isInsideSurfaceInterior(x: number, y: number, rects: SurfaceRect[]): boolean {
+  for (let i = 0; i < rects.length; i += 1) {
+    const surface = rects[i];
+    if (!surface) continue;
+    const r = surface.rect;
+    if (x >= r.left - 1 && x <= r.right + 1 && y >= r.top + 1.5 && y <= r.bottom + 1) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function drawLeafShape(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  angle: number,
+  flip: number,
+  paletteIdx: number
+): void {
+  const palette = LEAF_PALETTES[paletteIdx % LEAF_PALETTES.length] ?? LEAF_PALETTES[0]!;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  if (typeof ctx.scale === 'function') {
+    ctx.scale(1, Math.max(0.32, flip));
   }
 
-  return (
-    <div
-      aria-hidden="true"
-      className="no-print pointer-events-none fixed inset-0 z-30 overflow-hidden select-none"
-    >
-      {FALLING_LEAVES.map((leaf, idx) => {
-        const style = {
-          left: leaf.left,
-          top: '-32px',
-          width: `${leaf.size}px`,
-          height: `${leaf.size * 1.2}px`,
-          '--leaf-duration': leaf.duration,
-          '--leaf-delay': leaf.delay,
-          '--leaf-sway': leaf.sway,
-          '--leaf-drift': leaf.drift,
-          '--leaf-opacity': String(leaf.opacity),
-        } as CSSProperties;
+  ctx.fillStyle = palette.fill;
+  ctx.beginPath();
+  ctx.moveTo(0, -size * 1.12);
+  ctx.bezierCurveTo(size * 0.72, -size * 0.36, size * 0.62, size * 0.66, 0, size * 1.14);
+  ctx.bezierCurveTo(-size * 0.62, size * 0.66, -size * 0.72, -size * 0.36, 0, -size * 1.12);
+  ctx.fill();
 
-        return (
-          <svg
-            key={idx}
-            viewBox="0 0 24 30"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="falling-leaf absolute drop-shadow-[0_4px_6px_rgba(16,39,29,0.22)]"
-            style={style}
-          >
-            <path
-              d="M12 2 C18 7, 21 15, 16 23 C14 26, 12 28, 12 28 C12 28, 10 26, 8 23 C3 15, 6 7, 12 2 Z"
-              fill={leaf.color}
-            />
-            <path
-              d="M12 5 L12 26 M12 12 L16 9 M12 17 L8 14 M12 20 L15.5 18"
-              stroke={leaf.vein}
-              strokeWidth="1"
-              strokeLinecap="round"
-              strokeOpacity="0.7"
-            />
-          </svg>
-        );
-      })}
-    </div>
+  ctx.strokeStyle = 'rgba(16, 39, 29, 0.22)';
+  ctx.lineWidth = 0.55;
+  ctx.stroke();
+
+  // Central botanical rib and side veins
+  ctx.strokeStyle = palette.vein;
+  ctx.lineWidth = 0.6;
+  ctx.beginPath();
+  ctx.moveTo(0, -size * 0.75);
+  ctx.lineTo(0, size * 0.85);
+  ctx.moveTo(0, -size * 0.15);
+  ctx.lineTo(size * 0.28, -size * 0.38);
+  ctx.moveTo(0, size * 0.22);
+  ctx.lineTo(-size * 0.28, -size * 0.02);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+/**
+ * Site-wide living forest leaves drifting from the top canopy across the screen,
+ * physically landing & accumulating along the upper edges of cards, alerts, forms,
+ * and open dropdown menus, syncing with scroll, and scattering when clicked.
+ */
+export function FallingLeaves() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const reducedMotion = usePrefersReducedMotion();
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return undefined;
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+
+    const ctx = typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
+    if (!ctx || typeof ctx.bezierCurveTo !== 'function' || typeof ctx.scale !== 'function') {
+      return undefined;
+    }
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let rafId = 0;
+
+    const syncCanvas = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    syncCanvas();
+
+    const getNavBottom = (): number => {
+      const headerEl = document.querySelector('header');
+      return headerEl ? Math.max(0, headerEl.getBoundingClientRect().bottom) : 64;
+    };
+
+    const getSurfaceBoxes = (): TrackedSurface[] => {
+      const nodes = Array.from(document.querySelectorAll(SURFACE_SELECTOR));
+      const nextBoxes: TrackedSurface[] = [];
+      for (const el of nodes) {
+        if (el.matches('button, a, input, select, textarea')) continue;
+
+        const rect = el.getBoundingClientRect();
+        const isDropdown =
+          el.getAttribute('role') === 'listbox' || el.getAttribute('role') === 'menu';
+        if (!isDropdown && el.parentElement?.closest(SURFACE_SELECTOR)) continue;
+        const minW = isDropdown ? 110 : 160;
+        const minH = isDropdown ? 42 : 44;
+        if (rect.width < minW || rect.height < minH) continue;
+        if (rect.bottom < 0 || rect.top > height) continue;
+
+        nextBoxes.push({ el, isDropdown });
+      }
+      return nextBoxes;
+    };
+
+    const makeFreeLeaf = (
+      fromEdge = false,
+      idx = 0,
+      existingRects: SurfaceRect[] = []
+    ): FreeLeaf => {
+      const depth = 0.4 + Math.random() * 0.75;
+      let startX = width * (0.04 + Math.random() * 0.94);
+      let startY = -14 - Math.random() * 52;
+
+      if (!fromEdge) {
+        const navFloor = getNavBottom() + 6;
+        let placedOutsideBox = false;
+        for (let attempt = 0; attempt < 14; attempt += 1) {
+          const cx = Math.random() * width;
+          const cy = navFloor + Math.random() * Math.max(60, height - navFloor);
+          if (!isInsideSurfaceInterior(cx, cy, existingRects)) {
+            startX = cx;
+            startY = cy;
+            placedOutsideBox = true;
+            break;
+          }
+        }
+        if (!placedOutsideBox) {
+          startX = Math.random() * width;
+          startY = -12 - Math.random() * 48;
+        }
+      }
+
+      return {
+        x: startX,
+        y: startY,
+        vx: -18 - Math.random() * 24,
+        vy: 38 + depth * 38,
+        size: 5.2 + depth * 3.0,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 2.0,
+        phase: Math.random() * Math.PI * 2,
+        flipFreq: 1.6 + Math.random() * 1.3,
+        paletteIdx: idx % LEAF_PALETTES.length,
+        alpha: 0.76 + Math.random() * 0.2,
+        ignoreUntil: 0,
+      };
+    };
+
+    const landedMap = new Map<Element, LandedLeaf[]>();
+    const pointer = { x: -9999, y: -9999 };
+    let trackedBoxes = getSurfaceBoxes();
+    let lastSurfaceScan = 0;
+    let lastScrollY = window.scrollY || 0;
+
+    const initialRects: SurfaceRect[] = trackedBoxes.map(({ el, isDropdown }) => ({
+      el,
+      isDropdown,
+      rect: el.getBoundingClientRect(),
+    }));
+    const baseCount = reducedMotion ? 14 : 38;
+    const freeLeaves: FreeLeaf[] = Array.from({ length: baseCount }, (_, i) =>
+      makeFreeLeaf(false, i, initialRects)
+    );
+
+    const refreshBoxes = () => {
+      trackedBoxes = getSurfaceBoxes();
+
+      for (const [hostEl, cluster] of Array.from(landedMap.entries())) {
+        if (!document.contains(hostEl)) {
+          for (const lp of cluster) {
+            freeLeaves.push({
+              x: lp.lastX ?? width * 0.5,
+              y: lp.lastY ?? height * 0.3,
+              vx: (Math.random() - 0.5) * 45,
+              vy: 28 + Math.random() * 35,
+              size: lp.size,
+              angle: lp.angle,
+              spin: (Math.random() - 0.5) * 3.5,
+              phase: lp.phase,
+              flipFreq: 2.5,
+              paletteIdx: lp.paletteIdx,
+              alpha: 0.88,
+              ignoreUntil: performance.now() + 700,
+            });
+          }
+          landedMap.delete(hostEl);
+        }
+      }
+    };
+
+    const scatterFromTarget = (el: Element | null, clickX: number, clickY: number, now: number) => {
+      for (const [hostEl, cluster] of Array.from(landedMap.entries())) {
+        const rect = hostEl.getBoundingClientRect();
+        const isDirectHost =
+          el !== null && (hostEl === el || hostEl.contains(el) || el.contains(hostEl));
+        const remaining: LandedLeaf[] = [];
+
+        for (const lp of cluster) {
+          const px = rect.left + lp.relX;
+          const py = rect.top + lp.relY;
+          const dist = Math.hypot(px - clickX, py - clickY);
+
+          if (isDirectHost || dist < 170) {
+            const awayX = px >= clickX ? 1 : -1;
+            freeLeaves.push({
+              x: px,
+              y: py,
+              vx: awayX * (40 + Math.random() * 64) + (Math.random() - 0.5) * 32,
+              vy: -45 - Math.random() * 55,
+              size: lp.size,
+              angle: lp.angle,
+              spin: (Math.random() - 0.5) * 6.0,
+              phase: lp.phase,
+              flipFreq: 3.0,
+              paletteIdx: lp.paletteIdx,
+              alpha: 0.92,
+              ignoreUntil: now + 950,
+            });
+          } else {
+            remaining.push(lp);
+          }
+        }
+
+        if (remaining.length === 0) {
+          landedMap.delete(hostEl);
+        } else {
+          landedMap.set(hostEl, remaining);
+        }
+      }
+
+      while (freeLeaves.length > 90) {
+        freeLeaves.shift();
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      const targetEl = e.target instanceof Element ? e.target.closest(SURFACE_SELECTOR) : null;
+      scatterFromTarget(targetEl, e.clientX, e.clientY, performance.now());
+    };
+
+    let dirtyBoxes = true;
+    const onScrollOrDom = () => {
+      dirtyBoxes = true;
+    };
+
+    const observer =
+      typeof window.MutationObserver === 'function'
+        ? new window.MutationObserver(() => {
+            dirtyBoxes = true;
+          })
+        : null;
+    if (observer && document.body) {
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+
+    window.addEventListener('resize', syncCanvas);
+    window.addEventListener('scroll', onScrollOrDom, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('pointerdown', onPointerDown, { capture: true, passive: true });
+
+    let prev = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.004, (now - prev) / 1000));
+      prev = now;
+      const sec = now * 0.001;
+
+      const currentScrollY = window.scrollY || 0;
+      const scrollDelta = currentScrollY - lastScrollY;
+      lastScrollY = currentScrollY;
+
+      if (dirtyBoxes || now - lastSurfaceScan > 250) {
+        dirtyBoxes = false;
+        lastSurfaceScan = now;
+        refreshBoxes();
+      }
+
+      ctx.clearRect(0, 0, width, height);
+
+      const navBottom = getNavBottom();
+      const minLandingTop = Math.max(24, navBottom + 2);
+
+      const liveRects: SurfaceRect[] = trackedBoxes.map(({ el, isDropdown }) => ({
+        el,
+        isDropdown,
+        rect: el.getBoundingClientRect(),
+      }));
+
+      // 1. Falling green leaves drifting through world space & accumulating on boxes
+      for (let i = 0; i < freeLeaves.length; i += 1) {
+        const p = freeLeaves[i];
+        if (!p) continue;
+        if (!reducedMotion) {
+          const prevY = p.y;
+          const windX = Math.sin(sec * 0.85 + p.phase) * 24;
+          p.x += (p.vx + windX) * dt;
+          p.y += p.vy * dt - scrollDelta * 0.78;
+          p.vy = lerpVal(p.vy, 52 + (i % 4) * 12, dt * 1.4);
+          p.vx = lerpVal(p.vx, -18, dt * 0.9);
+          p.angle += p.spin * dt;
+
+          // Gentle pointer breeze
+          const dx = p.x - pointer.x;
+          const dy = p.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 1 && dist < 80) {
+            const push = (1 - dist / 80) * 170 * dt;
+            p.vx += (dx / dist) * push;
+            p.vy += (dy / dist) * push * 0.4;
+          }
+
+          // Land & accumulate along the top border of cards, boxes & open dropdown menus
+          if (p.vy > 0 && now > p.ignoreUntil) {
+            let caught = false;
+            for (let b = 0; b < liveRects.length; b += 1) {
+              const surface = liveRects[b];
+              if (!surface) continue;
+              const { el, isDropdown, rect } = surface;
+              if (rect.top < minLandingTop || rect.top > height - 20) continue;
+              if (p.x < rect.left + 8 || p.x > rect.right - 8) continue;
+
+              const crossedLedge =
+                prevY <= rect.top + 10 && p.y >= rect.top - 4 && p.y <= rect.top + 18;
+              if (!crossedLedge) continue;
+
+              const cluster = landedMap.get(el) || [];
+              const cap = isDropdown ? 12 : rect.width > 420 ? 24 : 16;
+              if (cluster.length < cap) {
+                const stackLayer = Math.min(3, Math.floor(cluster.length / 6));
+                cluster.push({
+                  relX: p.x - rect.left,
+                  relY: -1.8 - stackLayer * 1.5 - Math.random() * 1.6,
+                  size: p.size,
+                  angle: (Math.random() - 0.5) * 0.78,
+                  paletteIdx: p.paletteIdx,
+                  phase: p.phase,
+                  lastX: p.x,
+                  lastY: rect.top,
+                });
+                landedMap.set(el, cluster);
+
+                if (i < baseCount) {
+                  Object.assign(p, makeFreeLeaf(true, i));
+                } else {
+                  freeLeaves.splice(i, 1);
+                  i -= 1;
+                }
+                caught = true;
+                break;
+              }
+
+              // Box rim is full: nudge excess falling leaf gracefully off the nearest edge
+              const centerX = (rect.left + rect.right) * 0.5;
+              p.vx += (p.x < centerX ? -1 : 1) * 95 * dt;
+            }
+            if (caught) continue;
+          }
+
+          // Recycle off-screen leaves cleanly
+          if (p.y > height + 36) {
+            if (i >= baseCount) {
+              freeLeaves.splice(i, 1);
+              i -= 1;
+              continue;
+            }
+            Object.assign(p, makeFreeLeaf(true, i));
+          } else if (p.y < -60) {
+            p.y = -12;
+          }
+          if (p.x < -40) p.x = width + 25;
+          if (p.x > width + 45) p.x = -25;
+        }
+
+        // Never obstruct sticky header controls or interior reading areas of cards/boxes
+        if (p.y < navBottom - 2 || isInsideSurfaceInterior(p.x, p.y, liveRects)) {
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        const flip = 0.55 + 0.45 * Math.abs(Math.cos(sec * p.flipFreq + p.phase));
+        drawLeafShape(ctx, p.x, p.y, p.size, p.angle, flip, p.paletteIdx);
+        ctx.restore();
+      }
+
+      // 2. Render landed accumulated leaves locked 1:1 with each card/dropdown's top edge
+      for (const [hostEl, cluster] of landedMap.entries()) {
+        const rect = hostEl.getBoundingClientRect();
+        if (rect.width < 40 || rect.bottom < 0 || rect.top > height) continue;
+        if (rect.top < navBottom - 2) continue;
+
+        for (const lp of cluster) {
+          const px = rect.left + lp.relX;
+          const py = rect.top + lp.relY;
+          lp.lastX = px;
+          lp.lastY = py;
+          const sway = reducedMotion ? 0 : Math.sin(sec * 1.4 + lp.phase) * 0.06;
+
+          ctx.save();
+          ctx.globalAlpha = 0.92;
+          drawLeafShape(ctx, px, py, lp.size, lp.angle + sway, 0.84, lp.paletteIdx);
+          ctx.restore();
+        }
+      }
+
+      if (!reducedMotion) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    refreshBoxes();
+    rafId = window.requestAnimationFrame(tick);
+
+    return () => {
+      if (observer) observer.disconnect();
+      window.removeEventListener('resize', syncCanvas);
+      window.removeEventListener('scroll', onScrollOrDom);
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerdown', onPointerDown, { capture: true });
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [reducedMotion]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      data-testid="falling-leaves-canvas"
+      className="no-print pointer-events-none fixed inset-0 z-30 block h-full w-full select-none"
+    />
   );
 }
