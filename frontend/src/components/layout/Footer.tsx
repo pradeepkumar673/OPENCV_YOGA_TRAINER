@@ -7,10 +7,10 @@ export function Footer() {
   const { healthState } = useApiHealth();
 
   return (
-    <footer className="relative overflow-x-clip border-t border-[#B9A16A]/25 bg-[#10271D] pt-20 pb-12 text-xs text-[#FAF7EF]/75">
+    <footer className="relative overflow-x-clip border-t border-[#B9A16A]/25 bg-[#10271D] pt-28 pb-14 text-xs text-[#FAF7EF]/75 sm:pt-32">
       <TreeBranchDivider position="both" variant="footer-arch" placement="top-boundary" />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 border-b border-[#B9A16A]/20 pb-12 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">
             <p className="text-[11px] font-semibold tracking-[0.22em] text-[#B9A16A] uppercase">

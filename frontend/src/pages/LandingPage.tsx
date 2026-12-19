@@ -404,7 +404,7 @@ export function LandingPage({
       </EditorialSection>
 
       {/* SECTION 5 — DEEP FOREST FINAL CTA */}
-      <EditorialSection surface="forest" className="pt-20 pb-16">
+      <EditorialSection surface="forest" className="pt-20 pb-28 sm:pb-32">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-[11px] font-semibold tracking-[0.24em] text-[#B9A16A] uppercase">
             04 — BEGIN YOUR PRACTICE

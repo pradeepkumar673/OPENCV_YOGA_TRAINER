@@ -195,8 +195,8 @@ export function WorkspaceShell({
         )}
 
         {/* Forest-Green Editorial Header Band with Subtle Right Branch Transition */}
-        <header className="no-print relative overflow-x-clip border-b border-[#B9A16A]/25 bg-[#10271D] px-4 py-6 text-[#FAF7EF] sm:px-8">
-          <div className="relative z-10 mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4">
+        <header className="no-print relative overflow-x-clip border-b border-[#B9A16A]/25 bg-[#10271D] px-4 py-6 pb-8 text-[#FAF7EF] sm:px-8 sm:pb-9">
+          <div className="relative z-20 mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4">
             <div className="flex items-start gap-3">
               <Link
                 to="/"
@@ -231,7 +231,12 @@ export function WorkspaceShell({
             </div>
           </div>
 
-          <TreeBranchDivider position="right" variant="twig" placement="bottom-boundary" />
+          <TreeBranchDivider
+            position="right"
+            variant="twig"
+            placement="bottom-boundary"
+            className="z-[5] translate-y-[64%] opacity-90"
+          />
         </header>
 
         <main

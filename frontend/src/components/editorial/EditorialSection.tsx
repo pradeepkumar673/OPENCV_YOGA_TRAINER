@@ -33,7 +33,7 @@ export function EditorialSection({
     <section
       id={id}
       className={cn(
-        'relative overflow-x-clip py-16 sm:py-20 lg:py-24',
+        'relative overflow-x-clip py-20 sm:py-24 lg:py-28',
         SURFACE_CLASSES[surface],
         className
       )}
@@ -47,7 +47,7 @@ export function EditorialSection({
       )}
 
       <div
-        className={cn('relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8', containerClassName)}
+        className={cn('relative z-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8', containerClassName)}
       >
         {children}
       </div>
