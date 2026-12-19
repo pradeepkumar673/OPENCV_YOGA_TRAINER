@@ -17,41 +17,41 @@ export function SessionPage({ language, onToggleLanguage }: SessionPageProps) {
       : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F8F5] text-[#202824]">
-      {/* Compact Session Top Bar (LiveAISession.html) */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-[#DCE5DE] bg-[#FFFFFF] px-4 lg:px-6">
+    <div className="flex min-h-screen flex-col bg-[#F3EBD8] text-[#242923]">
+      {/* Compact Forest-Green Session Top Bar (no branches overlapping camera) */}
+      <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-[#B9A16A]/25 bg-[#10271D] px-4 text-[#FAF7EF] lg:px-6">
         <div className="flex items-center gap-3">
           <Link
             to="/dashboard"
             aria-label="Back to dashboard"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DCE5DE] text-[#202824] transition hover:bg-[#EFEFEB]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#B9A16A]/35 text-[#FAF7EF] transition hover:bg-[#183629]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </Link>
-          <h1 className="font-title text-base font-semibold text-[#202824]">
+          <h1 className="font-editorial text-xl font-semibold text-[#FAF7EF]">
             {statePlan?.title || 'Live AI Yoga Session'}
           </h1>
-          <span className="hidden items-center gap-1.5 rounded-full bg-[#E3F0E7] px-2.5 py-0.5 text-xs font-medium text-[#234730] sm:inline-flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#65A47B]" aria-hidden="true" />
+          <span className="hidden items-center gap-1.5 rounded-full border border-[#8A9C79]/50 bg-[#183629] px-2.5 py-0.5 text-[11px] font-medium text-[#DCE7D2] sm:inline-flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#8A9C79]" aria-hidden="true" />
             AI Tracking Active
           </span>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <span className="font-mono hidden text-xs font-medium text-[#58605B] tabular-nums sm:inline">
+          <span className="font-mono hidden text-xs font-medium text-[#B9A16A] tabular-nums sm:inline">
             33 LANDMARKS
           </span>
           <button
             type="button"
             onClick={onToggleLanguage}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#202824] transition hover:bg-[#EFEFEB]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#B9A16A]/35 bg-[#183629] px-3 py-1.5 text-xs font-medium text-[#FAF7EF] transition hover:border-[#B9A16A]"
           >
-            <Languages className="h-3.5 w-3.5 text-[#315C47]" aria-hidden="true" />
+            <Languages className="h-3.5 w-3.5 text-[#B9A16A]" aria-hidden="true" />
             <span>{language === 'en' ? 'EN / தமிழ்' : 'தமிழ் / EN'}</span>
           </button>
           <Link
             to="/plan"
-            className="inline-flex items-center rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] px-3 py-1.5 text-xs font-medium text-[#202824] transition hover:bg-[#EFEFEB]"
+            className="inline-flex items-center rounded-md border border-[#B9A16A]/35 bg-transparent px-3 py-1.5 text-xs font-medium text-[#FAF7EF] transition hover:bg-[#183629]"
           >
             Planner
           </Link>

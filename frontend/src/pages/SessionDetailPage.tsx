@@ -88,33 +88,33 @@ export function SessionDetailPage({ language, onToggleLanguage }: SessionDetailP
       ) : (
         <>
           <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
-              <p className="text-xs font-medium text-[#58605B]">Valid Hold / Wall Clock</p>
-              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+            <article className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
+              <p className="text-xs font-medium text-[#242923]/75">Valid Hold / Wall Clock</p>
+              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#10271D] tabular-nums">
                 {session.totalValidHoldSeconds}s / {session.totalWallClockSeconds}s
               </p>
             </article>
-            <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
-              <p className="text-xs font-medium text-[#58605B]">Completed Exercises</p>
-              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+            <article className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
+              <p className="text-xs font-medium text-[#242923]/75">Completed Exercises</p>
+              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#10271D] tabular-nums">
                 {session.completedPoseCount} / {session.plannedPoseCount}
               </p>
             </article>
-            <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
-              <p className="text-xs font-medium text-[#58605B]">Posture Accuracy</p>
-              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+            <article className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
+              <p className="text-xs font-medium text-[#242923]/75">Posture Accuracy</p>
+              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#10271D] tabular-nums">
                 {session.overallFormScore !== null ? `${session.overallFormScore}%` : 'N/A'}
               </p>
             </article>
-            <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
-              <p className="text-xs font-medium text-[#58605B]">Tracking Coverage</p>
-              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+            <article className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
+              <p className="text-xs font-medium text-[#242923]/75">Tracking Coverage</p>
+              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#10271D] tabular-nums">
                 {session.trackingCoveragePct !== null ? `${session.trackingCoveragePct}%` : 'N/A'}
               </p>
             </article>
           </section>
 
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] px-5 py-3 text-xs">
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] px-5 py-3 text-xs">
             <Badge
               variant={
                 session.status === 'completed'
@@ -127,9 +127,9 @@ export function SessionDetailPage({ language, onToggleLanguage }: SessionDetailP
               {session.status}
             </Badge>
             <Badge variant="gold">Rule v{session.ruleVersion}</Badge>
-            <span className="text-[#58605B]">
+            <span className="text-[#242923]/75">
               Pre/Post Pain:{' '}
-              <strong className="font-mono text-[#202824]">
+              <strong className="font-mono text-[#10271D]">
                 {session.painLogs.length > 0
                   ? session.painLogs
                       .map((p) => `${p.timing.replace('_', ' ')}: ${p.painRating}/10`)
@@ -138,8 +138,8 @@ export function SessionDetailPage({ language, onToggleLanguage }: SessionDetailP
               </strong>
             </span>
             {session.notes && (
-              <span className="text-[#58605B]">
-                • Notes: <strong className="text-[#202824]">{session.notes}</strong>
+              <span className="text-[#242923]/75">
+                • Notes: <strong className="text-[#10271D]">{session.notes}</strong>
               </span>
             )}
           </div>
@@ -159,18 +159,18 @@ export function SessionDetailPage({ language, onToggleLanguage }: SessionDetailP
             </Alert>
           )}
 
-          <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
+          <section className="space-y-4 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
             <div>
-              <h2 className="font-title text-base font-semibold text-[#202824]">
+              <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
                 Pose-by-Pose Completion &amp; Alignment Breakdown
               </h2>
-              <p className="text-xs text-[#58605B]">
+              <p className="text-xs text-[#242923]/75">
                 Hold duration and time spent in target alignment zones
               </p>
             </div>
 
             {session.sessionPoses.length === 0 ? (
-              <p className="text-xs text-[#58605B]">No pose logs recorded in this session.</p>
+              <p className="text-xs text-[#242923]/75">No pose logs recorded in this session.</p>
             ) : (
               <div className="space-y-3">
                 {session.sessionPoses.map((log) => {
@@ -182,14 +182,14 @@ export function SessionDetailPage({ language, onToggleLanguage }: SessionDetailP
                   return (
                     <div
                       key={log.id}
-                      className="space-y-2 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-4 text-xs"
+                      className="space-y-2 rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/65 p-4 text-xs"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono font-semibold text-[#315C47]">
+                          <span className="font-mono font-semibold text-[#183629]">
                             #{log.sequenceOrder}
                           </span>
-                          <span className="text-sm font-semibold text-[#202824]">
+                          <span className="text-sm font-semibold text-[#10271D]">
                             {log.pose?.commonNameEn ?? log.poseId}
                           </span>
                           {log.variant && <Badge variant="blossom">{log.variant.titleEn}</Badge>}
@@ -197,21 +197,21 @@ export function SessionDetailPage({ language, onToggleLanguage }: SessionDetailP
                             {log.status}
                           </Badge>
                         </div>
-                        <span className="font-mono text-[#202824] tabular-nums">
+                        <span className="font-mono text-[#10271D] tabular-nums">
                           {log.validHoldSeconds}s / {log.plannedSeconds}s hold
                           {metric ? ` • ${Math.round(metric.greenPercent)}% green` : ''}
                         </span>
                       </div>
 
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#E6EAE3]">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#E5DEC9]">
                         <div
-                          className="h-full rounded-full bg-[#65A47B]"
+                          className="h-full rounded-full bg-[#8A9C79]"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
 
                       {metric && (
-                        <p className="font-mono text-[11px] text-[#58605B]">
+                        <p className="font-mono text-[11px] text-[#242923]/75">
                           Green {Math.round(metric.greenPercent)}% · Amber{' '}
                           {Math.round(metric.amberPercent)}% · Red {Math.round(metric.redPercent)}%
                           {metric.avgAngleDeg !== null
@@ -235,10 +235,10 @@ export function SessionDetailPage({ language, onToggleLanguage }: SessionDetailP
         onClose={() => setReportModalOpen(false)}
       >
         {session && (
-          <div className="space-y-2 text-sm text-[#58605B]">
+          <div className="space-y-2 text-sm text-[#242923]/75">
             <p>
               <strong>Session ID:</strong>{' '}
-              <span className="font-mono text-xs text-[#202824]">{session.id}</span>
+              <span className="font-mono text-xs text-[#10271D]">{session.id}</span>
             </p>
             <p>
               <strong>Status:</strong> {session.status} · <strong>Rule Version:</strong> v
@@ -246,11 +246,11 @@ export function SessionDetailPage({ language, onToggleLanguage }: SessionDetailP
             </p>
             <p>
               <strong>Posture Accuracy:</strong>{' '}
-              <span className="font-mono text-[#202824]">
+              <span className="font-mono text-[#10271D]">
                 {session.overallFormScore !== null ? `${session.overallFormScore}%` : 'N/A'}
               </span>{' '}
               · <strong>Coverage:</strong>{' '}
-              <span className="font-mono text-[#202824]">
+              <span className="font-mono text-[#10271D]">
                 {session.trackingCoveragePct !== null ? `${session.trackingCoveragePct}%` : 'N/A'}
               </span>
             </p>

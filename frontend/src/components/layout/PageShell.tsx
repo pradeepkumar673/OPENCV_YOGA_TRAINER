@@ -36,12 +36,12 @@ export function PageShell({
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F8F5] text-[#202824]">
+    <div className="flex min-h-screen flex-col bg-[#10271D] text-[#FAF7EF]">
       <Navbar language={language} onToggleLanguage={onToggleLanguage} />
       {!isOnline && (
         <div
           role="status"
-          className="border-b border-[#E9B45B] bg-[#FBF1DE] px-4 py-2 text-center text-xs font-medium text-[#5C4011]"
+          className="border-b border-[#B9A16A] bg-[#F7EEDB] px-4 py-2 text-center text-xs font-medium text-[#4C3B16]"
         >
           <span className="inline-flex items-center gap-2">
             <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />

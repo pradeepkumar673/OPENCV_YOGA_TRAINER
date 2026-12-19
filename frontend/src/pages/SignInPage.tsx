@@ -8,6 +8,7 @@ import { getSupabaseBrowserClient } from '../lib/supabase';
 import { useAuthStore } from '../store/useAuthStore';
 import { type UiLanguage } from '../theme/yogaCopy';
 import { Alert, Button, Dialog, Input, PasswordInput, Tabs } from '../components/ui';
+import { TreeBranchDivider } from '../components/editorial/TreeBranchDivider';
 
 const SignInSchema = z.object({
   email: z.string().trim().email('Enter a valid email address.'),
@@ -110,63 +111,70 @@ export function SignInPage({
   }
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-[#F7F8F5] text-[#202824] lg:grid-cols-12">
-      {/* Left Studio Image Column */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#151D19] p-10 text-[#F7F8F5] lg:col-span-5 lg:flex xl:col-span-6">
+    <div className="grid min-h-screen grid-cols-1 bg-[#F3EBD8] text-[#242923] lg:grid-cols-12">
+      {/* Left Deep Forest Editorial Column */}
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#10271D] p-10 text-[#FAF7EF] lg:col-span-5 lg:flex xl:col-span-6">
         <img
-          src="/images/auth_calm_yoga.jpg"
-          alt="Calm sunlit yoga studio space"
-          className="absolute inset-0 h-full w-full object-cover opacity-55"
+          src="/images/forest-hero-canopy.jpg"
+          alt="Sunlit forest sanctuary canopy"
+          className="absolute inset-0 h-full w-full object-cover opacity-45"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#151D19] via-[#151D19]/40 to-transparent"
+          className="absolute inset-0 bg-gradient-to-t from-[#10271D] via-[#10271D]/55 to-[#10271D]/75"
         />
 
-        <Link to="/" className="relative z-10 inline-flex w-fit items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#315C47] text-white">
+        <Link to="/" className="relative z-10 inline-flex w-fit items-center gap-3">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#B9A16A]/60 bg-[#183629] text-[#B9A16A]">
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              accessibility_new
+              eco
             </span>
           </span>
-          <span className="font-title text-base font-semibold">SanaMotion AI</span>
+          <span className="font-editorial text-xl font-semibold tracking-wider uppercase">
+            SanaMotion
+          </span>
         </Link>
 
-        <div className="relative z-10 max-w-md space-y-2.5">
-          <h2 className="font-headline text-2xl leading-snug font-semibold">
+        <div className="relative z-10 max-w-md space-y-3 pb-16">
+          <p className="text-[11px] font-semibold tracking-[0.22em] text-[#B9A16A] uppercase">
+            PRIVATE SANCTUARY ACCESS
+          </p>
+          <h2 className="font-editorial text-4xl leading-[1.08] font-semibold">
             Evidence-informed yoga therapy, guided privately in your space.
           </h2>
-          <p className="text-sm leading-relaxed text-[#F7F8F5]/80">
+          <p className="text-sm leading-relaxed text-[#FAF7EF]/80">
             All computer-vision skeletal tracking executes locally in your browser. Zero video
             frames leave your device.
           </p>
         </div>
+
+        <TreeBranchDivider position="left" variant="bough" placement="bottom-boundary" />
       </aside>
 
-      {/* Right Authentication Form Column */}
+      {/* Right Warm Cream Authentication Column */}
       <main
         id="main-content"
         className="flex items-center justify-center p-6 sm:p-10 lg:col-span-7 xl:col-span-6"
       >
         <div className="flex w-full max-w-md flex-col gap-6">
           <div className="flex items-center justify-between">
-            <Link to="/" className="inline-flex items-center gap-2 lg:hidden">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#315C47] text-white">
+            <Link to="/" className="inline-flex items-center gap-2.5 lg:hidden">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#B9A16A]/60 bg-[#10271D] text-[#B9A16A]">
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  accessibility_new
+                  eco
                 </span>
               </span>
-              <span className="font-title text-base font-semibold text-[#202824]">
-                SanaMotion AI
+              <span className="font-editorial text-xl font-semibold tracking-wider text-[#10271D] uppercase">
+                SanaMotion
               </span>
             </Link>
 
             <button
               type="button"
               onClick={onToggleLanguage}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#202824] transition hover:bg-[#EFEFEB]"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-[#242923]/15 bg-[#FAF7EF] px-3 py-1.5 text-xs font-medium text-[#242923] transition hover:border-[#183629]"
             >
-              <Languages className="h-3.5 w-3.5 text-[#315C47]" aria-hidden="true" />
+              <Languages className="h-3.5 w-3.5 text-[#183629]" aria-hidden="true" />
               <span>{language === 'en' ? 'EN / தமிழ்' : 'தமிழ் / EN'}</span>
             </button>
           </div>
@@ -197,27 +205,30 @@ export function SignInPage({
           )}
 
           {status === 'authenticated' && user ? (
-            <div className="space-y-5 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 sm:p-8">
+            <div className="space-y-5 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6 sm:p-8">
               <div>
-                <h1 className="font-headline text-2xl font-semibold text-[#202824]">
+                <p className="text-[11px] font-semibold tracking-[0.2em] text-[#556348] uppercase">
+                  ACTIVE SESSION
+                </p>
+                <h1 className="font-editorial mt-1 text-3xl font-semibold text-[#10271D]">
                   Signed in to SanaMotion AI
                 </h1>
-                <p className="mt-1 text-sm text-[#58605B]">
+                <p className="mt-1 text-sm text-[#242923]/75">
                   Active account:{' '}
-                  <strong className="text-[#202824]">{user.email ?? user.id}</strong>
+                  <strong className="text-[#10271D]">{user.email ?? user.id}</strong>
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-3">
                 <Link
                   to="/dashboard"
-                  className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#315C47] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#1B382A]"
+                  className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#183629] px-5 py-2 text-xs font-semibold tracking-wider text-[#FAF7EF] uppercase transition hover:bg-[#10271D]"
                 >
                   Open Dashboard
                 </Link>
                 <Link
                   to="/onboarding"
-                  className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#202824] transition hover:bg-[#EFEFEB]"
+                  className="inline-flex min-h-10 items-center justify-center rounded-md border border-[#242923]/20 bg-[#F3EBD8] px-5 py-2 text-xs font-semibold tracking-wider text-[#242923] uppercase transition hover:border-[#183629]"
                 >
                   Review Assessment
                 </Link>
@@ -226,7 +237,7 @@ export function SignInPage({
                 </Button>
               </div>
 
-              <div className="border-t border-[#DCE5DE] pt-4">
+              <div className="border-t border-[#242923]/10 pt-4">
                 <Button
                   variant="destructive"
                   size="sm"
@@ -238,12 +249,15 @@ export function SignInPage({
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 sm:p-8">
-              <div className="mb-5">
-                <h1 className="font-headline text-2xl font-semibold text-[#202824]">
+            <div className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6 sm:p-8">
+              <div className="mb-6">
+                <p className="text-[11px] font-semibold tracking-[0.2em] text-[#556348] uppercase">
+                  SANCTUARY ENTRY
+                </p>
+                <h1 className="font-editorial mt-1 text-3xl font-semibold text-[#10271D]">
                   Welcome to SanaMotion AI
                 </h1>
-                <p className="mt-1 text-sm text-[#58605B]">
+                <p className="mt-1 text-sm text-[#242923]/75">
                   Sign in or create an account to save health assessments and session trends
                   securely.
                 </p>
@@ -264,7 +278,7 @@ export function SignInPage({
                           label="Email Address"
                           type="email"
                           autoComplete="email"
-                          placeholder="maya.lin@example.org"
+                          placeholder="maya.demo@sanamotion.ai"
                           error={signInForm.formState.errors.email?.message}
                           {...signInForm.register('email')}
                         />
@@ -324,7 +338,7 @@ export function SignInPage({
                         noValidate
                         className="space-y-4"
                       >
-                        <p className="text-sm text-[#58605B]">
+                        <p className="text-sm text-[#242923]/75">
                           Enter your registered email address and we will send password reset
                           instructions.
                         </p>
@@ -357,7 +371,7 @@ export function SignInPage({
             </div>
           )}
 
-          <p className="text-center text-xs text-[#58605B]">
+          <p className="text-center text-xs text-[#242923]/70">
             Your health intake details are private and encrypted per authenticated account.
           </p>
         </div>

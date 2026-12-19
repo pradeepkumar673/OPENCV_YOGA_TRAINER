@@ -200,14 +200,14 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
       maxWidthClass="max-w-4xl"
     >
       {/* Account & Language */}
-      <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
-        <h2 className="font-title text-base font-semibold text-[#202824]">
+      <section className="space-y-4 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
+        <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
           Account &amp; Language
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <p className="mb-1.5 text-xs font-medium text-[#202824]">Account Email</p>
-            <div className="rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] px-3.5 py-2.5 text-sm text-[#202824]">
+            <p className="mb-1.5 text-xs font-medium text-[#10271D]">Account Email</p>
+            <div className="rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/65 px-3.5 py-2.5 text-sm text-[#10271D]">
               {authUser?.email || 'Guest Preview Mode'}
             </div>
           </div>
@@ -224,13 +224,13 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
       </section>
 
       {/* Voice Audio Guidance */}
-      <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
+      <section className="space-y-4 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-title text-base font-semibold text-[#202824]">
+            <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
               Voice Guidance &amp; Audio Controls
             </h2>
-            <p className="text-xs text-[#58605B]">
+            <p className="text-xs text-[#242923]/75">
               Single-cue posture coaching in English or தமிழ் with on-screen captions always on.
             </p>
           </div>
@@ -242,7 +242,7 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#58605B]">Audio Playback</span>
+              <span className="text-xs font-medium text-[#242923]/75">Audio Playback</span>
               <Button variant="outline" size="sm" onClick={() => setMuted(!muted)}>
                 {muted ? (
                   <>
@@ -257,9 +257,9 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-xs text-[#58605B]">
+              <div className="flex items-center justify-between text-xs text-[#242923]/75">
                 <label htmlFor="settings-volume">Voice Volume</label>
-                <span className="font-mono font-semibold text-[#202824]">
+                <span className="font-mono font-semibold text-[#10271D]">
                   {Math.round(volume * 100)}%
                 </span>
               </div>
@@ -271,7 +271,7 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
                 step={0.05}
                 value={volume}
                 onChange={(e) => setVolume(Number(e.target.value))}
-                className="mt-1.5 w-full cursor-pointer accent-[#315C47]"
+                className="mt-1.5 w-full cursor-pointer accent-[#183629]"
               />
             </div>
           </div>
@@ -283,7 +283,7 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
               onChange={setSelectedVoiceURI}
               options={voiceOptions}
             />
-            <div className="rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3 text-xs text-[#58605B]">
+            <div className="rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/65 p-3 text-xs text-[#242923]/75">
               <p>
                 <strong>English:</strong>{' '}
                 {englishVoice ? `${englishVoice.name} (${englishVoice.lang})` : 'Browser default'}
@@ -298,7 +298,7 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2.5 border-t border-[#DCE5DE] pt-4">
+        <div className="flex flex-wrap gap-2.5 border-t border-[#242923]/12 pt-4">
           <Button variant="primary" size="sm" onClick={() => runVoiceTest('en')}>
             Test English Voice
           </Button>
@@ -306,7 +306,7 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
             Test Tamil Voice (தமிழ்)
           </Button>
           {!speechSupported && (
-            <span className="self-center text-xs text-[#58605B]">
+            <span className="self-center text-xs text-[#242923]/75">
               Web Speech API unavailable here; visual captions remain active.
             </span>
           )}
@@ -324,21 +324,21 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
                 : testResult.captionEn}
             </strong>
             {testResult.captionTa && (
-              <span className="font-tamil ml-2 text-[#58605B]">({testResult.captionTa})</span>
+              <span className="font-tamil ml-2 text-[#242923]/75">({testResult.captionTa})</span>
             )}
           </Alert>
         )}
       </section>
 
       {/* Camera & Privacy Center */}
-      <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
+      <section className="space-y-4 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-title flex items-center gap-2 text-base font-semibold text-[#202824]">
-              <ShieldCheck className="h-4 w-4 text-[#315C47]" aria-hidden="true" />
+            <h2 className="font-title flex items-center gap-2 text-base font-semibold text-[#10271D]">
+              <ShieldCheck className="h-4 w-4 text-[#183629]" aria-hidden="true" />
               Session, Camera &amp; Privacy Controls
             </h2>
-            <p className="text-xs text-[#58605B]">
+            <p className="text-xs text-[#242923]/75">
               Webcam frames stay strictly on-device. Manage consents and personal exports below.
             </p>
           </div>
@@ -351,33 +351,33 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
         {privacySummary && privacySummary.counts ? (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3 text-xs">
-                <span className="block text-[#58605B]">Sessions Saved</span>
-                <strong className="font-mono mt-1 block text-base text-[#202824]">
+              <div className="rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/65 p-3 text-xs">
+                <span className="block text-[#242923]/75">Sessions Saved</span>
+                <strong className="font-mono mt-1 block text-base text-[#10271D]">
                   {privacySummary.counts.sessions}
                 </strong>
               </div>
-              <div className="rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3 text-xs">
-                <span className="block text-[#58605B]">Pain Logs</span>
-                <strong className="font-mono mt-1 block text-base text-[#202824]">
+              <div className="rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/65 p-3 text-xs">
+                <span className="block text-[#242923]/75">Pain Logs</span>
+                <strong className="font-mono mt-1 block text-base text-[#10271D]">
                   {privacySummary.counts.painLogs}
                 </strong>
               </div>
-              <div className="rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3 text-xs">
-                <span className="block text-[#58605B]">PDF Reports</span>
-                <strong className="font-mono mt-1 block text-base text-[#202824]">
+              <div className="rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/65 p-3 text-xs">
+                <span className="block text-[#242923]/75">PDF Reports</span>
+                <strong className="font-mono mt-1 block text-base text-[#10271D]">
                   {privacySummary.counts.reports}
                 </strong>
               </div>
-              <div className="rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3 text-xs">
-                <span className="block text-[#58605B]">Language</span>
-                <strong className="font-mono mt-1 block text-base text-[#202824]">
+              <div className="rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/65 p-3 text-xs">
+                <span className="block text-[#242923]/75">Language</span>
+                <strong className="font-mono mt-1 block text-base text-[#10271D]">
                   {(privacySummary.profile?.preferredLanguage ?? 'en').toUpperCase()}
                 </strong>
               </div>
             </div>
 
-            <div className="divide-y divide-[#DCE5DE] border-t border-[#DCE5DE]">
+            <div className="divide-y divide-[#DCE5DE] border-t border-[#242923]/12">
               {(['camera', 'data_processing', 'clinician_clearance_ack'] as const).map((ctype) => {
                 const record = (privacySummary.consents ?? []).find((c) => c.consentType === ctype);
                 const isGranted = Boolean(record?.granted && !record?.revokedAt);
@@ -387,8 +387,8 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
                     className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs"
                   >
                     <div>
-                      <span className="font-medium text-[#202824]">{CONSENT_LABELS[ctype]}</span>
-                      <span className="block text-[#58605B]">
+                      <span className="font-medium text-[#10271D]">{CONSENT_LABELS[ctype]}</span>
+                      <span className="block text-[#242923]/75">
                         Version {record?.consentVersion ?? '1.0.0'} •{' '}
                         {isGranted ? 'Granted' : 'Revoked / Not Granted'}
                       </span>
@@ -407,7 +407,7 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
             </div>
           </div>
         ) : (
-          <p className="text-xs text-[#58605B]">
+          <p className="text-xs text-[#242923]/75">
             Sign in to view stored consent versions, export your JSON archive, or manage account
             deletion.
           </p>
@@ -415,8 +415,8 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
       </section>
 
       {/* Data Management & Destructive Actions */}
-      <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
-        <h2 className="font-title text-base font-semibold text-[#202824]">Data Management</h2>
+      <section className="space-y-4 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
+        <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">Data Management</h2>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2.5">
             <Button
@@ -459,7 +459,7 @@ export function SettingsPage({ language, onToggleLanguage }: SettingsPageProps) 
         onConfirm={() => void handleDeleteAccount()}
         onClose={() => setDeleteDialogOpen(false)}
       >
-        <div className="flex items-start gap-2 rounded-lg border border-[#D96B65] bg-[#FAE5E3] p-3 text-xs text-[#63221F]">
+        <div className="flex items-start gap-2 rounded-lg border border-[#C96D61] bg-[#F9EAE8] p-3 text-xs text-[#6E2A22]">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             All stored records for this account will be deleted. Export your JSON archive first if

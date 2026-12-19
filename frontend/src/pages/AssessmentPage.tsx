@@ -240,7 +240,7 @@ export function AssessmentPage({
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           noValidate
-          className="space-y-6 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 sm:p-8"
+          className="space-y-6 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6 sm:p-8"
         >
           {/* 1. Primary Goal & Pain Rating */}
           <div className="grid gap-6 md:grid-cols-2">
@@ -522,8 +522,8 @@ export function AssessmentPage({
         aria-live="polite"
         className={`rounded-xl border p-6 ${
           displayedEvaluation.eligibleForPlanning
-            ? 'border-[#65A47B] bg-[#E3F0E7] text-[#234730]'
-            : 'border-[#D96B65] bg-[#FAE5E3] text-[#63221F]'
+            ? 'border-[#8A9C79] bg-[#E6ECE0] text-[#10271D]'
+            : 'border-[#C96D61] bg-[#F9EAE8] text-[#6E2A22]'
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">

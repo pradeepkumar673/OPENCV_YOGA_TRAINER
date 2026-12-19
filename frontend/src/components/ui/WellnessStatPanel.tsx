@@ -13,10 +13,10 @@ export interface WellnessStatPanelProps {
 }
 
 const TONE_ACCENTS = {
-  forest: 'text-[#315C47]',
-  gold: 'text-[#5C4011]',
-  blossom: 'text-[#234730]',
-  vermilion: 'text-[#63221F]',
+  forest: 'text-[#183629]',
+  gold: 'text-[#8C6D2B]',
+  blossom: 'text-[#556348]',
+  vermilion: 'text-[#C96D61]',
 };
 
 export function WellnessStatPanel({
@@ -29,16 +29,18 @@ export function WellnessStatPanel({
   className = '',
 }: WellnessStatPanelProps) {
   return (
-    <div className={cn('rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5', className)}>
+    <div className={cn('rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5', className)}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-[#58605B]">{label}</span>
+        <span className="text-[11px] font-semibold tracking-wider text-[#242923]/70 uppercase">
+          {label}
+        </span>
         {Icon && <Icon className={cn('h-4 w-4', TONE_ACCENTS[tone])} aria-hidden="true" />}
       </div>
       <p className={cn('font-mono mt-1.5 text-2xl font-semibold tabular-nums', TONE_ACCENTS[tone])}>
         {value}
       </p>
-      {subtext && <p className="mt-1 text-xs text-[#58605B]">{subtext}</p>}
-      {footer && <div className="mt-3 border-t border-[#DCE5DE] pt-2.5">{footer}</div>}
+      {subtext && <p className="mt-1 text-xs text-[#242923]/70">{subtext}</p>}
+      {footer && <div className="mt-3 border-t border-[#242923]/10 pt-2.5">{footer}</div>}
     </div>
   );
 }

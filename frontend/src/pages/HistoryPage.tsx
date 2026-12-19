@@ -339,24 +339,24 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
         <>
           {/* Adaptive Progression Card */}
           {progressState && (
-            <section className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
+            <section className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Flame className="h-4 w-4 text-[#315C47]" aria-hidden="true" />
-                    <h2 className="font-title text-base font-semibold text-[#202824]">
+                    <Flame className="h-4 w-4 text-[#183629]" aria-hidden="true" />
+                    <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
                       Adaptive Difficulty &amp; Streak Summary
                     </h2>
                     <Badge variant="moss">Tier: {progressState.currentDifficultyTier}</Badge>
                     <Badge variant="stone">Rule v{PROGRESSION_RULE_VERSION}</Badge>
                   </div>
-                  <p className="mt-1.5 text-xs text-[#58605B]">
+                  <p className="mt-1.5 text-xs text-[#242923]/75">
                     Current Streak:{' '}
-                    <strong className="font-mono text-[#202824]">
+                    <strong className="font-mono text-[#10271D]">
                       {progressState.currentStreakDays} day(s)
                     </strong>{' '}
                     • Longest:{' '}
-                    <strong className="font-mono text-[#202824]">
+                    <strong className="font-mono text-[#10271D]">
                       {progressState.longestStreakDays} day(s)
                     </strong>
                     {progressState.lastAdjustmentReason &&
@@ -388,7 +388,7 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
           )}
 
           {/* Session Filters */}
-          <section className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
+          <section className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
             <div className="grid gap-4 sm:grid-cols-4">
               <Select
                 label="Session Status"
@@ -431,9 +431,9 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
           </section>
 
           {/* Session List */}
-          <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
+          <section className="space-y-4 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
             <div className="flex items-center justify-between">
-              <h2 className="font-title text-base font-semibold text-[#202824]">
+              <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
                 Completed &amp; Logged Sessions ({sessions.length})
               </h2>
             </div>
@@ -455,17 +455,17 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge variant={meta.variant}>{meta.label}</Badge>
-                          <span className="font-medium text-[#202824]">
+                          <span className="font-medium text-[#10271D]">
                             {new Date(s.startedAt).toLocaleString()}
                           </span>
                           {s.safetyEvents.length > 0 && (
-                            <span className="inline-flex items-center gap-1 text-[#63221F]">
+                            <span className="inline-flex items-center gap-1 text-[#6E2A22]">
                               <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
                               {s.safetyEvents.length} safety event(s)
                             </span>
                           )}
                         </div>
-                        <p className="font-mono text-[#58605B]">
+                        <p className="font-mono text-[#242923]/75">
                           Valid hold: {s.totalValidHoldSeconds}s / Wall clock:{' '}
                           {s.totalWallClockSeconds}s • Poses: {s.completedPoseCount}/
                           {s.plannedPoseCount} • Form:{' '}
@@ -486,7 +486,7 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
                           onClick={() => setDeleteTargetSessionId(s.id)}
                           aria-label={`Delete session from ${new Date(s.startedAt).toLocaleDateString()}`}
                         >
-                          <Trash2 className="h-3.5 w-3.5 text-[#D96B65]" aria-hidden="true" />
+                          <Trash2 className="h-3.5 w-3.5 text-[#C96D61]" aria-hidden="true" />
                         </Button>
                       </div>
                     </li>
@@ -498,8 +498,8 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
 
           {/* Pain Check-In Logger & List */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <section className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 lg:col-span-5">
-              <h2 className="font-title text-base font-semibold text-[#202824]">
+            <section className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6 lg:col-span-5">
+              <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
                 Log Body Check-In / Pain Rating
               </h2>
               <form onSubmit={handleCreatePainLog} className="mt-4 space-y-4">
@@ -518,10 +518,10 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
 
                 <div>
                   <div className="flex items-center justify-between text-xs">
-                    <label htmlFor="new-pain-slider" className="font-medium text-[#202824]">
+                    <label htmlFor="new-pain-slider" className="font-medium text-[#10271D]">
                       Pain / Discomfort (0–10)
                     </label>
-                    <span className="font-mono font-semibold text-[#315C47] tabular-nums">
+                    <span className="font-mono font-semibold text-[#183629] tabular-nums">
                       {newPainRating} / 10
                     </span>
                   </div>
@@ -532,7 +532,7 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
                     max={10}
                     value={newPainRating}
                     onChange={(e) => setNewPainRating(Number(e.target.value))}
-                    className="mt-2 w-full cursor-pointer accent-[#315C47]"
+                    className="mt-2 w-full cursor-pointer accent-[#183629]"
                   />
                 </div>
 
@@ -556,13 +556,13 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
               </form>
             </section>
 
-            <section className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 lg:col-span-7">
-              <h2 className="font-title text-base font-semibold text-[#202824]">
+            <section className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6 lg:col-span-7">
+              <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
                 Pain Check-In Log ({painLogs.length})
               </h2>
 
               {painLogs.length === 0 ? (
-                <p className="mt-4 text-xs text-[#58605B]">
+                <p className="mt-4 text-xs text-[#242923]/75">
                   No self-reported pain check-ins recorded yet.
                 </p>
               ) : (
@@ -570,7 +570,7 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
                   {painLogs.map((log) => (
                     <li key={log.id} className="py-3 text-xs">
                       {editingPainId === log.id ? (
-                        <div className="space-y-3 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3">
+                        <div className="space-y-3 rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/65 p-3">
                           <div className="grid gap-3 sm:grid-cols-3">
                             <Input
                               label="Rating (0–10)"
@@ -616,15 +616,15 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
                               <Badge variant={log.painRating >= 7 ? 'vermilion' : 'stone'}>
                                 {log.painRating}/10
                               </Badge>
-                              <span className="font-medium text-[#202824] capitalize">
+                              <span className="font-medium text-[#10271D] capitalize">
                                 {log.timing.replace('_', ' ')}
                               </span>
                               {log.bodyArea && (
-                                <span className="text-[#58605B]">• {log.bodyArea}</span>
+                                <span className="text-[#242923]/75">• {log.bodyArea}</span>
                               )}
                             </div>
-                            {log.notes && <p className="mt-1 text-[#58605B]">{log.notes}</p>}
-                            <p className="mt-0.5 text-[11px] text-[#58605B]">
+                            {log.notes && <p className="mt-1 text-[#242923]/75">{log.notes}</p>}
+                            <p className="mt-0.5 text-[11px] text-[#242923]/75">
                               {new Date(log.loggedAt).toLocaleString()}
                             </p>
                           </div>
@@ -644,7 +644,7 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
                               onClick={() => void handleDeletePainLog(log.id)}
                               aria-label="Delete pain log"
                             >
-                              <Trash2 className="h-3.5 w-3.5 text-[#D96B65]" aria-hidden="true" />
+                              <Trash2 className="h-3.5 w-3.5 text-[#C96D61]" aria-hidden="true" />
                             </Button>
                           </div>
                         </div>

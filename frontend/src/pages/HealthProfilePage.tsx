@@ -138,7 +138,7 @@ export function HealthProfilePage({
       }
     >
       {/* Plan Impact Notice */}
-      <div className="flex items-start gap-3 rounded-xl border border-[#E9B45B] bg-[#FBF1DE] p-4 text-sm text-[#5C4011]">
+      <div className="flex items-start gap-3 rounded-xl border border-[#B9A16A] bg-[#F7EEDB] p-4 text-sm text-[#4C3B16]">
         <Info className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
         <p>
           Changes to your reported health conditions, pain level, or safety screening responses may
@@ -160,8 +160,8 @@ export function HealthProfilePage({
       ) : (
         <>
           {/* Personal Information */}
-          <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
-            <h2 className="font-title text-base font-semibold text-[#202824]">
+          <section className="space-y-4 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
+            <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
               Personal Information
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -199,8 +199,10 @@ export function HealthProfilePage({
 
           {/* Wellness Goals & Reported Conditions */}
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <section className="space-y-3 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
-              <h2 className="font-title text-base font-semibold text-[#202824]">Wellness Goals</h2>
+            <section className="space-y-3 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
+              <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
+                Wellness Goals
+              </h2>
               <div className="flex flex-wrap gap-2">
                 <Badge variant="forest">
                   {intake?.primaryGoal ? intake.primaryGoal.replace(/_/g, ' ') : 'Mobility Comfort'}
@@ -209,23 +211,23 @@ export function HealthProfilePage({
               </div>
               <Link
                 to="/assessment"
-                className="inline-block text-xs font-medium text-[#315C47] hover:underline"
+                className="inline-block text-xs font-medium text-[#183629] hover:underline"
               >
                 Update wellness goals in assessment →
               </Link>
             </section>
 
-            <section className="space-y-3 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
-              <h2 className="font-title text-base font-semibold text-[#202824]">
+            <section className="space-y-3 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
+              <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
                 Reported Health Conditions
               </h2>
-              <p className="text-sm text-[#58605B]">
+              <p className="text-sm text-[#242923]/75">
                 {intake?.selectedConditions?.length
                   ? intake.selectedConditions.join(', ')
                   : 'No specific conditions selected'}
               </p>
               {intake?.updatedAt && (
-                <p className="text-xs text-[#58605B]">
+                <p className="text-xs text-[#242923]/75">
                   Last updated {new Date(intake.updatedAt).toLocaleDateString()}
                 </p>
               )}
@@ -233,9 +235,9 @@ export function HealthProfilePage({
           </div>
 
           {/* Pain History, Safety Screening & Exercise Restrictions */}
-          <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
+          <section className="space-y-4 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-title text-base font-semibold text-[#202824]">
+              <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
                 Pain History &amp; Safety Screening
               </h2>
               <Link to="/assessment">
@@ -246,17 +248,17 @@ export function HealthProfilePage({
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="rounded-lg border border-[#DCE5DE] bg-[#EFEFEB] p-4">
-                <p className="text-xs font-medium text-[#58605B]">Baseline Pain Level</p>
-                <p className="font-mono mt-1 text-lg font-semibold text-[#202824] tabular-nums">
+              <div className="rounded-lg border border-[#242923]/12 bg-[#F3EBD8] p-4">
+                <p className="text-xs font-medium text-[#242923]/75">Baseline Pain Level</p>
+                <p className="font-mono mt-1 text-lg font-semibold text-[#10271D] tabular-nums">
                   {intake ? `${intake.currentPainRating} / 10` : '0 / 10'}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#DCE5DE] bg-[#EFEFEB] p-4">
-                <p className="text-xs font-medium text-[#58605B]">Safety Screening</p>
+              <div className="rounded-lg border border-[#242923]/12 bg-[#F3EBD8] p-4">
+                <p className="text-xs font-medium text-[#242923]/75">Safety Screening</p>
                 <p
                   className={`mt-1 text-sm font-medium ${
-                    safetyGate?.eligibleForPlanning === false ? 'text-[#63221F]' : 'text-[#234730]'
+                    safetyGate?.eligibleForPlanning === false ? 'text-[#6E2A22]' : 'text-[#234730]'
                   }`}
                 >
                   {safetyGate?.eligibleForPlanning === false
@@ -264,9 +266,9 @@ export function HealthProfilePage({
                     : 'No red-flag symptoms'}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#DCE5DE] bg-[#EFEFEB] p-4">
-                <p className="text-xs font-medium text-[#58605B]">Exercise Restrictions</p>
-                <p className="mt-1 text-sm text-[#202824]">
+              <div className="rounded-lg border border-[#242923]/12 bg-[#F3EBD8] p-4">
+                <p className="text-xs font-medium text-[#242923]/75">Exercise Restrictions</p>
+                <p className="mt-1 text-sm text-[#10271D]">
                   {intake?.movementLimitations?.length
                     ? intake.movementLimitations.map((l) => l.replace(/_/g, ' ')).join(', ')
                     : intake?.limitationNote || 'None reported'}

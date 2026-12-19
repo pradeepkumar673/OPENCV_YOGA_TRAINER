@@ -17,11 +17,19 @@ export interface TabsProps {
   className?: string;
 }
 
-export function Tabs({ tabs, defaultTabId, activeTabId, onTabChange, className = '' }: TabsProps) {
+export function Tabs({
+  tabs,
+  defaultTabId,
+  activeTabId,
+  onTabChange,
+  surface = 'light',
+  className = '',
+}: TabsProps) {
   const baseId = useId();
   const [internalId, setInternalId] = useState(defaultTabId || tabs[0]?.id || '');
   const currentId = activeTabId !== undefined ? activeTabId : internalId;
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const isDark = surface === 'dark';
 
   function selectTab(nextId: string) {
     if (activeTabId === undefined) {
@@ -55,7 +63,10 @@ export function Tabs({ tabs, defaultTabId, activeTabId, onTabChange, className =
       <div
         role="tablist"
         aria-orientation="horizontal"
-        className="inline-flex flex-wrap gap-1 rounded-lg border border-[#DCE5DE] bg-[#EFEFEB] p-1"
+        className={cn(
+          'inline-flex flex-wrap gap-1 rounded-lg border p-1',
+          isDark ? 'border-[#B9A16A]/30 bg-[#10271D]' : 'border-[#242923]/15 bg-[#F3EBD8]'
+        )}
       >
         {tabs.map((tab, index) => {
           const isSelected = tab.id === activeTab?.id;
@@ -74,14 +85,18 @@ export function Tabs({ tabs, defaultTabId, activeTabId, onTabChange, className =
               onClick={() => selectTab(tab.id)}
               onKeyDown={(e) => handleKeyDown(e, index)}
               className={cn(
-                'cursor-pointer rounded-md px-3.5 py-2 text-sm font-medium transition-colors duration-150',
+                'cursor-pointer rounded-md px-4 py-2 text-xs font-semibold tracking-wider uppercase transition-colors duration-150',
                 isSelected
-                  ? 'bg-[#FFFFFF] text-[#202824] shadow-xs'
-                  : 'text-[#58605B] hover:text-[#202824]'
+                  ? isDark
+                    ? 'bg-[#183629] text-[#B9A16A]'
+                    : 'bg-[#183629] text-[#FAF7EF]'
+                  : isDark
+                    ? 'text-[#FAF7EF]/70 hover:text-[#FAF7EF]'
+                    : 'text-[#242923]/75 hover:text-[#10271D]'
               )}
             >
               {tab.tamilLabel && (
-                <span className="font-tamil mr-1.5 text-[11px] font-semibold text-[#315C47]">
+                <span className="font-tamil mr-1.5 text-[11px] font-medium opacity-80">
                   {tab.tamilLabel}
                 </span>
               )}
@@ -97,7 +112,7 @@ export function Tabs({ tabs, defaultTabId, activeTabId, onTabChange, className =
           role="tabpanel"
           aria-labelledby={`${baseId}-tab-${activeTab.id}`}
           tabIndex={0}
-          className="mt-4"
+          className="mt-5"
         >
           {activeTab.content}
         </div>

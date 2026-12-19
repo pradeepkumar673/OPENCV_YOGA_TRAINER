@@ -254,12 +254,12 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
       headerActions={
         <div className="flex items-center gap-2">
           <Badge variant="stone">App v{APP_REPORT_VERSION}</Badge>
-          <div className="inline-flex rounded-lg border border-[#DCE5DE] bg-[#EFEFEB] p-0.5">
+          <div className="inline-flex rounded-lg border border-[#242923]/12 bg-[#F3EBD8] p-0.5">
             <button
               type="button"
               onClick={() => setContentLang('en')}
               className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-                contentLang === 'en' ? 'bg-[#FFFFFF] text-[#202824]' : 'text-[#58605B]'
+                contentLang === 'en' ? 'bg-[#FAF7EF] text-[#10271D]' : 'text-[#242923]/75'
               }`}
             >
               English
@@ -268,7 +268,7 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
               type="button"
               onClick={() => setContentLang('ta')}
               className={`font-tamil rounded-md px-2.5 py-1 text-xs font-medium ${
-                contentLang === 'ta' ? 'bg-[#FFFFFF] text-[#202824]' : 'text-[#58605B]'
+                contentLang === 'ta' ? 'bg-[#FAF7EF] text-[#10271D]' : 'text-[#242923]/75'
               }`}
             >
               தமிழ்
@@ -279,27 +279,27 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
     >
       {/* Top 4 Progress Metrics (ProgressAnalytics.html) */}
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
-          <p className="text-xs font-medium text-[#58605B]">Completed Sessions</p>
-          <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+        <article className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
+          <p className="text-xs font-medium text-[#242923]/75">Completed Sessions</p>
+          <p className="font-mono mt-1.5 text-2xl font-semibold text-[#10271D] tabular-nums">
             {ov ? ov.completedSessionsCount : 0}
           </p>
         </article>
-        <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
-          <p className="text-xs font-medium text-[#58605B]">Valid Hold Time</p>
-          <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+        <article className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
+          <p className="text-xs font-medium text-[#242923]/75">Valid Hold Time</p>
+          <p className="font-mono mt-1.5 text-2xl font-semibold text-[#10271D] tabular-nums">
             {ov ? `${Math.round(ov.totalValidHoldSeconds / 60)} min` : '0 min'}
           </p>
         </article>
-        <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
-          <p className="text-xs font-medium text-[#58605B]">Weekly Consistency</p>
-          <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+        <article className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
+          <p className="text-xs font-medium text-[#242923]/75">Weekly Consistency</p>
+          <p className="font-mono mt-1.5 text-2xl font-semibold text-[#10271D] tabular-nums">
             {ov ? `${ov.weeklyConsistencyPct}%` : '0%'}
           </p>
         </article>
-        <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
-          <p className="text-xs font-medium text-[#58605B]">Average Form Score</p>
-          <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+        <article className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
+          <p className="text-xs font-medium text-[#242923]/75">Average Form Score</p>
+          <p className="font-mono mt-1.5 text-2xl font-semibold text-[#10271D] tabular-nums">
             {ov?.averageValidFormScore !== null && ov?.averageValidFormScore !== undefined
               ? `${ov.averageValidFormScore}%`
               : 'N/A'}
@@ -321,10 +321,10 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* PDF Generator Card */}
-          <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 lg:col-span-6">
+          <section className="space-y-4 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6 lg:col-span-6">
             <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-[#315C47]" aria-hidden="true" />
-              <h2 className="font-title text-base font-semibold text-[#202824]">
+              <FileText className="h-4 w-4 text-[#183629]" aria-hidden="true" />
+              <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
                 Generate One-Page Wellness PDF
               </h2>
             </div>
@@ -352,12 +352,12 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
                 />
               </div>
 
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3 text-xs text-[#202824]">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/65 p-3 text-xs text-[#10271D]">
                 <input
                   type="checkbox"
                   checked={disclaimerAck}
                   onChange={(e) => setDisclaimerAck(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#315C47]"
+                  className="mt-0.5 h-4 w-4 accent-[#183629]"
                 />
                 <span>{copy.nonDiagnosticBannerBody}</span>
               </label>
@@ -392,11 +392,11 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
           </section>
 
           {/* AI Practice Explanation Card */}
-          <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 lg:col-span-6">
+          <section className="space-y-4 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6 lg:col-span-6">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[#315C47]" aria-hidden="true" />
-                <h2 className="font-title text-base font-semibold text-[#202824]">
+                <Sparkles className="h-4 w-4 text-[#183629]" aria-hidden="true" />
+                <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
                   {copy.reportTitle} — AI Summary
                 </h2>
               </div>
@@ -411,13 +411,13 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
               </Button>
             </div>
 
-            <p className="text-xs text-[#58605B]">
+            <p className="text-xs text-[#242923]/75">
               Generates a grounded, non-diagnostic summary strictly from your verified session
               metrics in English or தமிழ்.
             </p>
 
             {explanationResult ? (
-              <div className="space-y-3 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-4 text-xs">
+              <div className="space-y-3 rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/65 p-4 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge variant={explanationResult.isAiGenerated ? 'gold' : 'stone'}>
                     {explanationResult.isAiGenerated
@@ -427,22 +427,22 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
                   <button
                     type="button"
                     onClick={() => setFlagOpen((v) => !v)}
-                    className="inline-flex items-center gap-1 text-[#58605B] hover:text-[#202824]"
+                    className="inline-flex items-center gap-1 text-[#242923]/75 hover:text-[#10271D]"
                   >
                     <Flag className="h-3 w-3" aria-hidden="true" />
                     <span>{copy.flagExplanationLabel}</span>
                   </button>
                 </div>
-                <p className="leading-relaxed text-[#202824]">{explanationResult.explanation}</p>
-                <p className="flex items-center gap-1.5 text-[11px] text-[#58605B]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#315C47]" aria-hidden="true" />
+                <p className="leading-relaxed text-[#10271D]">{explanationResult.explanation}</p>
+                <p className="flex items-center gap-1.5 text-[11px] text-[#242923]/75">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#183629]" aria-hidden="true" />
                   <span>{explanationResult.nonDiagnosticNotice}</span>
                 </p>
 
                 {flagOpen && (
                   <form
                     onSubmit={handleSubmitFlag}
-                    className="space-y-2.5 border-t border-[#DCE5DE] pt-3"
+                    className="space-y-2.5 border-t border-[#242923]/12 pt-3"
                   >
                     <select
                       aria-label="Reason for flagging"
@@ -456,7 +456,7 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
                             | 'other'
                         )
                       }
-                      className="w-full rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] px-3 py-2 text-xs"
+                      className="w-full rounded-lg border border-[#242923]/12 bg-[#FAF7EF] px-3 py-2 text-xs"
                     >
                       <option value="unclear_language">Unclear language</option>
                       <option value="inaccurate_numbers">Inaccurate numbers</option>
@@ -478,7 +478,7 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
                 )}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-[#DCE5DE] p-6 text-center text-xs text-[#58605B]">
+              <div className="rounded-lg border border-dashed border-[#242923]/12 p-6 text-center text-xs text-[#242923]/75">
                 <Languages className="mx-auto mb-2 h-5 w-5 text-[#779B83]" aria-hidden="true" />
                 Click &ldquo;Explain Activity&rdquo; to build a grounded practice summary.
               </div>
@@ -488,8 +488,8 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
       )}
 
       {/* Saved Reports List */}
-      <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
-        <h2 className="font-title text-base font-semibold text-[#202824]">
+      <section className="space-y-4 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
+        <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
           Saved Wellness Reports ({reports.length})
         </h2>
 
@@ -506,10 +506,10 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
                 className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs"
               >
                 <div>
-                  <p className="font-medium text-[#202824]">
+                  <p className="font-medium text-[#10271D]">
                     {rep.periodStart.slice(0, 10)} → {rep.periodEnd.slice(0, 10)} ({rep.reportType})
                   </p>
-                  <p className="text-[#58605B]">
+                  <p className="text-[#242923]/75">
                     Generated {new Date(rep.generatedAt).toLocaleString()}
                   </p>
                 </div>
@@ -530,7 +530,7 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
                     onClick={() => void handleDeleteReport(rep.id)}
                     aria-label="Delete report"
                   >
-                    <Trash2 className="h-3.5 w-3.5 text-[#D96B65]" aria-hidden="true" />
+                    <Trash2 className="h-3.5 w-3.5 text-[#C96D61]" aria-hidden="true" />
                   </Button>
                 </div>
               </li>

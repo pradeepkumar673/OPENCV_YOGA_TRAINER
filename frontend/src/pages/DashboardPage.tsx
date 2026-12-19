@@ -170,23 +170,23 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
         />
       ) : (
         <>
-          {/* Primary Focus Session Hero Card */}
-          <section className="flex flex-col justify-between gap-6 rounded-xl bg-[#315C47] p-6 text-white md:flex-row md:items-center md:p-8">
-            <div className="max-w-xl space-y-2">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-0.5 text-xs font-medium">
-                <span className="h-2 w-2 rounded-full bg-[#65A47B]" aria-hidden="true" />
+          {/* Primary Focus Session Hero Card (Deep Forest with Subtle Branch) */}
+          <section className="relative overflow-hidden rounded-xl border border-[#B9A16A]/35 bg-[#10271D] p-6 text-[#FAF7EF] md:flex md:items-center md:justify-between md:p-8">
+            <div className="relative z-10 max-w-xl space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#B9A16A]/35 bg-[#183629] px-3 py-0.5 text-[11px] font-medium tracking-wider text-[#B9A16A] uppercase">
+                <span className="h-2 w-2 rounded-full bg-[#8A9C79]" aria-hidden="true" />
                 <span>
                   {context?.latestPlan && context.latestPlan.status !== 'blocked'
                     ? "TODAY'S RECOMMENDED SESSION"
                     : 'CLINICAL THERAPY WORKSPACE'}
                 </span>
               </div>
-              <h2 className="font-headline text-2xl font-semibold sm:text-3xl">
+              <h2 className="font-editorial text-3xl font-semibold sm:text-4xl">
                 {context?.latestPlan && context.latestPlan.status !== 'blocked'
                   ? context.latestPlan.title
                   : 'Guided Yoga Therapy & Posture Tracking'}
               </h2>
-              <p className="text-sm text-white/85">
+              <p className="text-sm text-[#FAF7EF]/80">
                 {context?.latestPlan && context.latestPlan.status !== 'blocked'
                   ? `${context.latestPlan.actualDurationMin} min • Planner v${context.latestPlan.plannerVersion} • Real-time 33-landmark posture guidance.`
                   : 'Review your safety intake, customize your 15–20 minute routine, or start a live guided camera session.'}
@@ -194,34 +194,38 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
             </div>
             <Link
               to="/session"
-              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#FFFFFF] px-6 py-3 text-sm font-medium text-[#1B382A] transition hover:bg-[#DCE7DC]"
+              className="relative z-10 mt-4 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-[#B9A16A] px-6 py-3 text-xs font-semibold tracking-wider text-[#10271D] uppercase transition hover:bg-[#cbb37c] md:mt-0"
             >
               <span>Start Today&apos;s Session</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </section>
 
-          {/* 4-Column KPI Row */}
+          {/* 4-Column KPI Row (Warm Ivory Cards) */}
           <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
-              <p className="text-xs font-medium text-[#58605B]">Completed Sessions</p>
-              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+            <article className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
+              <p className="text-[11px] font-semibold tracking-wider text-[#242923]/70 uppercase">
+                Completed Sessions
+              </p>
+              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#10271D] tabular-nums">
                 {overview.completedSessionsCount}
               </p>
-              <p className="mt-1 text-xs text-[#234730]">
+              <p className="mt-1 text-xs text-[#556348]">
                 {overview.totalSessionsCount} total • {overview.safetyStoppedSessionCount} safety
                 stopped
               </p>
             </article>
 
-            <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
-              <p className="text-xs font-medium text-[#58605B]">Average Form Score</p>
-              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+            <article className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
+              <p className="text-[11px] font-semibold tracking-wider text-[#242923]/70 uppercase">
+                Average Form Score
+              </p>
+              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#10271D] tabular-nums">
                 {overview.averageValidFormScore !== null
                   ? `${overview.averageValidFormScore}%`
                   : 'N/A'}
               </p>
-              <p className="mt-1 text-xs text-[#58605B]">
+              <p className="mt-1 text-xs text-[#242923]/70">
                 n = {overview.formScoreSampleCount} form samples •{' '}
                 {overview.averageTrackingCoveragePct !== null
                   ? `${overview.averageTrackingCoveragePct}% coverage`
@@ -229,22 +233,26 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
               </p>
             </article>
 
-            <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
-              <p className="text-xs font-medium text-[#58605B]">Practice Time</p>
-              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+            <article className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
+              <p className="text-[11px] font-semibold tracking-wider text-[#242923]/70 uppercase">
+                Practice Time
+              </p>
+              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#10271D] tabular-nums">
                 {formatDuration(overview.totalValidHoldSeconds)}
               </p>
-              <p className="mt-1 text-xs text-[#58605B]">
+              <p className="mt-1 text-xs text-[#242923]/70">
                 Out of {formatDuration(overview.totalPracticeWallClockSeconds)} wall-clock
               </p>
             </article>
 
-            <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
-              <p className="text-xs font-medium text-[#58605B]">Practice Streak</p>
-              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+            <article className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
+              <p className="text-[11px] font-semibold tracking-wider text-[#242923]/70 uppercase">
+                Practice Streak
+              </p>
+              <p className="font-mono mt-1.5 text-2xl font-semibold text-[#10271D] tabular-nums">
                 {overview.currentStreakDays} / {overview.longestStreakDays}d
               </p>
-              <p className="mt-1 text-xs text-[#58605B]">
+              <p className="mt-1 text-xs text-[#242923]/70">
                 {overview.weeklyConsistencyPct}% weekly ({overview.activeDaysLast7}/7 days)
               </p>
             </article>
@@ -252,11 +260,11 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
 
           {/* Health Context & Safety Gate Banner */}
           {context && (
-            <section className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
+            <section className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h2 className="font-title text-lg font-semibold text-[#202824]">
+                    <h2 className="font-title text-lg font-semibold text-[#10271D]">
                       Health Context &amp; Safety Gate
                     </h2>
                     <Badge
@@ -271,13 +279,13 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
                       Gate: {context.safetyGateStatus}
                     </Badge>
                   </div>
-                  <p className="mt-1.5 text-xs text-[#58605B]">
+                  <p className="mt-1.5 text-xs text-[#242923]/75">
                     Primary Goal:{' '}
-                    <strong className="text-[#202824]">
+                    <strong className="text-[#10271D]">
                       {context.primaryGoal ?? 'Not set yet'}
                     </strong>{' '}
                     • Baseline Intake Pain:{' '}
-                    <strong className="font-mono text-[#202824]">
+                    <strong className="font-mono text-[#10271D]">
                       {context.currentPainRating !== null
                         ? `${context.currentPainRating}/10`
                         : 'N/A'}
@@ -286,7 +294,7 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
                       <>
                         {' '}
                         • Active Focus:{' '}
-                        <strong className="text-[#202824]">
+                        <strong className="text-[#10271D]">
                           {context.selectedConditions.join(', ')}
                         </strong>
                       </>
@@ -326,8 +334,8 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
                 </div>
               )}
 
-              <p className="mt-4 flex items-center gap-1.5 text-xs text-[#58605B]">
-                <ShieldCheck className="h-4 w-4 text-[#315C47]" aria-hidden="true" />
+              <p className="mt-4 flex items-center gap-1.5 text-xs text-[#242923]/75">
+                <ShieldCheck className="h-4 w-4 text-[#183629]" aria-hidden="true" />
                 <span>
                   Privacy Reminder: Analytics and trends are computed strictly from your own account
                   records; no cross-user data is shared, and trends do not imply diagnosis.
@@ -341,14 +349,14 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
             {/* Pain Trend */}
             <section
               aria-label="User-Entered Pain Trend"
-              className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6"
+              className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-title text-base font-semibold text-[#202824]">
+                  <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
                     Self-Reported Pain Trend (0–10)
                   </h2>
-                  <p className="text-xs text-[#58605B]">{analytics.definitions.painTrend}</p>
+                  <p className="text-xs text-[#242923]/75">{analytics.definitions.painTrend}</p>
                 </div>
                 <Button
                   variant="outline"
@@ -417,7 +425,7 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#DCE5DE] text-[#58605B]">
+                      <tr className="border-b border-[#242923]/12 text-[#242923]/75">
                         <th className="py-2 pr-3">Date ({analytics.timezoneUsed})</th>
                         <th className="py-2 pr-3">Pre-Session</th>
                         <th className="py-2 pr-3">Post-Session</th>
@@ -426,7 +434,7 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
                     </thead>
                     <tbody>
                       {analytics.painTrend.map((pt) => (
-                        <tr key={pt.dateKey} className="border-b border-[#DCE5DE]/60">
+                        <tr key={pt.dateKey} className="border-b border-[#242923]/12/60">
                           <td className="py-2 pr-3 font-medium">{pt.dateKey}</td>
                           <td className="font-mono py-2 pr-3">
                             {pt.prePainRating !== null
@@ -454,14 +462,14 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
             {/* Form & Coverage Trend */}
             <section
               aria-label="Form Score and Coverage Trend"
-              className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6"
+              className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-title text-base font-semibold text-[#202824]">
+                  <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
                     Form Consistency &amp; Coverage Trend
                   </h2>
-                  <p className="text-xs text-[#58605B]">
+                  <p className="text-xs text-[#242923]/75">
                     {analytics.definitions.formTrendMissingData} (n ={' '}
                     {overview.formScoreSampleCount} samples)
                   </p>
@@ -524,7 +532,7 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#DCE5DE] text-[#58605B]">
+                      <tr className="border-b border-[#242923]/12 text-[#242923]/75">
                         <th className="py-2 pr-3">Session Date</th>
                         <th className="py-2 pr-3">Status</th>
                         <th className="py-2 pr-3">Form %</th>
@@ -534,7 +542,7 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
                     </thead>
                     <tbody>
                       {analytics.formTrend.map((pt) => (
-                        <tr key={pt.sessionId} className="border-b border-[#DCE5DE]/60">
+                        <tr key={pt.sessionId} className="border-b border-[#242923]/12/60">
                           <td className="py-2 pr-3 font-medium">{pt.label}</td>
                           <td className="py-2 pr-3">{pt.status}</td>
                           <td className="font-mono py-2 pr-3">
@@ -559,18 +567,18 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
 
           {/* Bottom Split: Recent Sessions + Safety Reminder */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <section className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 lg:col-span-8">
+            <section className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6 lg:col-span-8">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-title text-base font-semibold text-[#202824]">
+                <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
                   Recent Sessions
                 </h2>
-                <Link to="/history" className="text-xs font-medium text-[#315C47] hover:underline">
+                <Link to="/history" className="text-xs font-medium text-[#183629] hover:underline">
                   View all history →
                 </Link>
               </div>
 
               {analytics.recentActivity.length === 0 ? (
-                <p className="mt-4 text-xs text-[#58605B]">
+                <p className="mt-4 text-xs text-[#242923]/75">
                   No recent sessions in this date range yet.
                 </p>
               ) : (
@@ -593,17 +601,17 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
                           >
                             {item.status}
                           </Badge>
-                          <span className="font-medium text-[#202824]">
+                          <span className="font-medium text-[#10271D]">
                             {new Date(item.startedAt).toLocaleString()}
                           </span>
                           {item.safetyEventCount > 0 && (
-                            <span className="inline-flex items-center gap-1 text-[#63221F]">
+                            <span className="inline-flex items-center gap-1 text-[#6E2A22]">
                               <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
                               {item.safetyEventCount} safety event(s)
                             </span>
                           )}
                         </div>
-                        <p className="font-mono text-[#58605B]">
+                        <p className="font-mono text-[#242923]/75">
                           Valid hold: {item.totalValidHoldSeconds}s / Wall clock:{' '}
                           {item.totalWallClockSeconds}s • Poses: {item.completedPoseCount}/
                           {item.plannedPoseCount} • Form:{' '}
@@ -622,22 +630,22 @@ export function DashboardPage({ language, onToggleLanguage }: DashboardPageProps
               )}
             </section>
 
-            <section className="flex flex-col justify-between gap-4 rounded-xl border border-[#E9B45B] bg-[#FBF1DE] p-6 lg:col-span-4">
+            <section className="flex flex-col justify-between gap-4 rounded-xl border border-[#B9A16A] bg-[#F7EEDB] p-6 lg:col-span-4">
               <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2 text-[#5C4011]">
+                <div className="flex items-center gap-2 text-[#4C3B16]">
                   <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                     health_and_safety
                   </span>
-                  <h2 className="font-title text-base font-semibold">Safety Reminder</h2>
+                  <h2 className="font-editorial text-2xl font-semibold">Safety Reminder</h2>
                 </div>
-                <p className="text-sm leading-relaxed text-[#5C4011]">
+                <p className="text-sm leading-relaxed text-[#4C3B16]">
                   Move slowly and stay within pain-free range. Stop any exercise immediately if you
                   notice sharp pain, numbness, or dizziness.
                 </p>
               </div>
               <Link
                 to="/health-profile"
-                className="text-sm font-medium text-[#5C4011] underline hover:no-underline"
+                className="text-sm font-medium text-[#4C3B16] underline hover:no-underline"
               >
                 Update health profile →
               </Link>

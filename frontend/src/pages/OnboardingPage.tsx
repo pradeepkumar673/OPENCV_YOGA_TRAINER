@@ -165,13 +165,16 @@ export function OnboardingPage({
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           noValidate
-          className="space-y-6 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 sm:p-8"
+          className="space-y-6 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6 sm:p-8"
         >
           <div>
-            <h2 className="font-headline text-xl font-semibold text-[#202824]">
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-[#556348] uppercase">
+              01 — PROFILE &amp; LANGUAGE
+            </p>
+            <h2 className="font-editorial mt-1 text-3xl font-semibold text-[#10271D]">
               Personal Preferences
             </h2>
-            <p className="mt-1 text-sm text-[#58605B]">
+            <p className="mt-1 text-sm text-[#242923]/75">
               Basic details calibrate pacing, coaching language, and accessible display preferences.
             </p>
           </div>
@@ -240,15 +243,15 @@ export function OnboardingPage({
             />
           </div>
 
-          <div className="space-y-3 border-t border-[#DCE5DE] pt-5">
-            <h3 className="font-title text-base font-semibold text-[#202824]">
+          <div className="space-y-3 border-t border-[#242923]/10 pt-5">
+            <h3 className="font-editorial text-2xl font-semibold text-[#10271D]">
               Accessibility &amp; Explicit Consents
             </h3>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3.5 text-sm text-[#202824]">
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/60 p-3.5 text-sm text-[#242923]">
               <input
                 type="checkbox"
-                className="mt-1 h-4 w-4 rounded border-[#DCE5DE] accent-[#315C47]"
+                className="mt-1 h-4 w-4 rounded accent-[#183629]"
                 {...form.register('reducedMotion')}
               />
               <span>
@@ -257,10 +260,10 @@ export function OnboardingPage({
               </span>
             </label>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3.5 text-sm text-[#202824]">
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/60 p-3.5 text-sm text-[#242923]">
               <input
                 type="checkbox"
-                className="mt-1 h-4 w-4 rounded border-[#DCE5DE] accent-[#315C47]"
+                className="mt-1 h-4 w-4 rounded accent-[#183629]"
                 {...form.register('highContrast')}
               />
               <span>
@@ -269,10 +272,10 @@ export function OnboardingPage({
               </span>
             </label>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#315C47]/30 bg-[#DCE7DC]/40 p-3.5 text-sm text-[#202824]">
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#8A9C79]/45 bg-[#E6ECE0]/60 p-3.5 text-sm text-[#242923]">
               <input
                 type="checkbox"
-                className="mt-1 h-4 w-4 rounded border-[#DCE5DE] accent-[#315C47]"
+                className="mt-1 h-4 w-4 rounded accent-[#183629]"
                 {...form.register('cameraConsentGranted')}
               />
               <span>
@@ -282,10 +285,10 @@ export function OnboardingPage({
               </span>
             </label>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#315C47]/30 bg-[#DCE7DC]/40 p-3.5 text-sm text-[#202824]">
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#8A9C79]/45 bg-[#E6ECE0]/60 p-3.5 text-sm text-[#242923]">
               <input
                 type="checkbox"
-                className="mt-1 h-4 w-4 rounded border-[#DCE5DE] accent-[#315C47]"
+                className="mt-1 h-4 w-4 rounded accent-[#183629]"
                 {...form.register('dataProcessingConsentGranted')}
               />
               <span>

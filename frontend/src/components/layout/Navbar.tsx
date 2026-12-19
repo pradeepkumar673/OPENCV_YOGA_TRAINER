@@ -15,45 +15,48 @@ export function Navbar({ language, onToggleLanguage }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#DCE5DE] bg-[#FFFFFF]/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-[#B9A16A]/20 bg-[#10271D]/95 text-[#FAF7EF] backdrop-blur">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-[#315C47] focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-[#B9A16A] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#10271D]"
       >
         Skip to main content
       </a>
+
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#315C47] text-white">
+        <Link to="/" className="flex items-center gap-3">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#B9A16A]/60 bg-[#183629] text-[#B9A16A]">
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              accessibility_new
+              eco
             </span>
           </span>
-          <span className="font-title text-base font-semibold text-[#202824]">SanaMotion AI</span>
+          <span className="font-editorial text-xl font-semibold tracking-wider text-[#FAF7EF] uppercase">
+            SanaMotion
+          </span>
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
           <a
-            href="/#features"
-            className="text-sm font-medium text-[#58605B] transition-colors hover:text-[#202824]"
+            href="/#how-it-works"
+            className="text-xs font-medium tracking-[0.14em] text-[#FAF7EF]/75 uppercase transition-colors hover:text-[#B9A16A]"
           >
-            Features
+            Method
           </a>
           <a
-            href="/#how-it-works"
-            className="text-sm font-medium text-[#58605B] transition-colors hover:text-[#202824]"
+            href="/#features"
+            className="text-xs font-medium tracking-[0.14em] text-[#FAF7EF]/75 uppercase transition-colors hover:text-[#B9A16A]"
           >
-            How It Works
+            Intelligence
           </a>
           <Link
             to="/poses"
-            className="text-sm font-medium text-[#58605B] transition-colors hover:text-[#202824]"
+            className="text-xs font-medium tracking-[0.14em] text-[#FAF7EF]/75 uppercase transition-colors hover:text-[#B9A16A]"
           >
             Pose Library
           </Link>
           <a
             href="/#safety"
-            className="text-sm font-medium text-[#58605B] transition-colors hover:text-[#202824]"
+            className="text-xs font-medium tracking-[0.14em] text-[#FAF7EF]/75 uppercase transition-colors hover:text-[#B9A16A]"
           >
             Safety
           </a>
@@ -66,9 +69,9 @@ export function Navbar({ language, onToggleLanguage }: NavbarProps) {
             aria-label={
               language === 'en' ? 'Switch language to Tamil' : 'Switch language to English'
             }
-            className="hidden items-center gap-1.5 rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#202824] transition hover:bg-[#EFEFEB] sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-md border border-[#B9A16A]/35 bg-[#183629] px-3 py-1.5 text-xs font-medium text-[#FAF7EF] transition hover:border-[#B9A16A] sm:inline-flex"
           >
-            <Languages className="h-3.5 w-3.5 text-[#315C47]" aria-hidden="true" />
+            <Languages className="h-3.5 w-3.5 text-[#B9A16A]" aria-hidden="true" />
             <span>{language === 'en' ? 'EN / தமிழ்' : 'தமிழ் / EN'}</span>
           </button>
 
@@ -76,13 +79,13 @@ export function Navbar({ language, onToggleLanguage }: NavbarProps) {
             <>
               <NavLink
                 to="/dashboard"
-                className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#202824] transition hover:bg-[#EFEFEB]"
+                className="inline-flex min-h-9 items-center justify-center rounded-md border border-[#B9A16A]/40 bg-transparent px-4 py-1.5 text-xs font-medium tracking-wider text-[#FAF7EF] uppercase transition hover:bg-[#183629]"
               >
                 Dashboard
               </NavLink>
               <Link
                 to="/session"
-                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#315C47] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#1B382A]"
+                className="inline-flex min-h-9 items-center justify-center rounded-md bg-[#B9A16A] px-4 py-1.5 text-xs font-semibold tracking-wider text-[#10271D] uppercase transition hover:bg-[#cbb37c]"
               >
                 Start Session
               </Link>
@@ -91,13 +94,13 @@ export function Navbar({ language, onToggleLanguage }: NavbarProps) {
             <>
               <Link
                 to="/sign-in"
-                className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#202824] transition hover:bg-[#EFEFEB]"
+                className="inline-flex min-h-9 items-center justify-center rounded-md border border-[#B9A16A]/40 bg-transparent px-4 py-1.5 text-xs font-medium tracking-wider text-[#FAF7EF] uppercase transition hover:bg-[#183629]"
               >
                 Sign In
               </Link>
               <Link
                 to="/onboarding"
-                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#315C47] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#1B382A]"
+                className="inline-flex min-h-9 items-center justify-center rounded-md bg-[#B9A16A] px-4 py-1.5 text-xs font-semibold tracking-wider text-[#10271D] uppercase transition hover:bg-[#cbb37c]"
               >
                 Get Started
               </Link>
@@ -108,7 +111,7 @@ export function Navbar({ language, onToggleLanguage }: NavbarProps) {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#DCE5DE] text-[#202824] md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#B9A16A]/35 text-[#FAF7EF] md:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -118,41 +121,41 @@ export function Navbar({ language, onToggleLanguage }: NavbarProps) {
       {mobileOpen && (
         <div
           id="mobile-nav-drawer"
-          className="border-t border-[#DCE5DE] bg-[#FFFFFF] px-4 py-4 md:hidden"
+          className="border-t border-[#B9A16A]/20 bg-[#10271D] px-4 py-4 md:hidden"
         >
           <nav className="flex flex-col gap-2" aria-label="Mobile Navigation">
             <a
-              href="/#features"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[#202824] hover:bg-[#EFEFEB]"
-            >
-              Features
-            </a>
-            <a
               href="/#how-it-works"
               onClick={() => setMobileOpen(false)}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[#202824] hover:bg-[#EFEFEB]"
+              className="rounded-md px-3 py-2 text-xs font-medium tracking-wider text-[#FAF7EF] uppercase hover:bg-[#183629]"
             >
-              How It Works
+              Method
+            </a>
+            <a
+              href="/#features"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-md px-3 py-2 text-xs font-medium tracking-wider text-[#FAF7EF] uppercase hover:bg-[#183629]"
+            >
+              Intelligence
             </a>
             <Link
               to="/poses"
               onClick={() => setMobileOpen(false)}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[#202824] hover:bg-[#EFEFEB]"
+              className="rounded-md px-3 py-2 text-xs font-medium tracking-wider text-[#FAF7EF] uppercase hover:bg-[#183629]"
             >
               Pose Library
             </Link>
             <a
               href="/#safety"
               onClick={() => setMobileOpen(false)}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[#202824] hover:bg-[#EFEFEB]"
+              className="rounded-md px-3 py-2 text-xs font-medium tracking-wider text-[#FAF7EF] uppercase hover:bg-[#183629]"
             >
               Safety
             </a>
             <button
               type="button"
               onClick={onToggleLanguage}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-[#315C47] hover:bg-[#EFEFEB]"
+              className="flex items-center gap-2 rounded-md px-3 py-2 text-left text-xs font-medium text-[#B9A16A] hover:bg-[#183629]"
             >
               <Languages className="h-4 w-4" aria-hidden="true" />
               <span>{language === 'en' ? 'Switch to Tamil (தமிழ்)' : 'Switch to English'}</span>

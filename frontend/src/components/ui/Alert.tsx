@@ -9,26 +9,26 @@ const ALERT_VARIANTS: Record<
   { container: string; iconColor: string; Icon: LucideIcon; role: 'status' | 'alert' }
 > = {
   info: {
-    container: 'border-[#DCE5DE] bg-[#EFEFEB] text-[#202824]',
-    iconColor: 'text-[#315C47]',
+    container: 'border-[#8A9C79]/45 bg-[#FAF7EF] text-[#242923]',
+    iconColor: 'text-[#183629]',
     Icon: Info,
     role: 'status',
   },
   success: {
-    container: 'border-[#65A47B] bg-[#E3F0E7] text-[#234730]',
-    iconColor: 'text-[#234730]',
+    container: 'border-[#8A9C79] bg-[#E8EFE2] text-[#10271D]',
+    iconColor: 'text-[#183629]',
     Icon: CheckCircle2,
     role: 'status',
   },
   warning: {
-    container: 'border-[#E9B45B] bg-[#FBF1DE] text-[#5C4011]',
-    iconColor: 'text-[#5C4011]',
+    container: 'border-[#B9A16A] bg-[#F7EEDB] text-[#4C3B16]',
+    iconColor: 'text-[#8C6D2B]',
     Icon: AlertTriangle,
     role: 'status',
   },
   error: {
-    container: 'border-[#D96B65] bg-[#FAE5E3] text-[#63221F]',
-    iconColor: 'text-[#63221F]',
+    container: 'border-[#C96D61] bg-[#F9EAE8] text-[#6E2A22]',
+    iconColor: 'text-[#C96D61]',
     Icon: ShieldAlert,
     role: 'alert',
   },
@@ -64,7 +64,7 @@ export function Alert({
       <div className="flex items-start gap-3">
         <Icon aria-hidden="true" className={cn('mt-0.5 h-5 w-5 shrink-0', cfg.iconColor)} />
         <div className="min-w-0">
-          {title && <p className="font-title text-sm font-semibold">{title}</p>}
+          {title && <p className="font-editorial text-lg leading-snug font-semibold">{title}</p>}
           {children && <div className="mt-0.5 text-xs leading-relaxed opacity-95">{children}</div>}
         </div>
       </div>

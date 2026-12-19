@@ -28,70 +28,114 @@ export function PoseCard({
   primaryMuscle,
   provenanceLabel,
   suitabilityNote,
+  surface = 'light',
   actions,
   className = '',
 }: PoseCardProps) {
+  const isDark = surface === 'dark';
+
   return (
     <article
       className={cn(
-        'flex flex-col justify-between rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 text-[#202824] transition-colors duration-150 hover:border-[#779B83]',
+        'flex flex-col justify-between rounded-xl border p-6 transition-colors duration-150',
+        isDark
+          ? 'border-[#B9A16A]/30 bg-[#183629] text-[#FAF7EF] hover:border-[#B9A16A]'
+          : 'border-[#242923]/12 bg-[#FAF7EF] text-[#242923] hover:border-[#183629]/45',
         className
       )}
     >
       <div>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <span className="font-mono text-xs font-medium tracking-wider text-[#315C47] uppercase">
+            <span
+              className={cn(
+                'text-[11px] font-semibold tracking-[0.16em] uppercase',
+                isDark ? 'text-[#B9A16A]' : 'text-[#556348]'
+              )}
+            >
               {sanskritName}
             </span>
-            <h3 className="font-title mt-0.5 text-lg font-semibold text-[#202824]">
+            <h3
+              className={cn(
+                'font-editorial mt-1 text-2xl leading-tight font-semibold',
+                isDark ? 'text-[#FAF7EF]' : 'text-[#10271D]'
+              )}
+            >
               {commonNameEn}
             </h3>
-            <p className="font-tamil text-xs text-[#58605B]">{commonNameTa}</p>
+            <p
+              className={cn(
+                'font-tamil mt-0.5 text-xs',
+                isDark ? 'text-[#FAF7EF]/70' : 'text-[#242923]/70'
+              )}
+            >
+              {commonNameTa}
+            </p>
           </div>
-          <Badge variant={difficulty === 'restorative' ? 'blossom' : 'moss'}>{difficulty}</Badge>
+          <Badge surface={surface} variant={difficulty === 'restorative' ? 'gold' : 'moss'}>
+            {difficulty}
+          </Badge>
         </div>
 
-        <dl className="mt-4 grid gap-2.5 border-t border-[#DCE5DE] pt-4 text-xs">
+        <dl
+          className={cn(
+            'mt-4 grid gap-2.5 border-t pt-4 text-xs',
+            isDark ? 'border-[#B9A16A]/20' : 'border-[#242923]/10'
+          )}
+        >
           <div className="flex items-center justify-between gap-2">
-            <dt className="inline-flex items-center gap-1.5 text-[#58605B]">
-              <Clock className="h-3.5 w-3.5 text-[#315C47]" aria-hidden="true" />
+            <dt className="inline-flex items-center gap-1.5 opacity-75">
+              <Clock className="h-3.5 w-3.5 text-[#8A9C79]" aria-hidden="true" />
               <span>Hold Duration</span>
             </dt>
-            <dd className="font-mono font-medium text-[#202824]">{durationSeconds}s</dd>
+            <dd className="font-mono font-medium tabular-nums">{durationSeconds}s</dd>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <dt className="inline-flex items-center gap-1.5 text-[#58605B]">
-              <Camera className="h-3.5 w-3.5 text-[#315C47]" aria-hidden="true" />
+            <dt className="inline-flex items-center gap-1.5 opacity-75">
+              <Camera className="h-3.5 w-3.5 text-[#8A9C79]" aria-hidden="true" />
               <span>Camera View</span>
             </dt>
-            <dd className="font-medium text-[#202824] capitalize">{cameraView}</dd>
+            <dd className="font-medium capitalize">{cameraView}</dd>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <dt className="inline-flex items-center gap-1.5 text-[#58605B]">
-              <Activity className="h-3.5 w-3.5 text-[#315C47]" aria-hidden="true" />
+            <dt className="inline-flex items-center gap-1.5 opacity-75">
+              <Activity className="h-3.5 w-3.5 text-[#8A9C79]" aria-hidden="true" />
               <span>Intended Focus</span>
             </dt>
-            <dd className="text-right font-medium text-[#202824]">{primaryMuscle}</dd>
+            <dd className="text-right font-medium">{primaryMuscle}</dd>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <dt className="inline-flex items-center gap-1.5 text-[#58605B]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#315C47]" aria-hidden="true" />
+            <dt className="inline-flex items-center gap-1.5 opacity-75">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#8A9C79]" aria-hidden="true" />
               <span>Rule Status</span>
             </dt>
             <dd>
-              <Badge variant="stone">{provenanceLabel}</Badge>
+              <Badge surface={surface} variant="stone">
+                {provenanceLabel}
+              </Badge>
             </dd>
           </div>
         </dl>
 
-        <div className="mt-3 rounded-lg border border-[#DCE5DE] bg-[#EFEFEB] p-3">
-          <p className="text-xs leading-relaxed text-[#58605B]">{suitabilityNote}</p>
+        <div
+          className={cn(
+            'mt-4 rounded-lg border p-3 text-xs leading-relaxed',
+            isDark
+              ? 'border-[#B9A16A]/20 bg-[#10271D]/70 text-[#FAF7EF]/80'
+              : 'border-[#242923]/10 bg-[#F3EBD8]/70 text-[#242923]/80'
+          )}
+        >
+          {suitabilityNote}
         </div>
       </div>
 
       {actions && (
-        <div className="mt-4 flex items-center justify-end gap-2 border-t border-[#DCE5DE] pt-3">
+        <div
+          className={cn(
+            'mt-4 flex items-center justify-end gap-2 border-t pt-3',
+            isDark ? 'border-[#B9A16A]/20' : 'border-[#242923]/10'
+          )}
+        >
           {actions}
         </div>
       )}

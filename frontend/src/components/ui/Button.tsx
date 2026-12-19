@@ -9,28 +9,31 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 export type SurfaceMode = 'dark' | 'light';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'border-[#315C47] bg-[#315C47] text-white hover:bg-[#1B382A] hover:border-[#1B382A]',
+  primary:
+    'border-[#B9A16A]/70 bg-[#183629] text-[#FAF7EF] hover:bg-[#224A39] hover:border-[#B9A16A]',
   secondary:
-    'border-[#DCE5DE] bg-[#FFFFFF] text-[#202824] hover:bg-[#EFEFEB] hover:border-[#858D87]',
-  outline: 'border-[#DCE5DE] bg-[#FFFFFF] text-[#202824] hover:bg-[#EFEFEB] hover:border-[#315C47]',
+    'border-[#B9A16A] bg-[#B9A16A] text-[#10271D] hover:bg-[#cbb37c] hover:border-[#cbb37c]',
+  outline:
+    'border-[#B9A16A]/45 bg-transparent text-[#FAF7EF] hover:bg-[#183629] hover:border-[#B9A16A]',
   'outline-light':
-    'border-[#DCE5DE] bg-[#FFFFFF] text-[#202824] hover:bg-[#EFEFEB] hover:border-[#315C47]',
-  text: 'border-transparent bg-transparent text-[#315C47] hover:bg-[#DCE7DC]/60 hover:text-[#1B382A]',
+    'border-[#242923]/20 bg-[#FAF7EF] text-[#242923] hover:bg-[#F3EBD8] hover:border-[#183629]',
+  text: 'border-transparent bg-transparent text-[#B9A16A] hover:bg-[#183629]/70 hover:text-[#FAF7EF]',
   'text-light':
-    'border-transparent bg-transparent text-[#315C47] hover:bg-[#DCE7DC]/60 hover:text-[#1B382A]',
-  destructive: 'border-[#D96B65] bg-[#D96B65] text-white hover:bg-[#c25751] hover:border-[#c25751]',
+    'border-transparent bg-transparent text-[#183629] hover:bg-[#183629]/10 hover:text-[#10271D]',
+  destructive:
+    'border-[#C96D61] bg-[#C96D61] text-[#FAF7EF] hover:bg-[#b85c50] hover:border-[#b85c50]',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-8 px-3 py-1.5 text-xs gap-1.5',
-  md: 'min-h-10 px-4 py-2 text-sm gap-2',
-  lg: 'min-h-11 px-6 py-2.5 text-sm gap-2',
+  sm: 'min-h-8 px-3.5 py-1.5 text-xs gap-1.5',
+  md: 'min-h-10 px-5 py-2 text-sm gap-2',
+  lg: 'min-h-12 px-7 py-3 text-sm gap-2',
 };
 
 const ICON_SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: 'h-8 w-8',
   md: 'h-10 w-10',
-  lg: 'h-11 w-11',
+  lg: 'h-12 w-12',
 };
 
 function resolveVariantKey(variant: ButtonVariant, surface: SurfaceMode): ButtonVariant {
@@ -73,7 +76,7 @@ export function Button({
       disabled={isDisabled}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center rounded-lg border font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#315C47]/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#E6EAE3] disabled:text-[#58605B] disabled:border-[#DCE5DE] disabled:opacity-60',
+        'inline-flex cursor-pointer items-center justify-center rounded-md border font-medium tracking-wide transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#B9A16A] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
         VARIANT_CLASSES[resolved],
         SIZE_CLASSES[size],
         className
@@ -123,7 +126,7 @@ export function IconButton({
       title={label}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center rounded-lg border transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#315C47]/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex cursor-pointer items-center justify-center rounded-md border transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#B9A16A] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
         VARIANT_CLASSES[resolved],
         ICON_SIZE_CLASSES[size],
         className

@@ -18,79 +18,49 @@
   --color-border: var(--border);
   --color-ring: var(--ring);
 
-  /* SanaMotion AI Stitch Design Tokens */
-  --color-sage-green: #779b83;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #dce7dc;
-  --color-on-primary-container: #1b382a;
+  /* Reference Forest & Warm Cream Editorial Palette */
+  --color-forest-deep: #10271d;
+  --color-evergreen: #183629;
+  --color-cream: #f3ebd8;
+  --color-ivory: #faf7ef;
+  --color-sage: #8a9c79;
+  --color-gold: #b9a16a;
+  --color-charcoal: #242923;
+  --color-safety-red: #c96d61;
+  --color-camera-canvas: #10271d;
 
-  --color-surface: #f7f8f5;
-  --color-surface-container: #ffffff;
-  --color-surface-container-low: #efefeb;
-  --color-surface-container-high: #e6eae3;
-  --color-on-surface: #202824;
-  --color-on-surface-variant: #58605b;
-
-  --color-outline: #858d87;
-  --color-outline-variant: #dce5de;
-
-  --color-success: #65a47b;
-  --color-on-success: #ffffff;
-  --color-success-container: #e3f0e7;
-  --color-on-success-container: #234730;
-
-  --color-warning: #e9b45b;
-  --color-on-warning: #38270a;
-  --color-warning-container: #fbf1de;
-  --color-on-warning-container: #5c4011;
-
-  --color-danger: #d96b65;
-  --color-on-danger: #ffffff;
-  --color-danger-container: #fae5e3;
-  --color-on-danger-container: #63221f;
-
-  --color-camera-canvas: #151d19;
-  --color-on-camera-canvas: #f7f8f5;
-
-  --font-headline: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
-  --font-title: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
-  --font-body: 'Instrument Sans', 'Noto Sans Tamil', system-ui, sans-serif;
-  --font-label: 'Instrument Sans', 'Noto Sans Tamil', system-ui, sans-serif;
-  --font-sans: 'Instrument Sans', 'Noto Sans Tamil', system-ui, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
+  --font-editorial: 'Cormorant Garamond', Georgia, 'Noto Sans Tamil', serif;
+  --font-display: 'Cormorant Garamond', Georgia, 'Noto Sans Tamil', serif;
+  --font-headline: 'Cormorant Garamond', Georgia, 'Noto Sans Tamil', serif;
+  --font-title: 'Cormorant Garamond', Georgia, 'Noto Sans Tamil', serif;
+  --font-sans: 'DM Sans', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+  --font-body: 'DM Sans', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
   --font-mono: 'Red Hat Mono', ui-monospace, SFMono-Regular, monospace;
-
-  --spacing-gutter-xs: 4px;
-  --spacing-gutter-sm: 8px;
-  --spacing-gutter-md: 16px;
-  --spacing-gutter-lg: 24px;
-  --spacing-gutter-xl: 32px;
-  --spacing-section: 48px;
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
 
-  --background: #f7f8f5;
-  --foreground: #202824;
-  --card: #ffffff;
-  --card-foreground: #202824;
-  --popover: #ffffff;
-  --popover-foreground: #202824;
-  --primary: #315c47;
-  --primary-foreground: #ffffff;
-  --secondary: #dce7dc;
-  --secondary-foreground: #1b382a;
-  --muted: #efefeb;
-  --muted-foreground: #58605b;
-  --accent: #e6eae3;
-  --accent-foreground: #202824;
-  --border: #dce5de;
-  --ring: #315c47;
+  --background: #10271d;
+  --foreground: #faf7ef;
+  --card: #faf7ef;
+  --card-foreground: #242923;
+  --popover: #faf7ef;
+  --popover-foreground: #242923;
+  --primary: #183629;
+  --primary-foreground: #faf7ef;
+  --secondary: #f3ebd8;
+  --secondary-foreground: #242923;
+  --muted: #e7dec8;
+  --muted-foreground: #555c52;
+  --accent: #b9a16a;
+  --accent-foreground: #10271d;
+  --border: rgba(185, 161, 106, 0.32);
+  --ring: #b9a16a;
 
-  --font-display: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
-  --font-sans: 'Instrument Sans', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
-  --font-tamil: 'Noto Sans Tamil', 'Instrument Sans', 'Latha', sans-serif;
+  --font-editorial: 'Cormorant Garamond', Georgia, 'Noto Sans Tamil', serif;
+  --font-sans: 'DM Sans', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+  --font-tamil: 'Noto Sans Tamil', 'DM Sans', sans-serif;
   --font-numeric: 'Red Hat Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -99,17 +69,16 @@
   body {
     overflow-x: hidden;
     font-family: var(--font-sans);
-    background-color: #f7f8f5;
-    color: #202824;
+    background-color: #10271d;
+    color: #faf7ef;
   }
 
   h1,
   h2,
-  h3,
+  .font-editorial,
   .font-display,
-  .font-headline,
-  .font-title {
-    font-family: var(--font-display);
+  .font-headline {
+    font-family: var(--font-editorial);
   }
 }
 
@@ -135,6 +104,36 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes leafSway {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(0.9deg) translateY(2px);
+  }
+}
+
+@keyframes fadeInSoft {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.branch-leaf-sway {
+  animation: leafSway 9s ease-in-out infinite;
+  transform-origin: center left;
+}
+
+.editorial-fade-in {
+  animation: fadeInSoft 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -144,20 +143,21 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  .branch-leaf-sway,
+  .editorial-fade-in {
+    animation: none !important;
+    transform: none !important;
+  }
 }
 
 @media print {
   body {
     background: #ffffff !important;
-    color: #202824 !important;
+    color: #242923 !important;
   }
 
   .no-print {
     display: none !important;
-  }
-
-  .print-only-clean {
-    box-shadow: none !important;
-    border-color: #dce5de !important;
   }
 }

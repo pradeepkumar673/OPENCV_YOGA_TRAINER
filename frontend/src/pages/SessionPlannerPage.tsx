@@ -205,10 +205,12 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
       }
     >
       {/* Weekly Schedule Timeline */}
-      <section className="space-y-3 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
+      <section className="space-y-3 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-title text-base font-semibold text-[#202824]">Weekly Schedule</h2>
-          <span className="text-xs text-[#58605B]">5 guided sessions + 2 active recovery days</span>
+          <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">Weekly Schedule</h2>
+          <span className="text-xs text-[#242923]/75">
+            5 guided sessions + 2 active recovery days
+          </span>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
           {WEEKLY_SCHEDULE.map((item) => (
@@ -216,10 +218,10 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
               key={item.day}
               className={`rounded-lg border p-3 ${
                 item.tone === 'completed'
-                  ? 'border-[#65A47B]/40 bg-[#E3F0E7] text-[#234730]'
+                  ? 'border-[#8A9C79]/50 bg-[#E6ECE0] text-[#10271D]'
                   : item.tone === 'today'
-                    ? 'border-[#315C47] bg-[#DCE7DC] text-[#1B382A]'
-                    : 'border-[#DCE5DE] bg-[#EFEFEB] text-[#58605B]'
+                    ? 'border-[#183629] bg-[#183629] text-[#FAF7EF]'
+                    : 'border-[#242923]/12 bg-[#F3EBD8]/70 text-[#242923]/75'
               }`}
             >
               <p className="font-mono text-xs font-medium">{item.day}</p>
@@ -260,7 +262,7 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
       ) : (
         <>
           {/* Planner Controls */}
-          <div className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
+          <div className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
             <div className="grid gap-4 md:grid-cols-4">
               <Select
                 label="Target Session Length"
@@ -370,17 +372,17 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
                   </Alert>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] px-5 py-4 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] px-5 py-4 text-sm">
                   <div className="flex flex-wrap items-center gap-3">
                     <Badge variant="moss">Planner v{plan.plannerVersion}</Badge>
                     {plan.isDemoCatalog && <Badge variant="blossom">Demo Starter Catalog</Badge>}
-                    <span className="font-mono font-medium text-[#202824]">
+                    <span className="font-mono font-medium text-[#10271D]">
                       {plan.poseCount} poses · {Math.round(plan.totalDurationSeconds / 60)} min (
                       {plan.totalDurationSeconds}s total)
                     </span>
                   </div>
-                  <span className="flex items-center gap-1.5 text-xs font-medium text-[#58605B]">
-                    <Clock className="h-4 w-4 text-[#315C47]" aria-hidden="true" />
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-[#242923]/75">
+                    <Clock className="h-4 w-4 text-[#183629]" aria-hidden="true" />
                     Warm-up → Main → Cool-down
                   </span>
                 </div>
@@ -401,7 +403,7 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
                 )}
 
                 <section className="space-y-4">
-                  <h2 className="font-headline text-lg font-semibold text-[#202824]">
+                  <h2 className="font-editorial text-2xl font-semibold text-[#10271D]">
                     Today&apos;s Pose Sequence
                   </h2>
 
@@ -435,13 +437,13 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
                       return (
                         <article
                           key={`${item.sequenceOrder}-${item.poseSlug}`}
-                          className="flex flex-col justify-between gap-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6"
+                          className="flex flex-col justify-between gap-4 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6"
                         >
                           <div className="space-y-3">
                             <div className="flex items-start justify-between gap-3">
                               <div>
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-mono inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#315C47] text-xs font-medium text-white">
+                                  <span className="font-mono inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#183629] text-xs font-medium text-white">
                                     {item.sequenceOrder}
                                   </span>
                                   <Badge variant={phaseMeta.variant}>{phaseMeta.label}</Badge>
@@ -452,19 +454,19 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
                                     </Badge>
                                   )}
                                 </div>
-                                <h3 className="font-title mt-2.5 text-lg font-semibold text-[#202824]">
+                                <h3 className="font-title mt-2.5 text-lg font-semibold text-[#10271D]">
                                   {item.commonNameEn}{' '}
-                                  <span className="text-sm font-normal text-[#58605B]">
+                                  <span className="text-sm font-normal text-[#242923]/75">
                                     ({item.sanskritName})
                                   </span>
                                 </h3>
-                                <p className="font-tamil text-xs text-[#58605B]">
+                                <p className="font-tamil text-xs text-[#242923]/75">
                                   {item.commonNameTa}
                                 </p>
                               </div>
 
-                              <div className="text-right text-xs text-[#58605B]">
-                                <span className="font-mono text-base font-semibold text-[#202824]">
+                              <div className="text-right text-xs text-[#242923]/75">
+                                <span className="font-mono text-base font-semibold text-[#10271D]">
                                   {item.plannedSeconds}s
                                 </span>{' '}
                                 hold
@@ -474,16 +476,16 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
                               </div>
                             </div>
 
-                            <div className="flex items-start gap-2 rounded-lg border border-[#DCE5DE] bg-[#EFEFEB] p-3 text-xs text-[#58605B]">
+                            <div className="flex items-start gap-2 rounded-lg border border-[#242923]/12 bg-[#F3EBD8] p-3 text-xs text-[#242923]/75">
                               <ShieldAlert
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#315C47]"
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#183629]"
                                 aria-hidden="true"
                               />
                               <span>{item.selectionExplanation}</span>
                             </div>
                           </div>
 
-                          <div className="grid gap-3 border-t border-[#DCE5DE] pt-4 sm:grid-cols-2">
+                          <div className="grid gap-3 border-t border-[#242923]/12 pt-4 sm:grid-cols-2">
                             <Select
                               label="Easier Variant Adaptation"
                               value={item.selectedVariant?.slug ?? ''}
@@ -516,18 +518,18 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
                 </section>
 
                 {savedPlans.length > 0 && (
-                  <div className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
-                    <h3 className="font-title text-base font-semibold text-[#202824]">
+                  <div className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6">
+                    <h3 className="font-editorial text-2xl font-semibold text-[#10271D]">
                       Confirmed Plans ({savedPlans.length})
                     </h3>
                     <ul className="mt-3 space-y-2 text-xs">
                       {savedPlans.slice(0, 5).map((sp) => (
                         <li
                           key={sp.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] px-4 py-2.5"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/65 px-4 py-2.5"
                         >
-                          <span className="font-medium text-[#202824]">{sp.title}</span>
-                          <span className="font-mono text-[#58605B]">
+                          <span className="font-medium text-[#10271D]">{sp.title}</span>
+                          <span className="font-mono text-[#242923]/75">
                             {sp.actualDurationMin} min · v{sp.plannerVersion} ·{' '}
                             <Badge variant="moss">{sp.status}</Badge>
                           </span>
@@ -538,9 +540,9 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
                 )}
 
                 {/* Wellness Disclaimer */}
-                <div className="flex items-start gap-3 rounded-xl border border-[#DCE5DE] bg-[#EFEFEB] p-4 text-xs text-[#58605B]">
+                <div className="flex items-start gap-3 rounded-xl border border-[#242923]/12 bg-[#F3EBD8] p-4 text-xs text-[#242923]/75">
                   <span
-                    className="material-symbols-outlined text-[18px] text-[#315C47]"
+                    className="material-symbols-outlined text-[18px] text-[#183629]"
                     aria-hidden="true"
                   >
                     info

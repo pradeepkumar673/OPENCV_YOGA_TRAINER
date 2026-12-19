@@ -18,6 +18,7 @@ import {
 import { useAuthStore } from '../../store/useAuthStore';
 import { type UiLanguage } from '../../theme/yogaCopy';
 import { cn } from '../../lib/utils';
+import { TreeBranchDivider } from '../editorial/TreeBranchDivider';
 
 const SIDEBAR_ITEMS = [
   { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -42,6 +43,7 @@ const MOBILE_ITEMS = [
 export interface WorkspaceShellProps {
   title: string;
   subtitle?: string;
+  eyebrow?: string;
   language: UiLanguage;
   onToggleLanguage: () => void;
   headerActions?: ReactNode;
@@ -52,6 +54,7 @@ export interface WorkspaceShellProps {
 export function WorkspaceShell({
   title,
   subtitle,
+  eyebrow = 'SANAMOTION WELLNESS WORKSPACE',
   language,
   onToggleLanguage,
   headerActions,
@@ -83,17 +86,19 @@ export function WorkspaceShell({
   const displayName = authUser?.displayName || authUser?.email?.split('@')[0] || 'Maya Lin';
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F8F5] text-[#202824] lg:flex-row">
-      {/* Persistent Desktop Sidebar */}
-      <aside className="no-print hidden min-h-screen w-64 shrink-0 flex-col justify-between border-r border-[#DCE5DE] bg-[#FFFFFF] p-6 lg:flex">
+    <div className="flex min-h-screen flex-col bg-[#F3EBD8] text-[#242923] lg:flex-row">
+      {/* Persistent Deep Forest Editorial Sidebar */}
+      <aside className="no-print hidden min-h-screen w-64 shrink-0 flex-col justify-between border-r border-[#B9A16A]/20 bg-[#10271D] p-6 text-[#FAF7EF] lg:flex">
         <div className="flex flex-col gap-8">
-          <Link to="/" className="flex items-center gap-2.5 px-1">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#315C47] text-white">
+          <Link to="/" className="flex items-center gap-3 px-1">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#B9A16A]/60 bg-[#183629] text-[#B9A16A]">
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                accessibility_new
+                eco
               </span>
             </span>
-            <span className="font-title text-base font-semibold text-[#202824]">SanaMotion AI</span>
+            <span className="font-editorial text-xl font-semibold tracking-wider uppercase">
+              SanaMotion
+            </span>
           </Link>
 
           <nav className="flex flex-col gap-1" aria-label="Main navigation">
@@ -106,14 +111,14 @@ export function WorkspaceShell({
                   end={item.end}
                   className={({ isActive }) =>
                     cn(
-                      'flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors duration-150',
+                      'flex items-center gap-3 rounded-md px-3.5 py-2.5 text-xs font-medium tracking-wider uppercase transition-colors duration-150',
                       isActive
-                        ? 'bg-[#DCE7DC] text-[#1B382A]'
-                        : 'text-[#58605B] hover:bg-[#EFEFEB] hover:text-[#202824]'
+                        ? 'border border-[#B9A16A]/45 bg-[#183629] text-[#B9A16A]'
+                        : 'text-[#FAF7EF]/75 hover:bg-[#183629]/60 hover:text-[#FAF7EF]'
                     )
                   }
                 >
-                  <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{item.label}</span>
                 </NavLink>
               );
@@ -121,16 +126,16 @@ export function WorkspaceShell({
           </nav>
         </div>
 
-        <div className="space-y-3 border-t border-[#DCE5DE] pt-4">
+        <div className="space-y-3 border-t border-[#B9A16A]/20 pt-4">
           <div className="flex items-center gap-2.5">
             <img
               src="/images/user_avatar_maya.jpg"
               alt={displayName}
-              className="h-10 w-10 rounded-full border border-[#DCE5DE] object-cover"
+              className="h-10 w-10 rounded-full border border-[#B9A16A]/50 object-cover"
             />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-[#202824]">{displayName}</p>
-              <p className="truncate text-xs text-[#58605B]">
+              <p className="truncate text-sm font-medium text-[#FAF7EF]">{displayName}</p>
+              <p className="truncate text-[11px] text-[#FAF7EF]/65">
                 {authStatus === 'authenticated'
                   ? authUser?.email || 'Active Plan'
                   : 'Guest Preview'}
@@ -142,9 +147,9 @@ export function WorkspaceShell({
             <button
               type="button"
               onClick={onToggleLanguage}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] px-2.5 py-1.5 text-xs font-medium text-[#202824] transition hover:bg-[#EFEFEB]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#B9A16A]/35 bg-[#183629] px-2.5 py-1.5 text-[11px] font-medium text-[#FAF7EF] transition hover:border-[#B9A16A]"
             >
-              <Languages className="h-3.5 w-3.5 text-[#315C47]" aria-hidden="true" />
+              <Languages className="h-3.5 w-3.5 text-[#B9A16A]" aria-hidden="true" />
               <span>{language === 'en' ? 'EN / தமிழ்' : 'தமிழ் / EN'}</span>
             </button>
 
@@ -156,7 +161,7 @@ export function WorkspaceShell({
                   navigate('/sign-in');
                 }}
                 aria-label="Sign Out"
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-[#58605B] transition hover:bg-[#EFEFEB] hover:text-[#202824]"
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-medium text-[#FAF7EF]/75 transition hover:bg-[#183629] hover:text-[#FAF7EF]"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Sign Out</span>
@@ -164,7 +169,7 @@ export function WorkspaceShell({
             ) : (
               <Link
                 to="/sign-in"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#315C47] hover:underline"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B9A16A] hover:underline"
               >
                 <span>Sign In</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -174,12 +179,12 @@ export function WorkspaceShell({
         </div>
       </aside>
 
-      {/* Main Workspace */}
+      {/* Main Editorial Workspace */}
       <div className="flex min-w-0 flex-1 flex-col pb-20 lg:pb-0">
         {!isOnline && (
           <div
             role="status"
-            className="no-print border-b border-[#E9B45B] bg-[#FBF1DE] px-4 py-2 text-center text-xs font-medium text-[#5C4011]"
+            className="no-print border-b border-[#B9A16A] bg-[#F7EEDB] px-4 py-2 text-center text-xs font-medium text-[#4C3B16]"
           >
             <span className="inline-flex items-center gap-2">
               <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -189,39 +194,52 @@ export function WorkspaceShell({
           </div>
         )}
 
-        <header className="no-print flex min-h-16 flex-wrap items-center justify-between gap-4 border-b border-[#DCE5DE] bg-[#FFFFFF] px-4 py-3 sm:px-8">
-          <div className="flex items-center gap-3">
-            <Link
-              to="/"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#315C47] text-white lg:hidden"
-              aria-label="SanaMotion AI Home"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                accessibility_new
-              </span>
-            </Link>
-            <div>
-              <h1 className="font-headline text-xl font-semibold text-[#202824]">{title}</h1>
-              {subtitle && <p className="text-xs text-[#58605B]">{subtitle}</p>}
+        {/* Forest-Green Editorial Header Band with Subtle Right Branch Transition */}
+        <header className="no-print relative overflow-x-clip border-b border-[#B9A16A]/25 bg-[#10271D] px-4 py-6 text-[#FAF7EF] sm:px-8">
+          <div className="relative z-10 mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <Link
+                to="/"
+                className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#B9A16A]/50 bg-[#183629] text-[#B9A16A] lg:hidden"
+                aria-label="SanaMotion AI Home"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  eco
+                </span>
+              </Link>
+              <div>
+                <p className="text-[10px] font-semibold tracking-[0.22em] text-[#B9A16A] uppercase">
+                  {eyebrow}
+                </p>
+                <h1 className="font-editorial mt-1 text-2xl font-semibold text-[#FAF7EF] sm:text-3xl">
+                  {title}
+                </h1>
+                {subtitle && <p className="mt-0.5 text-xs text-[#FAF7EF]/75">{subtitle}</p>}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onToggleLanguage}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#B9A16A]/35 bg-[#183629] px-3 py-1.5 text-xs font-medium text-[#FAF7EF] transition hover:border-[#B9A16A] lg:hidden"
+              >
+                <Languages className="h-3.5 w-3.5 text-[#B9A16A]" aria-hidden="true" />
+                <span>{language === 'en' ? 'தமிழ்' : 'EN'}</span>
+              </button>
+              {headerActions}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onToggleLanguage}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#202824] transition hover:bg-[#EFEFEB] lg:hidden"
-            >
-              <Languages className="h-3.5 w-3.5 text-[#315C47]" aria-hidden="true" />
-              <span>{language === 'en' ? 'தமிழ்' : 'EN'}</span>
-            </button>
-            {headerActions}
-          </div>
+          <TreeBranchDivider position="right" variant="twig" placement="bottom-boundary" />
         </header>
 
         <main
           id="main-content"
-          className={cn('mx-auto flex w-full flex-1 flex-col gap-6 p-4 sm:p-8', maxWidthClass)}
+          className={cn(
+            'relative z-10 mx-auto flex w-full flex-1 flex-col gap-6 p-4 pt-8 sm:p-8 sm:pt-10',
+            maxWidthClass
+          )}
         >
           {children}
         </main>
@@ -229,7 +247,7 @@ export function WorkspaceShell({
 
       {/* Mobile Bottom Navigation */}
       <nav
-        className="no-print fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[#DCE5DE] bg-[#FFFFFF] px-2 py-1.5 lg:hidden"
+        className="no-print fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[#B9A16A]/25 bg-[#10271D] px-2 py-1.5 text-[#FAF7EF] lg:hidden"
         aria-label="Mobile navigation"
       >
         {MOBILE_ITEMS.map((item) => {
@@ -241,7 +259,7 @@ export function WorkspaceShell({
               className={({ isActive }) =>
                 cn(
                   'flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-medium transition-colors',
-                  isActive ? 'text-[#315C47]' : 'text-[#58605B]'
+                  isActive ? 'text-[#B9A16A]' : 'text-[#FAF7EF]/70'
                 )
               }
             >

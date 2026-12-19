@@ -67,9 +67,9 @@ export function MuscleAnatomyPanel({
   const renderFallbackTextList = () => (
     <div
       data-testid="anatomy-text-fallback"
-      className="space-y-2 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3.5 text-xs text-[#202824]"
+      className="space-y-2 rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/65 p-3.5 text-xs text-[#10271D]"
     >
-      <p className="font-semibold text-[#315C47]">
+      <p className="font-semibold text-[#183629]">
         Accessible Muscle Region List (
         {prefersReducedMotion ? 'Reduced Motion Active' : 'Text View'})
       </p>
@@ -77,12 +77,12 @@ export function MuscleAnatomyPanel({
         {diagnostic.resolved.map((item) => (
           <li
             key={item.metadata.id}
-            className="rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] p-2.5"
+            className="rounded-lg border border-[#242923]/12 bg-[#FAF7EF] p-2.5"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold">
                 {item.metadata.nameEn}{' '}
-                <span className="font-tamil font-normal text-[#58605B]">
+                <span className="font-tamil font-normal text-[#242923]/75">
                   ({item.metadata.nameTa})
                 </span>
               </span>
@@ -90,7 +90,7 @@ export function MuscleAnatomyPanel({
                 {item.involvementRole}
               </Badge>
             </div>
-            <p className="mt-1 text-[11px] text-[#58605B]">{item.metadata.plainExplanationEn}</p>
+            <p className="mt-1 text-[11px] text-[#242923]/75">{item.metadata.plainExplanationEn}</p>
           </li>
         ))}
       </ul>
@@ -100,15 +100,15 @@ export function MuscleAnatomyPanel({
   return (
     <section
       aria-label="Intended Muscle Engagement Map"
-      className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-4 text-[#202824]"
+      className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-4 text-[#10271D]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE5DE] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#242923]/12 pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[#315C47]" aria-hidden="true" />
-            <h3 className="font-title text-sm font-semibold text-[#202824]">Muscle Engagement</h3>
+            <Activity className="h-4 w-4 text-[#183629]" aria-hidden="true" />
+            <h3 className="font-title text-sm font-semibold text-[#10271D]">Muscle Engagement</h3>
           </div>
-          <p className="text-[11px] text-[#58605B]">Intended regions • Not EMG measurement</p>
+          <p className="text-[11px] text-[#242923]/75">Intended regions • Not EMG measurement</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -119,8 +119,8 @@ export function MuscleAnatomyPanel({
               onClick={() => setViewOverride({ poseSlug: pose.slug, view: 'front' })}
               className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
                 activeView === 'front'
-                  ? 'border-[#315C47] bg-[#315C47] text-white'
-                  : 'border-[#DCE5DE] bg-[#F7F8F5] text-[#202824] hover:bg-[#EFEFEB]'
+                  ? 'border-[#315C47] bg-[#183629] text-white'
+                  : 'border-[#242923]/12 bg-[#F3EBD8]/65 text-[#10271D] hover:bg-[#F3EBD8]'
               }`}
             >
               Front
@@ -131,8 +131,8 @@ export function MuscleAnatomyPanel({
               onClick={() => setViewOverride({ poseSlug: pose.slug, view: 'back' })}
               className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
                 activeView === 'back'
-                  ? 'border-[#315C47] bg-[#315C47] text-white'
-                  : 'border-[#DCE5DE] bg-[#F7F8F5] text-[#202824] hover:bg-[#EFEFEB]'
+                  ? 'border-[#315C47] bg-[#183629] text-white'
+                  : 'border-[#242923]/12 bg-[#F3EBD8]/65 text-[#10271D] hover:bg-[#F3EBD8]'
               }`}
             >
               <RotateCw className="mr-1 inline h-3 w-3" aria-hidden="true" />
@@ -171,7 +171,7 @@ export function MuscleAnatomyPanel({
                 </div>
               }
             >
-              <div className="flex flex-col items-center rounded-xl border border-[#DCE5DE] bg-[#F7F8F5] p-3">
+              <div className="flex flex-col items-center rounded-xl border border-[#242923]/12 bg-[#F3EBD8]/65 p-3">
                 <AnatomySilhouetteSvg
                   view={activeView}
                   highlightsById={highlightsById}
@@ -180,9 +180,9 @@ export function MuscleAnatomyPanel({
                   reducedMotion={prefersReducedMotion}
                   onSelectMuscle={setSelectedMuscleId}
                 />
-                <div className="mt-2 flex flex-wrap justify-center gap-3 text-[10px] text-[#58605B]">
+                <div className="mt-2 flex flex-wrap justify-center gap-3 text-[10px] text-[#242923]/75">
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#315C47]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#183629]" />
                     Primary Focus
                   </span>
                   <span className="inline-flex items-center gap-1">
@@ -199,26 +199,26 @@ export function MuscleAnatomyPanel({
           {activeDetail ? (
             <div
               data-testid="active-muscle-detail"
-              className="rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3.5 text-xs"
+              className="rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/65 p-3.5 text-xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-[#202824]">{activeDetail.metadata.nameEn}</span>
+                <span className="font-semibold text-[#10271D]">{activeDetail.metadata.nameEn}</span>
                 <Badge variant={activeDetail.involvementRole === 'primary' ? 'moss' : 'gold'}>
                   {activeDetail.involvementRole}
                 </Badge>
               </div>
-              <p className="font-tamil mt-0.5 text-[11px] text-[#58605B]">
+              <p className="font-tamil mt-0.5 text-[11px] text-[#242923]/75">
                 {activeDetail.metadata.nameTa}
               </p>
-              <p className="mt-2 leading-relaxed text-[#202824]">
+              <p className="mt-2 leading-relaxed text-[#10271D]">
                 {activeDetail.metadata.plainExplanationEn}
               </p>
-              <p className="font-tamil mt-1 leading-relaxed text-[#58605B]">
+              <p className="font-tamil mt-1 leading-relaxed text-[#242923]/75">
                 {activeDetail.metadata.plainExplanationTa}
               </p>
             </div>
           ) : (
-            <p className="text-xs text-[#58605B]">
+            <p className="text-xs text-[#242923]/75">
               No anatomical muscle regions mapped for this pose.
             </p>
           )}
@@ -241,7 +241,7 @@ export function MuscleAnatomyPanel({
                     className={`rounded-md border px-2 py-1 text-[11px] font-medium transition ${
                       isSelected
                         ? 'border-[#315C47] bg-[#DCE7DC] text-[#1B382A]'
-                        : 'border-[#DCE5DE] bg-[#FFFFFF] text-[#58605B] hover:border-[#315C47] hover:text-[#202824]'
+                        : 'border-[#242923]/12 bg-[#FAF7EF] text-[#242923]/75 hover:border-[#315C47] hover:text-[#10271D]'
                     }`}
                   >
                     {item.metadata.nameEn}
@@ -251,20 +251,20 @@ export function MuscleAnatomyPanel({
             </div>
           )}
 
-          <div className="rounded-lg border border-[#DCE5DE] bg-[#EFEFEB] p-3 text-xs">
+          <div className="rounded-lg border border-[#242923]/12 bg-[#F3EBD8] p-3 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-medium text-[#58605B]">Pose Depth Proxy</span>
-              <span className="font-mono font-semibold text-[#202824] tabular-nums">
+              <span className="font-medium text-[#242923]/75">Pose Depth Proxy</span>
+              <span className="font-mono font-semibold text-[#10271D] tabular-nums">
                 {depthPct !== null ? `${depthPct}%` : 'Awaiting Pose'}
               </span>
             </div>
             <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#DCE5DE]">
               <div
-                className="h-full rounded-full bg-[#315C47] transition-[width] duration-300"
+                className="h-full rounded-full bg-[#183629] transition-[width] duration-300"
                 style={{ width: `${depthPct ?? 0}%` }}
               />
             </div>
-            <p className="mt-1.5 text-[10px] leading-relaxed text-[#58605B]">
+            <p className="mt-1.5 text-[10px] leading-relaxed text-[#242923]/75">
               {ANATOMY_EMG_LIMITATION_NOTICE}
             </p>
           </div>

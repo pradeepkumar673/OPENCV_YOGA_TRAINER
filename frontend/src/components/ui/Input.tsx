@@ -10,15 +10,26 @@ import { cn } from '../../lib/utils';
 
 type SurfaceMode = 'dark' | 'light';
 
-function surfaceClasses(_surface: SurfaceMode) {
+function surfaceClasses(surface: SurfaceMode) {
+  if (surface === 'dark') {
+    return {
+      label: 'text-[#FAF7EF]/85',
+      field:
+        'border-[#B9A16A]/35 bg-[#183629] text-[#FAF7EF] placeholder:text-[#FAF7EF]/45 hover:border-[#B9A16A]/70 focus:border-[#B9A16A] focus:ring-2 focus:ring-[#B9A16A]/25',
+      hint: 'text-[#FAF7EF]/65',
+      error: 'text-[#F0A49A]',
+      icon: 'text-[#B9A16A]',
+      toggle: 'text-[#FAF7EF]/70 hover:text-[#FAF7EF]',
+    };
+  }
   return {
-    label: 'text-[#202824]',
+    label: 'text-[#242923]',
     field:
-      'border-[#DCE5DE] bg-[#FFFFFF] text-[#202824] placeholder:text-[#58605B]/65 hover:border-[#858D87] focus:border-[#315C47] focus:ring-2 focus:ring-[#315C47]/20',
-    hint: 'text-[#58605B]',
-    error: 'text-[#D96B65]',
-    icon: 'text-[#58605B]',
-    toggle: 'text-[#58605B] hover:text-[#202824]',
+      'border-[#242923]/20 bg-[#FAF7EF] text-[#242923] placeholder:text-[#242923]/45 hover:border-[#183629]/45 focus:border-[#183629] focus:ring-2 focus:ring-[#183629]/15',
+    hint: 'text-[#242923]/70',
+    error: 'text-[#C96D61]',
+    icon: 'text-[#8A9C79]',
+    toggle: 'text-[#242923]/65 hover:text-[#10271D]',
   };
 }
 
@@ -74,7 +85,13 @@ export function Input({
   return (
     <div className={className}>
       {label && (
-        <label htmlFor={inputId} className={cn('mb-1.5 block text-xs font-medium', styles.label)}>
+        <label
+          htmlFor={inputId}
+          className={cn(
+            'mb-1.5 block text-[11px] font-semibold tracking-wider uppercase',
+            styles.label
+          )}
+        >
           {label}
         </label>
       )}
@@ -93,11 +110,11 @@ export function Input({
           type={type}
           aria-invalid={Boolean(error)}
           className={cn(
-            'w-full rounded-lg border py-2.5 text-sm transition outline-none disabled:cursor-not-allowed disabled:bg-[#EFEFEB] disabled:opacity-60',
+            'w-full rounded-md border py-2.5 text-sm transition outline-none disabled:cursor-not-allowed disabled:opacity-55',
             LeftIcon ? 'pl-9' : 'pl-3.5',
             rightAddon ? 'pr-10' : 'pr-3.5',
             styles.field,
-            error && '!border-[#D96B65]',
+            error && '!border-[#C96D61]',
             inputClassName
           )}
           {...rest}
@@ -215,7 +232,13 @@ export function Textarea({
   return (
     <div className={className}>
       {label && (
-        <label htmlFor={areaId} className={cn('mb-1.5 block text-xs font-medium', styles.label)}>
+        <label
+          htmlFor={areaId}
+          className={cn(
+            'mb-1.5 block text-[11px] font-semibold tracking-wider uppercase',
+            styles.label
+          )}
+        >
           {label}
         </label>
       )}
@@ -224,9 +247,9 @@ export function Textarea({
         rows={rows}
         aria-invalid={Boolean(error)}
         className={cn(
-          'w-full rounded-lg border px-3.5 py-2.5 text-sm transition outline-none disabled:cursor-not-allowed disabled:bg-[#EFEFEB] disabled:opacity-60',
+          'w-full rounded-md border px-3.5 py-2.5 text-sm transition outline-none disabled:cursor-not-allowed disabled:opacity-55',
           styles.field,
-          error && '!border-[#D96B65]'
+          error && '!border-[#C96D61]'
         )}
         {...rest}
       />

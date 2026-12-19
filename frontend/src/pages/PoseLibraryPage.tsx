@@ -164,7 +164,7 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
       </Alert>
 
       {/* Filter Card */}
-      <div className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
+      <div className="rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-5">
         <div className="grid gap-4 md:grid-cols-4">
           <div className="md:col-span-2">
             <Input
@@ -210,7 +210,7 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
           />
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE5DE] pt-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#242923]/12 pt-4">
           <div role="group" aria-label="Filter poses by category" className="flex flex-wrap gap-2">
             {CATEGORY_TABS.map((cat) => {
               const active = selectedCategory === cat.id;
@@ -223,10 +223,10 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
                     setLoading(true);
                     setSelectedCategory(cat.id);
                   }}
-                  className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                  className={`rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                     active
-                      ? 'border-[#315C47] bg-[#315C47] text-white'
-                      : 'border-[#DCE5DE] bg-[#F7F8F5] text-[#202824] hover:bg-[#EFEFEB]'
+                      ? 'border-[#183629] bg-[#183629] text-[#FAF7EF]'
+                      : 'border-[#242923]/15 bg-[#FAF7EF] text-[#242923] hover:border-[#183629]'
                   }`}
                 >
                   {cat.label}
@@ -234,7 +234,7 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
               );
             })}
           </div>
-          <span className="font-mono text-xs font-medium text-[#58605B]">
+          <span className="font-mono text-xs font-medium text-[#242923]/75">
             {loading ? 'Filtering…' : `${poses.length} poses shown`}
           </span>
         </div>
@@ -332,40 +332,40 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
               <Badge variant="stone">Camera: {activePose.requiredCameraView}</Badge>
             </div>
 
-            <div className="rounded-lg border border-[#DCE5DE] bg-[#EFEFEB] p-4 text-xs">
-              <p className="font-semibold text-[#202824]">Step-by-step Guidance (EN / TA)</p>
-              <p className="mt-1 text-[#202824]">{activePose.instructionsEn}</p>
-              <p className="font-tamil mt-1 text-[#58605B]">{activePose.instructionsTa}</p>
-              <p className="mt-2 font-semibold text-[#315C47]">
+            <div className="rounded-lg border border-[#242923]/12 bg-[#F3EBD8] p-4 text-xs">
+              <p className="font-semibold text-[#10271D]">Step-by-step Guidance (EN / TA)</p>
+              <p className="mt-1 text-[#10271D]">{activePose.instructionsEn}</p>
+              <p className="font-tamil mt-1 text-[#242923]/75">{activePose.instructionsTa}</p>
+              <p className="mt-2 font-semibold text-[#183629]">
                 Breathing cue: {activePose.breathingCueEn}
               </p>
-              <p className="font-tamil text-[#58605B]">{activePose.breathingCueTa}</p>
+              <p className="font-tamil text-[#242923]/75">{activePose.breathingCueTa}</p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-lg border border-[#DCE5DE] p-4 text-xs">
-                <p className="font-semibold text-[#202824]">Form Checks &amp; Joint Angles</p>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-[#202824]">
+              <div className="rounded-lg border border-[#242923]/12 p-4 text-xs">
+                <p className="font-semibold text-[#10271D]">Form Checks &amp; Joint Angles</p>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-[#10271D]">
                   {activePose.formChecks.map((check) => (
                     <li key={check}>{check}</li>
                   ))}
                 </ul>
                 {activePose.defaultConstraints.map((c) => (
-                  <p key={c.jointName} className="mt-2 text-[11px] text-[#58605B]">
+                  <p key={c.jointName} className="mt-2 text-[11px] text-[#242923]/75">
                     <strong>{c.jointName}:</strong> {c.minAngleDeg}°–{c.maxAngleDeg}° (amber ±
                     {c.amberToleranceDeg}°) — {c.cueEn}
                   </p>
                 ))}
               </div>
 
-              <div className="rounded-lg border border-[#DCE5DE] p-4 text-xs">
-                <p className="font-semibold text-[#202824]">Intended Muscles &amp; Transition</p>
+              <div className="rounded-lg border border-[#242923]/12 p-4 text-xs">
+                <p className="font-semibold text-[#10271D]">Intended Muscles &amp; Transition</p>
                 <ul className="mt-2 space-y-1">
                   {activePose.muscles.map((m) => (
                     <li key={m.muscleRegionId} className="flex items-center justify-between gap-2">
                       <span>
                         {m.muscleNameEn}{' '}
-                        <span className="font-tamil text-[#58605B]">({m.muscleNameTa})</span>
+                        <span className="font-tamil text-[#242923]/75">({m.muscleNameTa})</span>
                       </span>
                       <Badge variant={m.involvementRole === 'primary' ? 'moss' : 'gold'}>
                         {m.involvementRole}
@@ -373,7 +373,7 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-[11px] text-[#58605B]">
+                <p className="mt-3 text-[11px] text-[#242923]/75">
                   <strong>Transition:</strong> {activePose.transitionCueEn}
                 </p>
               </div>
@@ -392,7 +392,7 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
 
             {activePose.conditionRules.length > 0 && (
               <div>
-                <h3 className="text-xs font-semibold tracking-wider text-[#58605B] uppercase">
+                <h3 className="text-xs font-semibold tracking-wider text-[#242923]/75 uppercase">
                   Condition Suitability Notes (Non-Clinical)
                 </h3>
                 <div className="mt-2 space-y-2">
@@ -404,13 +404,13 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
                     return (
                       <div
                         key={rule.conditionSlug}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] px-3 py-2 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#242923]/12 bg-[#F3EBD8]/65 px-3 py-2 text-xs"
                       >
                         <div>
-                          <span className="font-semibold text-[#202824]">
+                          <span className="font-semibold text-[#10271D]">
                             {rule.conditionSlug}:{' '}
                           </span>
-                          <span className="text-[#58605B]">{rule.rationale}</span>
+                          <span className="text-[#242923]/75">{rule.rationale}</span>
                         </div>
                         <Badge variant={meta.variant}>{meta.label}</Badge>
                       </div>
@@ -421,11 +421,13 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
             )}
 
             <div>
-              <h3 className="text-xs font-semibold tracking-wider text-[#58605B] uppercase">
+              <h3 className="text-xs font-semibold tracking-wider text-[#242923]/75 uppercase">
                 Easier &amp; Accessible Variants ({activePose.variants.length})
               </h3>
               {activePose.variants.length === 0 ? (
-                <p className="mt-1 text-xs text-[#58605B]">No separate easier variants listed.</p>
+                <p className="mt-1 text-xs text-[#242923]/75">
+                  No separate easier variants listed.
+                </p>
               ) : (
                 <div className="mt-2 space-y-2">
                   {activePose.variants.map((variant) => (
