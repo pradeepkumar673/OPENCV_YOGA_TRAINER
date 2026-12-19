@@ -1161,7 +1161,11 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
 
         {/* Right / Anatomy Map, Calibration, Hold Timer & Framing Guidance */}
         <div className={`space-y-4 ${mobilePanel === 'camera' ? 'hidden lg:block' : ''}`}>
-          <MuscleAnatomyPanel pose={activePose} depthProxy={depthProxy} />
+          <MuscleAnatomyPanel
+            pose={activePose}
+            depthProxy={depthProxy}
+            jointEvaluations={jointEvaluations}
+          />
 
           {/* Hold Eligibility & Coverage-Aware Consistency Card */}
           <div className="rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-5 text-[#211F1B] shadow-[4px_5px_0_rgba(170,137,80,0.4)]">

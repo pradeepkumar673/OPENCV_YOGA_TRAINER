@@ -4,41 +4,45 @@ import {
   ANATOMY_EMG_LIMITATION_NOTICE,
   resolveAndValidatePoseMuscles,
   type AnatomyView,
+  type JointRuleEvaluation,
   type PoseDepthProxySnapshot,
   type PoseDto,
 } from '@yoga/shared';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { Alert, Badge, Button, ErrorBoundary } from '../ui';
-import { AnatomySilhouetteSvg, type ActiveMuscleHighlight } from './AnatomySilhouetteSvg';
+import type { ActiveMuscleHighlight } from './AnatomySilhouetteSvg';
+import { GymMuscleSvg, type DualAnatomyView } from './GymMuscleSvg';
 
 export interface MuscleAnatomyPanelProps {
   pose: PoseDto;
   depthProxy: PoseDepthProxySnapshot;
+  jointEvaluations?: JointRuleEvaluation[];
   forceTextFallback?: boolean;
 }
 
 export function MuscleAnatomyPanel({
   pose,
   depthProxy,
+  jointEvaluations = [],
   forceTextFallback = false,
 }: MuscleAnatomyPanelProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [viewOverride, setViewOverride] = useState<{
     poseSlug: string;
-    view: AnatomyView;
+    view: DualAnatomyView;
   } | null>(null);
   const [selectedMuscleId, setSelectedMuscleId] = useState<string | null>(null);
   const [showTextFallback, setShowTextFallback] = useState(forceTextFallback);
 
   const diagnostic = useMemo(() => resolveAndValidatePoseMuscles(pose), [pose]);
 
-  const defaultViewForPose: AnatomyView = useMemo(() => {
+  const primaryView: AnatomyView = useMemo(() => {
     const primary = diagnostic.resolved.find((r) => r.involvementRole === 'primary');
     return primary?.metadata.views[0] ?? 'front';
   }, [diagnostic]);
 
-  const activeView: AnatomyView =
-    viewOverride?.poseSlug === pose.slug ? viewOverride.view : defaultViewForPose;
+  const activeView: DualAnatomyView =
+    viewOverride?.poseSlug === pose.slug ? viewOverride.view : 'both';
 
   const highlightsById = useMemo(() => {
     const map = new Map<string, ActiveMuscleHighlight>();
@@ -63,6 +67,12 @@ export function MuscleAnatomyPanel({
   const depthPct =
     depthProxy.smoothedDepth !== null ? Math.round(depthProxy.smoothedDepth * 100) : null;
   const effectiveIntensity = depthProxy.smoothedDepth ?? 0.65;
+  const liveActive = depthProxy.smoothedDepth !== null || jointEvaluations.length > 0;
+  const inRangeCount = jointEvaluations.filter((j) => j.issueType === 'aligned').length;
+  const inTargetAlignment =
+    jointEvaluations.length > 0
+      ? inRangeCount / jointEvaluations.length >= 0.6
+      : (depthProxy.smoothedDepth ?? 0) >= 0.72;
 
   const renderFallbackTextList = () => (
     <div
@@ -113,6 +123,18 @@ export function MuscleAnatomyPanel({
 
         <div className="flex flex-wrap items-center gap-1.5">
           <div role="group" aria-label="Anatomy view orientation" className="flex gap-1">
+            <button
+              type="button"
+              aria-pressed={activeView === 'both'}
+              onClick={() => setViewOverride({ poseSlug: pose.slug, view: 'both' })}
+              className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
+                activeView === 'both'
+                  ? 'border-[#315C47] bg-[#183629] text-white'
+                  : 'border-[#242923]/12 bg-[#F3EBD8]/65 text-[#10271D] hover:bg-[#F3EBD8]'
+              }`}
+            >
+              Both
+            </button>
             <button
               type="button"
               aria-pressed={activeView === 'front'}
@@ -172,21 +194,43 @@ export function MuscleAnatomyPanel({
               }
             >
               <div className="flex flex-col items-center rounded-xl border border-[#242923]/12 bg-[#F3EBD8]/65 p-3">
-                <AnatomySilhouetteSvg
+                <div className="mb-2 flex w-full items-center justify-between gap-2 text-[10px] font-semibold tracking-wider uppercase">
+                  <span className="text-[#183629]">
+                    {liveActive
+                      ? inTargetAlignment
+                        ? 'Live Stretch Active'
+                        : 'Warming Into Stretch'
+                      : 'Target Stretch Map'}
+                  </span>
+                  {liveActive && (
+                    <span className="inline-flex items-center gap-1 text-[#C96D61]">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#C96D61]" />
+                      LIVE VISION
+                    </span>
+                  )}
+                </div>
+                <GymMuscleSvg
                   view={activeView}
+                  primaryView={primaryView}
                   highlightsById={highlightsById}
                   selectedMuscleId={activeDetail?.metadata.id ?? null}
                   depthIntensity={effectiveIntensity}
+                  liveActive={liveActive}
+                  inTargetAlignment={inTargetAlignment}
                   reducedMotion={prefersReducedMotion}
                   onSelectMuscle={setSelectedMuscleId}
                 />
                 <div className="mt-2 flex flex-wrap justify-center gap-3 text-[10px] text-[#242923]/75">
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#183629]" />
-                    Primary Focus
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#C96D61]" />
+                    Primary Stretch
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#779B83]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#B9A16A]" />
+                    Approaching
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#8A9C79]" />
                     Stabilizer
                   </span>
                 </div>
@@ -233,10 +277,6 @@ export function MuscleAnatomyPanel({
                     type="button"
                     onClick={() => {
                       setSelectedMuscleId(item.metadata.id);
-                      const preferredView = item.metadata.views[0];
-                      if (preferredView && preferredView !== activeView) {
-                        setViewOverride({ poseSlug: pose.slug, view: preferredView });
-                      }
                     }}
                     className={`rounded-md border px-2 py-1 text-[11px] font-medium transition ${
                       isSelected
@@ -260,10 +300,33 @@ export function MuscleAnatomyPanel({
             </div>
             <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#DCE5DE]">
               <div
-                className="h-full rounded-full bg-[#183629] transition-[width] duration-300"
+                className={`h-full rounded-full transition-[width] duration-300 ${
+                  inTargetAlignment && liveActive ? 'bg-[#C96D61]' : 'bg-[#183629]'
+                }`}
                 style={{ width: `${depthPct ?? 0}%` }}
               />
             </div>
+            {jointEvaluations.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {jointEvaluations.map((ev) => {
+                  const aligned = ev.issueType === 'aligned';
+                  return (
+                    <span
+                      key={ev.jointName}
+                      className={`rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                        aligned
+                          ? 'bg-[#183629]/12 text-[#183629]'
+                          : 'bg-[#C96D61]/15 text-[#9C3B30]'
+                      }`}
+                    >
+                      {ev.bodyRegionLabel}:{' '}
+                      {ev.smoothedAngleDeg !== null ? `${Math.round(ev.smoothedAngleDeg)}°` : '—'}{' '}
+                      {aligned ? '✓' : '•'}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
             <p className="mt-1.5 text-[10px] leading-relaxed text-[#242923]/75">
               {ANATOMY_EMG_LIMITATION_NOTICE}
             </p>
