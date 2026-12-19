@@ -17,19 +17,11 @@ export interface TabsProps {
   className?: string;
 }
 
-export function Tabs({
-  tabs,
-  defaultTabId,
-  activeTabId,
-  onTabChange,
-  surface = 'dark',
-  className = '',
-}: TabsProps) {
+export function Tabs({ tabs, defaultTabId, activeTabId, onTabChange, className = '' }: TabsProps) {
   const baseId = useId();
   const [internalId, setInternalId] = useState(defaultTabId || tabs[0]?.id || '');
   const currentId = activeTabId !== undefined ? activeTabId : internalId;
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const isLight = surface === 'light';
 
   function selectTab(nextId: string) {
     if (activeTabId === undefined) {
@@ -63,10 +55,7 @@ export function Tabs({
       <div
         role="tablist"
         aria-orientation="horizontal"
-        className={cn(
-          'flex flex-wrap gap-1.5 border-b pb-2.5',
-          isLight ? 'border-[#AA8950]/35' : 'border-[#AA8950]/25'
-        )}
+        className="inline-flex flex-wrap gap-1 rounded-lg border border-[#DCE5DE] bg-[#EFEFEB] p-1"
       >
         {tabs.map((tab, index) => {
           const isSelected = tab.id === activeTab?.id;
@@ -85,21 +74,14 @@ export function Tabs({
               onClick={() => selectTab(tab.id)}
               onKeyDown={(e) => handleKeyDown(e, index)}
               className={cn(
-                'cursor-pointer rounded-lg border px-3.5 py-2 text-sm font-medium transition',
+                'cursor-pointer rounded-md px-3.5 py-2 text-sm font-medium transition-colors duration-150',
                 isSelected
-                  ? 'border-[#AA8950] bg-[#F1E8D2] text-[#211F1B] shadow-[inset_0_-2px_0_0_#A94C36]'
-                  : isLight
-                    ? 'border-transparent bg-[#E5D7B9]/65 text-[#5A5244] hover:border-[#AA8950]/50 hover:text-[#211F1B]'
-                    : 'border-transparent bg-[#14231B] text-[#C9D2C4] hover:border-[#AA8950]/40 hover:bg-[#203B2B] hover:text-[#FAF6EC]'
+                  ? 'bg-[#FFFFFF] text-[#202824] shadow-xs'
+                  : 'text-[#58605B] hover:text-[#202824]'
               )}
             >
               {tab.tamilLabel && (
-                <span
-                  className={cn(
-                    'font-tamil mr-1.5 text-[11px] font-semibold',
-                    isSelected ? 'text-[#A94C36]' : 'text-[#AA8950]'
-                  )}
-                >
+                <span className="font-tamil mr-1.5 text-[11px] font-semibold text-[#315C47]">
                   {tab.tamilLabel}
                 </span>
               )}

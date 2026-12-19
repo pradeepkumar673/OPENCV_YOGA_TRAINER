@@ -9,25 +9,22 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 export type SurfaceMode = 'dark' | 'light';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:
-    'border-[#AA8950]/85 bg-[#203B2B] text-[#FAF6EC] shadow-[0_8px_20px_-10px_rgba(170,137,80,0.45),inset_0_1px_0_0_rgba(250,246,236,0.08)] hover:bg-[#294C36] hover:border-[#E5C98F] active:translate-y-px',
+  primary: 'border-[#315C47] bg-[#315C47] text-white hover:bg-[#1B382A] hover:border-[#1B382A]',
   secondary:
-    'border-[#AA8950]/75 bg-[#F1E8D2] text-[#211F1B] shadow-[0_6px_16px_-10px_rgba(33,31,27,0.35)] hover:bg-[#FAF6EC] hover:border-[#AA8950] active:translate-y-px',
-  outline:
-    'border-[#AA8950]/70 bg-transparent text-[#FAF6EC] hover:border-[#E9A6B7] hover:bg-[#203B2B]/55 active:translate-y-px',
+    'border-[#DCE5DE] bg-[#FFFFFF] text-[#202824] hover:bg-[#EFEFEB] hover:border-[#858D87]',
+  outline: 'border-[#DCE5DE] bg-[#FFFFFF] text-[#202824] hover:bg-[#EFEFEB] hover:border-[#315C47]',
   'outline-light':
-    'border-[#AA8950]/75 bg-transparent text-[#203B2B] hover:border-[#203B2B] hover:bg-[#E5D7B9]/55 active:translate-y-px',
-  text: 'border-transparent bg-transparent text-[#E5C98F] underline-offset-4 hover:text-[#F4C8D2] hover:underline active:translate-y-px',
+    'border-[#DCE5DE] bg-[#FFFFFF] text-[#202824] hover:bg-[#EFEFEB] hover:border-[#315C47]',
+  text: 'border-transparent bg-transparent text-[#315C47] hover:bg-[#DCE7DC]/60 hover:text-[#1B382A]',
   'text-light':
-    'border-transparent bg-transparent text-[#203B2B] underline-offset-4 hover:text-[#A94C36] hover:underline active:translate-y-px',
-  destructive:
-    'border-[#A94C36] bg-[#A94C36] text-[#FAF6EC] shadow-[0_6px_16px_-8px_rgba(169,76,54,0.5)] hover:bg-[#bf5a42] hover:border-[#bf5a42] active:translate-y-px',
+    'border-transparent bg-transparent text-[#315C47] hover:bg-[#DCE7DC]/60 hover:text-[#1B382A]',
+  destructive: 'border-[#D96B65] bg-[#D96B65] text-white hover:bg-[#c25751] hover:border-[#c25751]',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs gap-1.5',
-  md: 'h-10 px-4 text-sm gap-2',
-  lg: 'h-11 px-6 text-sm gap-2.5',
+  sm: 'min-h-8 px-3 py-1.5 text-xs gap-1.5',
+  md: 'min-h-10 px-4 py-2 text-sm gap-2',
+  lg: 'min-h-11 px-6 py-2.5 text-sm gap-2',
 };
 
 const ICON_SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -58,7 +55,7 @@ export function Button({
   children,
   variant = 'primary',
   size = 'md',
-  surface = 'dark',
+  surface = 'light',
   type = 'button',
   loading = false,
   disabled = false,
@@ -76,7 +73,7 @@ export function Button({
       disabled={isDisabled}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center rounded-md border font-semibold tracking-wide transition duration-150 focus-visible:ring-2 focus-visible:ring-[#E9A6B7] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
+        'inline-flex cursor-pointer items-center justify-center rounded-lg border font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#315C47]/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#E6EAE3] disabled:text-[#58605B] disabled:border-[#DCE5DE] disabled:opacity-60',
         VARIANT_CLASSES[resolved],
         SIZE_CLASSES[size],
         className
@@ -108,7 +105,7 @@ export function IconButton({
   label,
   variant = 'outline',
   size = 'md',
-  surface = 'dark',
+  surface = 'light',
   type = 'button',
   loading = false,
   disabled = false,
@@ -126,7 +123,7 @@ export function IconButton({
       title={label}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center rounded-md border transition duration-150 focus-visible:ring-2 focus-visible:ring-[#E9A6B7] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
+        'inline-flex cursor-pointer items-center justify-center rounded-lg border transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#315C47]/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
         VARIANT_CLASSES[resolved],
         ICON_SIZE_CLASSES[size],
         className

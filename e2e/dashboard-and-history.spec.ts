@@ -12,7 +12,7 @@ test.describe('Step 11 Dashboard & Session Detail Routes', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/sign-in$/);
-    await expect(page.getByRole('heading', { name: /Account & Session Access/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Welcome to SanaMotion AI/i })).toBeVisible();
 
     // Mobile viewport redirect guard on nested /history/:id route
     await page.setViewportSize({ width: 390, height: 844 });

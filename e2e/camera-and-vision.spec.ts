@@ -17,7 +17,7 @@ test.describe('Step 06 Browser Camera Privacy & Synthetic 33-Landmark Replay', (
 
     await page.goto('/session');
     await expect(
-      page.getByRole('heading', { name: /Guided Yoga Session & Posture Sanctuary/i })
+      page.getByRole('heading', { level: 1, name: /Live AI Yoga Session/i })
     ).toBeVisible();
     await expect(page.getByText(/On-Device Privacy Guarantee/i)).toBeVisible();
 
@@ -35,7 +35,7 @@ test.describe('Step 06 Browser Camera Privacy & Synthetic 33-Landmark Replay', (
     await expect(mirrorBtn).toHaveAttribute('aria-pressed', 'false');
 
     // Navigate away and verify zero media uploads occurred
-    await page.getByRole('link', { name: 'Pose Library', exact: true }).first().click();
+    await page.goto('/poses');
     await expect(page).toHaveURL(/\/poses$/);
     expect(uploadedMediaRequests).toEqual([]);
   });

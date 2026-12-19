@@ -10,7 +10,7 @@ test.describe('Step 04 Protected Routes & Auth Entry', () => {
 
     await page.goto('/assessment');
     await expect(page).toHaveURL(/\/sign-in$/);
-    await expect(page.getByRole('heading', { name: /Account & Session Access/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Welcome to SanaMotion AI/i })).toBeVisible();
 
     await page.getByLabel(/Email Address/i).fill('bad-email');
     await page.getByRole('button', { name: /^Sign In$/i }).click();

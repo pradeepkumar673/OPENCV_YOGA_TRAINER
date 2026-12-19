@@ -37,7 +37,7 @@ describe('Step 04 Auth, Protected Routes, Onboarding, Intake & Safety Gate', () 
     render(<App />);
 
     expect(
-      await screen.findByRole('heading', { name: /Account & Session Access/i })
+      await screen.findByRole('heading', { name: /Welcome to SanaMotion AI/i })
     ).toBeInTheDocument();
 
     const user = userEvent.setup();
@@ -209,7 +209,7 @@ describe('Step 04 Auth, Protected Routes, Onboarding, Intake & Safety Gate', () 
     );
 
     expect(
-      await screen.findByRole('heading', { name: /Health Intake & Red-Flag Screening/i })
+      await screen.findByRole('heading', { name: /Health Assessment & Safety Screening/i })
     ).toBeInTheDocument();
 
     // Wait for intake form to finish loading and select Yes on first red-flag

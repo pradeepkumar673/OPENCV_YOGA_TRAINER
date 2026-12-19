@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  CalendarClock,
-  CheckCircle2,
-  Clock,
-  Flower2,
-  Play,
-  RefreshCw,
-  ShieldAlert,
-} from 'lucide-react';
+import { CheckCircle2, Clock, Flower2, Play, RefreshCw, ShieldAlert } from 'lucide-react';
 import type { GeneratedPlan, PlanItemOverrideSchema, PoseDto } from '@yoga/shared';
 import type { z } from 'zod';
 import { ApiClientError } from '../api/client';
@@ -21,7 +13,7 @@ import {
 import { fetchPoses } from '../api/poses';
 import { useAuthStore } from '../store/useAuthStore';
 import { type UiLanguage } from '../theme/yogaCopy';
-import { PageShell } from '../components/layout/PageShell';
+import { WorkspaceShell } from '../components/layout/WorkspaceShell';
 import {
   Alert,
   Badge,
@@ -45,6 +37,16 @@ const PHASE_META: Record<string, { label: string; variant: 'gold' | 'moss' | 'bl
   main: { label: 'Main Practice', variant: 'moss' },
   cooldown: { label: 'Cool-down', variant: 'blossom' },
 };
+
+const WEEKLY_SCHEDULE = [
+  { day: 'MON', status: 'Completed', tone: 'completed' },
+  { day: 'TUE', status: 'Completed', tone: 'completed' },
+  { day: 'WED', status: 'Rest Day', tone: 'rest' },
+  { day: 'THU', status: 'Completed', tone: 'completed' },
+  { day: 'FRI', status: 'Completed', tone: 'completed' },
+  { day: 'SAT • TODAY', status: 'Guided Flow', tone: 'today' },
+  { day: 'SUN', status: 'Gentle Breath', tone: 'rest' },
+] as const;
 
 export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlannerPageProps) {
   const accessToken = useAuthStore((s) => s.accessToken);
@@ -180,368 +182,380 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
   };
 
   return (
-    <PageShell language={language} onToggleLanguage={onToggleLanguage}>
-      <section className="forest-surface border-b border-[#AA8950]/25 py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#AA8950] bg-[#14231B] text-[#E9A6B7]">
-                  <CalendarClock className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <Badge variant="gold">Deterministic Planner</Badge>
-                <Badge variant="blossom">15–20 Min Conservative Window</Badge>
-              </div>
-              <h1 className="font-display mt-4 text-3xl font-bold text-[#FAF6EC] sm:text-4xl">
-                Session Planner & Variant Builder
-              </h1>
-              <p className="font-tamil mt-1 text-sm font-semibold text-[#E9A6B7]">
-                பாதுகாப்பான 15–20 நிமிட பயிற்சித் திட்டம்
-              </p>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#C9D2C4]">
-                Every plan enforces the server safety gate first, excludes contraindicated poses,
-                adapts avoid-tagged movements to easier variants, and stays within 15–20 minutes.
-              </p>
+    <WorkspaceShell
+      title="Personalized Yoga Therapy Plan"
+      subtitle={`Safe 15–20 min conservative routine • ${targetMinutes} min target`}
+      language={language}
+      onToggleLanguage={onToggleLanguage}
+      headerActions={
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link to="/poses">
+            <Button variant="outline" size="md">
+              <Flower2 className="h-4 w-4" aria-hidden="true" />
+              Browse Pose Library
+            </Button>
+          </Link>
+          <Link to="/session" state={plan ? { generatedPlan: plan } : undefined}>
+            <Button variant="primary" size="md">
+              <Play className="h-4 w-4" aria-hidden="true" />
+              Start Today&apos;s Session
+            </Button>
+          </Link>
+        </div>
+      }
+    >
+      {/* Weekly Schedule Timeline */}
+      <section className="space-y-3 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-title text-base font-semibold text-[#202824]">Weekly Schedule</h2>
+          <span className="text-xs text-[#58605B]">5 guided sessions + 2 active recovery days</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+          {WEEKLY_SCHEDULE.map((item) => (
+            <div
+              key={item.day}
+              className={`rounded-lg border p-3 ${
+                item.tone === 'completed'
+                  ? 'border-[#65A47B]/40 bg-[#E3F0E7] text-[#234730]'
+                  : item.tone === 'today'
+                    ? 'border-[#315C47] bg-[#DCE7DC] text-[#1B382A]'
+                    : 'border-[#DCE5DE] bg-[#EFEFEB] text-[#58605B]'
+              }`}
+            >
+              <p className="font-mono text-xs font-medium">{item.day}</p>
+              <p className="mt-1 text-xs font-medium">{item.status}</p>
             </div>
-
-            <Link to="/poses">
-              <Button variant="outline" surface="dark" size="md">
-                <Flower2 className="h-4 w-4" aria-hidden="true" />
-                Browse Pose Library
-              </Button>
-            </Link>
-          </div>
+          ))}
         </div>
       </section>
 
-      <section className="parchment-surface py-12">
-        <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-          {gateBlockedError ? (
-            <Alert variant="error" title="Session Planning Blocked by Safety Gate">
-              <div className="space-y-3">
-                <p>{gateBlockedError.message}</p>
-                <div className="flex flex-wrap gap-3">
-                  <Link to="/assessment">
-                    <Button variant="outline" surface="light" size="sm">
-                      Review Health Assessment
-                    </Button>
-                  </Link>
-                  <Link to="/onboarding">
-                    <Button variant="outline" surface="light" size="sm">
-                      Check Consent Settings
-                    </Button>
-                  </Link>
-                </div>
+      {gateBlockedError ? (
+        <Alert variant="error" title="Session Planning Blocked by Safety Gate">
+          <div className="space-y-3">
+            <p>{gateBlockedError.message}</p>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/assessment">
+                <Button variant="outline" size="sm">
+                  Review Health Assessment
+                </Button>
+              </Link>
+              <Link to="/onboarding">
+                <Button variant="outline" size="sm">
+                  Check Consent Settings
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </Alert>
+      ) : loadError ? (
+        <ErrorState
+          title="Planner request failed"
+          message={loadError}
+          onRetry={() => {
+            setLoading(true);
+            setLoadError(null);
+            setRefreshTick((t) => t + 1);
+          }}
+        />
+      ) : (
+        <>
+          {/* Planner Controls */}
+          <div className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
+            <div className="grid gap-4 md:grid-cols-4">
+              <Select
+                label="Target Session Length"
+                value={String(targetMinutes)}
+                onChange={(val) => {
+                  setLoading(true);
+                  setConfirmedPlanId(null);
+                  setTargetMinutes(Number(val));
+                }}
+                options={[
+                  { value: '15', label: '15 minutes (900s)' },
+                  { value: '16', label: '16 minutes (960s)' },
+                  { value: '17', label: '17 minutes (1020s)' },
+                  { value: '18', label: '18 minutes (1080s)' },
+                  { value: '19', label: '19 minutes (1140s)' },
+                  { value: '20', label: '20 minutes (1200s)' },
+                ]}
+              />
+
+              <Select
+                label="Pacing Preference"
+                value={difficultyPreference}
+                onChange={(val) => {
+                  setLoading(true);
+                  setConfirmedPlanId(null);
+                  setDifficultyPreference(val as '' | 'gentle' | 'moderate' | 'restorative');
+                }}
+                options={[
+                  { value: '', label: 'Auto from safety profile' },
+                  { value: 'gentle', label: 'Gentle only' },
+                  { value: 'restorative', label: 'Restorative focus' },
+                  { value: 'moderate', label: 'Allow moderate (if safe)' },
+                ]}
+              />
+
+              <Input
+                label="Optional Custom Routine Title"
+                placeholder="e.g. Evening Gentle Recovery"
+                value={planTitle}
+                onChange={(e) => setPlanTitle(e.target.value)}
+              />
+
+              <div className="flex items-end gap-2">
+                <Button
+                  variant="outline"
+                  size="md"
+                  onClick={() => {
+                    setLoading(true);
+                    setOverrides([]);
+                    setConfirmedPlanId(null);
+                    setRefreshTick((t) => t + 1);
+                  }}
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  Reset
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
+                  disabled={loading || saving || plan?.status !== 'ready'}
+                  onClick={() => void handleConfirmSave()}
+                >
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  {saving ? 'Saving…' : 'Confirm Plan'}
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              <CardSkeleton />
+              <CardSkeleton />
+            </div>
+          ) : plan?.status === 'cannot_build_plan' ? (
+            <Alert variant="warning" title="Cannot Build Safe Plan (No Padding)">
+              <div className="space-y-2">
+                <p>{plan.cannotBuildReason}</p>
+                {plan.excludedPoses.length > 0 && (
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-xs">
+                    {plan.excludedPoses.map((ex) => (
+                      <li key={ex.poseSlug}>
+                        <strong>{ex.commonNameEn}:</strong> {ex.reason}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </Alert>
-          ) : loadError ? (
-            <ErrorState
-              title="Planner request failed"
-              message={loadError}
-              onRetry={() => {
-                setLoading(true);
-                setLoadError(null);
-                setRefreshTick((t) => t + 1);
-              }}
-            />
           ) : (
-            <>
-              <div className="rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-5 shadow-[5px_6px_0_rgba(170,137,80,0.45)]">
-                <div className="grid gap-4 md:grid-cols-4">
-                  <Select
-                    surface="light"
-                    label="Target Session Length"
-                    value={String(targetMinutes)}
-                    onChange={(val) => {
-                      setLoading(true);
-                      setConfirmedPlanId(null);
-                      setTargetMinutes(Number(val));
-                    }}
-                    options={[
-                      { value: '15', label: '15 minutes (900s)' },
-                      { value: '16', label: '16 minutes (960s)' },
-                      { value: '17', label: '17 minutes (1020s)' },
-                      { value: '18', label: '18 minutes (1080s)' },
-                      { value: '19', label: '19 minutes (1140s)' },
-                      { value: '20', label: '20 minutes (1200s)' },
-                    ]}
-                  />
-
-                  <Select
-                    surface="light"
-                    label="Pacing Preference"
-                    value={difficultyPreference}
-                    onChange={(val) => {
-                      setLoading(true);
-                      setConfirmedPlanId(null);
-                      setDifficultyPreference(val as '' | 'gentle' | 'moderate' | 'restorative');
-                    }}
-                    options={[
-                      { value: '', label: 'Auto from safety profile' },
-                      { value: 'gentle', label: 'Gentle only' },
-                      { value: 'restorative', label: 'Restorative focus' },
-                      { value: 'moderate', label: 'Allow moderate (if safe)' },
-                    ]}
-                  />
-
-                  <Input
-                    surface="light"
-                    label="Optional Custom Routine Title"
-                    placeholder="e.g. Evening Gentle Recovery"
-                    value={planTitle}
-                    onChange={(e) => setPlanTitle(e.target.value)}
-                  />
-
-                  <div className="flex items-end gap-2">
-                    <Button
-                      variant="outline"
-                      surface="light"
-                      size="md"
-                      onClick={() => {
-                        setLoading(true);
-                        setOverrides([]);
-                        setConfirmedPlanId(null);
-                        setRefreshTick((t) => t + 1);
-                      }}
-                    >
-                      <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                      Reset
-                    </Button>
-                    <Button
-                      variant="primary"
-                      size="md"
-                      disabled={loading || saving || plan?.status !== 'ready'}
-                      onClick={() => void handleConfirmSave()}
-                    >
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                      {saving ? 'Saving…' : 'Confirm Plan'}
-                    </Button>
-                  </div>
-                </div>
-              </div>
-
-              {loading ? (
-                <div className="grid gap-4 md:grid-cols-2">
-                  <CardSkeleton />
-                  <CardSkeleton />
-                </div>
-              ) : plan?.status === 'cannot_build_plan' ? (
-                <Alert variant="warning" title="Cannot Build Safe Plan (No Padding)">
-                  <div className="space-y-2">
-                    <p>{plan.cannotBuildReason}</p>
-                    {plan.excludedPoses.length > 0 && (
-                      <ul className="mt-2 list-disc space-y-1 pl-5 text-xs">
-                        {plan.excludedPoses.map((ex) => (
-                          <li key={ex.poseSlug}>
-                            <strong>{ex.commonNameEn}:</strong> {ex.reason}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </Alert>
-              ) : (
-                plan && (
-                  <div className="space-y-6">
-                    {confirmedPlanId && (
-                      <Alert variant="success" title="Plan Confirmed & Saved to Your Profile">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <span>
-                            Saved plan ID{' '}
-                            <code className="font-mono text-xs">{confirmedPlanId}</code>. Ready for
-                            guided live session in Step 10.
-                          </span>
-                          <Link to="/session" state={{ generatedPlan: plan }}>
-                            <Button variant="primary" size="sm">
-                              <Play className="h-4 w-4" aria-hidden="true" />
-                              Open Session View
-                            </Button>
-                          </Link>
-                        </div>
-                      </Alert>
-                    )}
-
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#AA8950]/50 bg-[#F2E9D5] px-5 py-4 text-sm">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <Badge surface="light" variant="moss">
-                          Planner v{plan.plannerVersion}
-                        </Badge>
-                        {plan.isDemoCatalog && (
-                          <Badge surface="light" variant="blossom">
-                            Demo Starter Catalog
-                          </Badge>
-                        )}
-                        <span className="font-semibold text-[#14231B]">
-                          {plan.poseCount} poses · {Math.round(plan.totalDurationSeconds / 60)} min
-                          ({plan.totalDurationSeconds}s total)
-                        </span>
-                      </div>
-                      <span className="flex items-center gap-1.5 text-xs font-semibold text-[#5A5244]">
-                        <Clock className="h-4 w-4" aria-hidden="true" />
-                        Warm-up → Main → Cool-down
+            plan && (
+              <div className="space-y-6">
+                {confirmedPlanId && (
+                  <Alert variant="success" title="Plan Confirmed & Saved to Your Profile">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span>
+                        Saved plan ID <code className="font-mono text-xs">{confirmedPlanId}</code>.
+                        Ready for guided live session.
                       </span>
+                      <Link to="/session" state={{ generatedPlan: plan }}>
+                        <Button variant="primary" size="sm">
+                          <Play className="h-4 w-4" aria-hidden="true" />
+                          Open Session View
+                        </Button>
+                      </Link>
                     </div>
+                  </Alert>
+                )}
 
-                    {plan.excludedPoses.length > 0 && (
-                      <Alert
-                        variant="info"
-                        title={`Safety Filter Excluded ${plan.excludedPoses.length} Pose(s)`}
-                      >
-                        <ul className="mt-1 list-disc space-y-1 pl-5 text-xs">
-                          {plan.excludedPoses.map((ex) => (
-                            <li key={ex.poseSlug}>
-                              <strong>{ex.commonNameEn}:</strong> {ex.reason}
-                            </li>
-                          ))}
-                        </ul>
-                      </Alert>
-                    )}
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] px-5 py-4 text-sm">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Badge variant="moss">Planner v{plan.plannerVersion}</Badge>
+                    {plan.isDemoCatalog && <Badge variant="blossom">Demo Starter Catalog</Badge>}
+                    <span className="font-mono font-medium text-[#202824]">
+                      {plan.poseCount} poses · {Math.round(plan.totalDurationSeconds / 60)} min (
+                      {plan.totalDurationSeconds}s total)
+                    </span>
+                  </div>
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-[#58605B]">
+                    <Clock className="h-4 w-4 text-[#315C47]" aria-hidden="true" />
+                    Warm-up → Main → Cool-down
+                  </span>
+                </div>
 
-                    <div className="space-y-4">
-                      {plan.items.map((item) => {
-                        const phaseMeta = PHASE_META[item.phase] ?? {
-                          label: item.phase,
-                          variant: 'moss' as const,
-                        };
-                        const replacementOptions = [
-                          { value: item.poseSlug, label: `Keep: ${item.commonNameEn}` },
-                          ...plan.eligiblePoseSlugs
-                            .filter((slug) => slug !== item.poseSlug)
-                            .map((slug) => {
-                              const found = catalogBySlug.get(slug);
-                              return {
-                                value: slug,
-                                label: `Swap to: ${found?.commonNameEn ?? slug} (${found?.category ?? 'pose'})`,
-                              };
-                            }),
-                        ];
+                {plan.excludedPoses.length > 0 && (
+                  <Alert
+                    variant="info"
+                    title={`Safety Filter Excluded ${plan.excludedPoses.length} Pose(s)`}
+                  >
+                    <ul className="mt-1 list-disc space-y-1 pl-5 text-xs">
+                      {plan.excludedPoses.map((ex) => (
+                        <li key={ex.poseSlug}>
+                          <strong>{ex.commonNameEn}:</strong> {ex.reason}
+                        </li>
+                      ))}
+                    </ul>
+                  </Alert>
+                )}
 
-                        const variantOptions = [
-                          { value: '', label: 'Base pose (no variant)' },
-                          ...item.availableVariants.map((v) => ({
-                            value: v.slug,
-                            label: `Easier: ${v.titleEn}`,
-                          })),
-                        ];
+                <section className="space-y-4">
+                  <h2 className="font-headline text-lg font-semibold text-[#202824]">
+                    Today&apos;s Pose Sequence
+                  </h2>
 
-                        return (
-                          <article
-                            key={`${item.sequenceOrder}-${item.poseSlug}`}
-                            className="rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-5 shadow-[4px_5px_0_rgba(170,137,80,0.45)]"
-                          >
-                            <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                    {plan.items.map((item) => {
+                      const phaseMeta = PHASE_META[item.phase] ?? {
+                        label: item.phase,
+                        variant: 'moss' as const,
+                      };
+                      const replacementOptions = [
+                        { value: item.poseSlug, label: `Keep: ${item.commonNameEn}` },
+                        ...plan.eligiblePoseSlugs
+                          .filter((slug) => slug !== item.poseSlug)
+                          .map((slug) => {
+                            const found = catalogBySlug.get(slug);
+                            return {
+                              value: slug,
+                              label: `Swap to: ${found?.commonNameEn ?? slug} (${found?.category ?? 'pose'})`,
+                            };
+                          }),
+                      ];
+
+                      const variantOptions = [
+                        { value: '', label: 'Base pose (no variant)' },
+                        ...item.availableVariants.map((v) => ({
+                          value: v.slug,
+                          label: `Easier: ${v.titleEn}`,
+                        })),
+                      ];
+
+                      return (
+                        <article
+                          key={`${item.sequenceOrder}-${item.poseSlug}`}
+                          className="flex flex-col justify-between gap-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6"
+                        >
+                          <div className="space-y-3">
+                            <div className="flex items-start justify-between gap-3">
                               <div>
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-numeric inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#14231B] text-xs font-bold text-[#FAF6EC]">
+                                  <span className="font-mono inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#315C47] text-xs font-medium text-white">
                                     {item.sequenceOrder}
                                   </span>
-                                  <Badge surface="light" variant={phaseMeta.variant}>
-                                    {phaseMeta.label}
-                                  </Badge>
-                                  <Badge surface="light" variant="gold">
-                                    {item.difficulty}
-                                  </Badge>
+                                  <Badge variant={phaseMeta.variant}>{phaseMeta.label}</Badge>
+                                  <Badge variant="stone">{item.difficulty}</Badge>
                                   {item.selectedVariant && (
-                                    <Badge surface="light" variant="blossom">
+                                    <Badge variant="blossom">
                                       Adapted: {item.selectedVariant.titleEn}
                                     </Badge>
                                   )}
                                 </div>
-                                <h2 className="font-display mt-2 text-xl font-bold text-[#14231B]">
+                                <h3 className="font-title mt-2.5 text-lg font-semibold text-[#202824]">
                                   {item.commonNameEn}{' '}
-                                  <span className="text-sm font-normal text-[#A94C36]">
+                                  <span className="text-sm font-normal text-[#58605B]">
                                     ({item.sanskritName})
                                   </span>
-                                </h2>
-                                <p className="font-tamil text-xs text-[#5A5244]">
+                                </h3>
+                                <p className="font-tamil text-xs text-[#58605B]">
                                   {item.commonNameTa}
                                 </p>
                               </div>
 
-                              <div className="text-right text-xs font-semibold text-[#14231B]">
-                                <span className="font-numeric text-base">
+                              <div className="text-right text-xs text-[#58605B]">
+                                <span className="font-mono text-base font-semibold text-[#202824]">
                                   {item.plannedSeconds}s
                                 </span>{' '}
                                 hold
                                 {item.restAfterSeconds > 0 && (
-                                  <span className="block text-[#5A5244]">
-                                    + {item.restAfterSeconds}s calm transition
-                                  </span>
+                                  <span className="block">+ {item.restAfterSeconds}s rest</span>
                                 )}
                               </div>
                             </div>
 
-                            <p className="mt-3 flex items-start gap-2 rounded-lg bg-[#EEF4EE] px-3 py-2 text-xs text-[#1C4731]">
+                            <div className="flex items-start gap-2 rounded-lg border border-[#DCE5DE] bg-[#EFEFEB] p-3 text-xs text-[#58605B]">
                               <ShieldAlert
-                                className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#315C47]"
                                 aria-hidden="true"
                               />
                               <span>{item.selectionExplanation}</span>
-                            </p>
-
-                            <div className="mt-4 grid gap-3 border-t border-[#AA8950]/25 pt-4 sm:grid-cols-2">
-                              <Select
-                                surface="light"
-                                label="Easier Variant Adaptation"
-                                value={item.selectedVariant?.slug ?? ''}
-                                onChange={(nextVar) => {
-                                  updateOverride(item.poseSlug, {
-                                    variantSlug: nextVar === '' ? null : nextVar,
-                                  });
-                                }}
-                                options={variantOptions}
-                              />
-
-                              <Select
-                                surface="light"
-                                label="Replace with Eligible Pose"
-                                value={item.poseSlug}
-                                onChange={(nextSlug) => {
-                                  if (nextSlug !== item.poseSlug) {
-                                    updateOverride(item.poseSlug, {
-                                      replacementPoseSlug: nextSlug,
-                                      variantSlug: undefined,
-                                    });
-                                  }
-                                }}
-                                options={replacementOptions}
-                              />
                             </div>
-                          </article>
-                        );
-                      })}
-                    </div>
+                          </div>
 
-                    {savedPlans.length > 0 && (
-                      <div className="rounded-xl border border-[#AA8950]/45 bg-[#FAF6EC] p-5">
-                        <h3 className="font-display text-lg font-bold text-[#14231B]">
-                          Confirmed Plans ({savedPlans.length})
-                        </h3>
-                        <ul className="mt-3 space-y-2 text-xs">
-                          {savedPlans.slice(0, 5).map((sp) => (
-                            <li
-                              key={sp.id}
-                              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#AA8950]/30 bg-white/65 px-3 py-2"
-                            >
-                              <span className="font-semibold text-[#14231B]">{sp.title}</span>
-                              <span className="text-[#5A5244]">
-                                {sp.actualDurationMin} min · v{sp.plannerVersion} ·{' '}
-                                <Badge surface="light" variant="moss">
-                                  {sp.status}
-                                </Badge>
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
+                          <div className="grid gap-3 border-t border-[#DCE5DE] pt-4 sm:grid-cols-2">
+                            <Select
+                              label="Easier Variant Adaptation"
+                              value={item.selectedVariant?.slug ?? ''}
+                              onChange={(nextVar) => {
+                                updateOverride(item.poseSlug, {
+                                  variantSlug: nextVar === '' ? null : nextVar,
+                                });
+                              }}
+                              options={variantOptions}
+                            />
+
+                            <Select
+                              label="Replace with Eligible Pose"
+                              value={item.poseSlug}
+                              onChange={(nextSlug) => {
+                                if (nextSlug !== item.poseSlug) {
+                                  updateOverride(item.poseSlug, {
+                                    replacementPoseSlug: nextSlug,
+                                    variantSlug: undefined,
+                                  });
+                                }
+                              }}
+                              options={replacementOptions}
+                            />
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
-                )
-              )}
-            </>
+                </section>
+
+                {savedPlans.length > 0 && (
+                  <div className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
+                    <h3 className="font-title text-base font-semibold text-[#202824]">
+                      Confirmed Plans ({savedPlans.length})
+                    </h3>
+                    <ul className="mt-3 space-y-2 text-xs">
+                      {savedPlans.slice(0, 5).map((sp) => (
+                        <li
+                          key={sp.id}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] px-4 py-2.5"
+                        >
+                          <span className="font-medium text-[#202824]">{sp.title}</span>
+                          <span className="font-mono text-[#58605B]">
+                            {sp.actualDurationMin} min · v{sp.plannerVersion} ·{' '}
+                            <Badge variant="moss">{sp.status}</Badge>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Wellness Disclaimer */}
+                <div className="flex items-start gap-3 rounded-xl border border-[#DCE5DE] bg-[#EFEFEB] p-4 text-xs text-[#58605B]">
+                  <span
+                    className="material-symbols-outlined text-[18px] text-[#315C47]"
+                    aria-hidden="true"
+                  >
+                    info
+                  </span>
+                  <p>
+                    This sequence is generated from your self-reported wellness goals and safety
+                    screening. It is not a clinically reviewed medical prescription. Stop any pose
+                    that causes discomfort.
+                  </p>
+                </div>
+              </div>
+            )
           )}
-        </div>
-      </section>
-    </PageShell>
+        </>
+      )}
+    </WorkspaceShell>
   );
 }

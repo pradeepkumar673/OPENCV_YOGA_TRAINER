@@ -67,9 +67,9 @@ export function MuscleAnatomyPanel({
   const renderFallbackTextList = () => (
     <div
       data-testid="anatomy-text-fallback"
-      className="space-y-2 rounded-lg border border-[#AA8950]/45 bg-[#14231B] p-3.5 text-xs text-[#FAF6EC]"
+      className="space-y-2 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3.5 text-xs text-[#202824]"
     >
-      <p className="font-semibold text-[#E5C98F]">
+      <p className="font-semibold text-[#315C47]">
         Accessible Muscle Region List (
         {prefersReducedMotion ? 'Reduced Motion Active' : 'Text View'})
       </p>
@@ -77,20 +77,20 @@ export function MuscleAnatomyPanel({
         {diagnostic.resolved.map((item) => (
           <li
             key={item.metadata.id}
-            className="rounded border border-[#AA8950]/30 bg-[#192D21] p-2.5"
+            className="rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] p-2.5"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-bold">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold">
                 {item.metadata.nameEn}{' '}
-                <span className="font-tamil font-normal text-[#C9D2C4]">
+                <span className="font-tamil font-normal text-[#58605B]">
                   ({item.metadata.nameTa})
                 </span>
               </span>
-              <Badge variant={item.involvementRole === 'primary' ? 'vermilion' : 'gold'}>
+              <Badge variant={item.involvementRole === 'primary' ? 'moss' : 'gold'}>
                 {item.involvementRole}
               </Badge>
             </div>
-            <p className="mt-1 text-[11px] text-[#C9D2C4]">{item.metadata.plainExplanationEn}</p>
+            <p className="mt-1 text-[11px] text-[#58605B]">{item.metadata.plainExplanationEn}</p>
           </li>
         ))}
       </ul>
@@ -99,20 +99,52 @@ export function MuscleAnatomyPanel({
 
   return (
     <section
-      aria-label="Human Muscle Anatomy Map"
-      className="rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-5 text-[#211F1B] shadow-[4px_5px_0_rgba(170,137,80,0.4)]"
+      aria-label="Intended Muscle Engagement Map"
+      className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-4 text-[#202824]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#5A5244]">
-          <Activity className="h-4 w-4 text-[#A94C36]" aria-hidden="true" />
-          Intended Muscle Focus
-        </span>
-        <Badge surface="light" variant="blossom">
-          Not EMG · Visual Only
-        </Badge>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE5DE] pb-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <Activity className="h-4 w-4 text-[#315C47]" aria-hidden="true" />
+            <h3 className="font-title text-sm font-semibold text-[#202824]">Muscle Engagement</h3>
+          </div>
+          <p className="text-[11px] text-[#58605B]">Intended regions • Not EMG measurement</p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <div role="group" aria-label="Anatomy view orientation" className="flex gap-1">
+            <button
+              type="button"
+              aria-pressed={activeView === 'front'}
+              onClick={() => setViewOverride({ poseSlug: pose.slug, view: 'front' })}
+              className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
+                activeView === 'front'
+                  ? 'border-[#315C47] bg-[#315C47] text-white'
+                  : 'border-[#DCE5DE] bg-[#F7F8F5] text-[#202824] hover:bg-[#EFEFEB]'
+              }`}
+            >
+              Front
+            </button>
+            <button
+              type="button"
+              aria-pressed={activeView === 'back'}
+              onClick={() => setViewOverride({ poseSlug: pose.slug, view: 'back' })}
+              className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
+                activeView === 'back'
+                  ? 'border-[#315C47] bg-[#315C47] text-white'
+                  : 'border-[#DCE5DE] bg-[#F7F8F5] text-[#202824] hover:bg-[#EFEFEB]'
+              }`}
+            >
+              <RotateCw className="mr-1 inline h-3 w-3" aria-hidden="true" />
+              Back
+            </button>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => setShowTextFallback((v) => !v)}>
+            {showTextFallback ? 'SVG Map' : 'Text List'}
+          </Button>
+        </div>
       </div>
 
-      {/* Diagnostic warning if any unknown muscle ID was encountered */}
       {!diagnostic.valid && (
         <div className="mt-3">
           <Alert variant="warning" title="Muscle Mapping Diagnostic Notice">
@@ -121,155 +153,123 @@ export function MuscleAnatomyPanel({
         </div>
       )}
 
-      {/* Front / Back View Toggle + Accessible List Toggle */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label="Anatomy view orientation" className="flex gap-1.5">
-          <Button
-            variant={activeView === 'front' ? 'primary' : 'outline'}
-            surface="light"
-            size="sm"
-            aria-pressed={activeView === 'front'}
-            onClick={() => setViewOverride({ poseSlug: pose.slug, view: 'front' })}
-          >
-            Front View
-          </Button>
-          <Button
-            variant={activeView === 'back' ? 'primary' : 'outline'}
-            surface="light"
-            size="sm"
-            aria-pressed={activeView === 'back'}
-            onClick={() => setViewOverride({ poseSlug: pose.slug, view: 'back' })}
-          >
-            <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
-            Back View
-          </Button>
-        </div>
-
-        <Button
-          variant="outline"
-          surface="light"
-          size="sm"
-          onClick={() => setShowTextFallback((prev) => !prev)}
-        >
-          {showTextFallback ? 'Show SVG Map' : 'Text List View'}
-        </Button>
-      </div>
-
-      {/* Primary / Secondary Legend */}
-      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[#5A5244]">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#E06D53]" aria-hidden="true" />
-          Primary intended focus
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#E5C98F]" aria-hidden="true" />
-          Secondary support
-        </span>
-      </div>
-
-      {/* Interactive Front / Back SVG Canvas or Fallback */}
-      <div className="mt-3 rounded-xl border border-[#AA8950]/45 bg-[#14231B] p-3">
-        {showTextFallback ? (
-          renderFallbackTextList()
-        ) : (
-          <ErrorBoundary fallback={renderFallbackTextList()}>
-            <AnatomySilhouetteSvg
-              view={activeView}
-              highlightsById={highlightsById}
-              selectedMuscleId={activeDetail?.metadata.id ?? null}
-              onSelectMuscle={(id) => setSelectedMuscleId(id)}
-              depthIntensity={effectiveIntensity}
-              reducedMotion={prefersReducedMotion}
-            />
-          </ErrorBoundary>
-        )}
-      </div>
-
-      {/* Reduced-motion accessible list alongside SVG when prefersReducedMotion is enabled */}
-      {prefersReducedMotion && !showTextFallback && (
-        <p className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-[#5A5244]">
-          <AlertTriangle className="h-3.5 w-3.5 text-[#A94C36]" aria-hidden="true" />
-          Reduced motion active — SVG animations disabled cleanly.
-        </p>
-      )}
-
-      {/* Smoothed Target-Range Position / Depth Proxy */}
-      <div className="mt-3 rounded-lg bg-[#F1E8D2] p-3 text-xs">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-bold text-[#14231B]">Estimated Position / Depth Proxy</span>
-          <span className="font-numeric font-bold text-[#294C36]">
-            {depthProxy.available && depthPct !== null
-              ? `${depthPct}% target proximity`
-              : depthPct !== null
-                ? `${depthPct}% (paused — invalid landmarks)`
-                : 'Unavailable (waiting for valid landmarks)'}
-          </span>
-        </div>
-        <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#DFCFAF]">
-          <div
-            className="h-full bg-[#A94C36] transition-all duration-200"
-            style={{ width: `${depthPct ?? 0}%` }}
-          />
-        </div>
-        <p className="mt-1.5 text-[11px] text-[#5A5244]">{depthProxy.label}</p>
-      </div>
-
-      {/* Mapped Muscles Quick-Select & Selected Region Explanation */}
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {diagnostic.resolved.map((item) => {
-          const isSelected = activeDetail?.metadata.id === item.metadata.id;
-          return (
-            <button
-              key={item.metadata.id}
-              type="button"
-              onClick={() => {
-                setSelectedMuscleId(item.metadata.id);
-                if (!item.metadata.views.includes(activeView)) {
-                  setViewOverride({
-                    poseSlug: pose.slug,
-                    view: item.metadata.views[0] ?? 'front',
-                  });
-                }
-              }}
-              className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition ${
-                isSelected
-                  ? 'border-[#211F1B] bg-[#14231B] text-[#FAF6EC]'
-                  : 'border-[#AA8950]/55 bg-[#F2E9D5] text-[#211F1B] hover:border-[#294C36]'
-              }`}
+      <div className="mt-4 grid gap-4 sm:grid-cols-12">
+        <div className="sm:col-span-5">
+          {showTextFallback ? (
+            renderFallbackTextList()
+          ) : (
+            <ErrorBoundary
+              fallback={
+                <div className="space-y-2">
+                  <Alert variant="warning" title="Anatomy SVG Fallback Active">
+                    <span className="inline-flex items-center gap-1">
+                      <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                      Showing accessible muscle list fallback.
+                    </span>
+                  </Alert>
+                  {renderFallbackTextList()}
+                </div>
+              }
             >
-              {item.poseLabelEn} ({item.involvementRole})
-            </button>
-          );
-        })}
-      </div>
+              <div className="flex flex-col items-center rounded-xl border border-[#DCE5DE] bg-[#F7F8F5] p-3">
+                <AnatomySilhouetteSvg
+                  view={activeView}
+                  highlightsById={highlightsById}
+                  selectedMuscleId={activeDetail?.metadata.id ?? null}
+                  depthIntensity={effectiveIntensity}
+                  reducedMotion={prefersReducedMotion}
+                  onSelectMuscle={setSelectedMuscleId}
+                />
+                <div className="mt-2 flex flex-wrap justify-center gap-3 text-[10px] text-[#58605B]">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#315C47]" />
+                    Primary Focus
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#779B83]" />
+                    Stabilizer
+                  </span>
+                </div>
+              </div>
+            </ErrorBoundary>
+          )}
+        </div>
 
-      {activeDetail && (
-        <div className="mt-3 rounded-lg border border-[#AA8950]/40 bg-white/75 p-3 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-bold text-[#14231B]">
-              {activeDetail.metadata.nameEn}{' '}
-              <span className="font-tamil font-normal text-[#5A5244]">
-                ({activeDetail.metadata.nameTa})
+        <div className="flex flex-col justify-between gap-3 sm:col-span-7">
+          {activeDetail ? (
+            <div
+              data-testid="active-muscle-detail"
+              className="rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3.5 text-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-[#202824]">{activeDetail.metadata.nameEn}</span>
+                <Badge variant={activeDetail.involvementRole === 'primary' ? 'moss' : 'gold'}>
+                  {activeDetail.involvementRole}
+                </Badge>
+              </div>
+              <p className="font-tamil mt-0.5 text-[11px] text-[#58605B]">
+                {activeDetail.metadata.nameTa}
+              </p>
+              <p className="mt-2 leading-relaxed text-[#202824]">
+                {activeDetail.metadata.plainExplanationEn}
+              </p>
+              <p className="font-tamil mt-1 leading-relaxed text-[#58605B]">
+                {activeDetail.metadata.plainExplanationTa}
+              </p>
+            </div>
+          ) : (
+            <p className="text-xs text-[#58605B]">
+              No anatomical muscle regions mapped for this pose.
+            </p>
+          )}
+
+          {diagnostic.resolved.length > 0 && (
+            <div className="flex flex-wrap gap-1.5" aria-label="Pose muscle regions">
+              {diagnostic.resolved.map((item) => {
+                const isSelected = activeDetail?.metadata.id === item.metadata.id;
+                return (
+                  <button
+                    key={item.metadata.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedMuscleId(item.metadata.id);
+                      const preferredView = item.metadata.views[0];
+                      if (preferredView && preferredView !== activeView) {
+                        setViewOverride({ poseSlug: pose.slug, view: preferredView });
+                      }
+                    }}
+                    className={`rounded-md border px-2 py-1 text-[11px] font-medium transition ${
+                      isSelected
+                        ? 'border-[#315C47] bg-[#DCE7DC] text-[#1B382A]'
+                        : 'border-[#DCE5DE] bg-[#FFFFFF] text-[#58605B] hover:border-[#315C47] hover:text-[#202824]'
+                    }`}
+                  >
+                    {item.metadata.nameEn}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="rounded-lg border border-[#DCE5DE] bg-[#EFEFEB] p-3 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-medium text-[#58605B]">Pose Depth Proxy</span>
+              <span className="font-mono font-semibold text-[#202824] tabular-nums">
+                {depthPct !== null ? `${depthPct}%` : 'Awaiting Pose'}
               </span>
-            </span>
-            <Badge
-              surface="light"
-              variant={activeDetail.involvementRole === 'primary' ? 'vermilion' : 'gold'}
-            >
-              {activeDetail.involvementRole} focus
-            </Badge>
+            </div>
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#DCE5DE]">
+              <div
+                className="h-full rounded-full bg-[#315C47] transition-[width] duration-300"
+                style={{ width: `${depthPct ?? 0}%` }}
+              />
+            </div>
+            <p className="mt-1.5 text-[10px] leading-relaxed text-[#58605B]">
+              {ANATOMY_EMG_LIMITATION_NOTICE}
+            </p>
           </div>
-          <p className="mt-1 text-[#211F1B]">{activeDetail.metadata.plainExplanationEn}</p>
-          <p className="font-tamil mt-0.5 text-[11px] text-[#5A5244]">
-            {activeDetail.metadata.plainExplanationTa}
-          </p>
         </div>
-      )}
-
-      <p className="mt-3 text-[11px] leading-relaxed text-[#5A5244]">
-        {ANATOMY_EMG_LIMITATION_NOTICE} Original vector map authored for AI Yoga Therapy Coach
-        (MIT/project license).
-      </p>
+      </div>
     </section>
   );
 }

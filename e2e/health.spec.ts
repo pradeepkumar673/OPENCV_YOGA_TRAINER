@@ -7,7 +7,10 @@ test('loads Yoga Therapy Coach shell and connects to live /api/health', async ({
 
   await page.goto('/');
 
-  await expect(page.getByRole('heading', { name: /BREATHE DEEPLY/i })).toBeVisible();
-  await expect(page.getByText('ai-yoga-therapy-api').first()).toBeVisible({ timeout: 15000 });
-  await expect(page.getByText('ok', { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      name: /Personalized Yoga Therapy Guided by Real-Time AI Posture Analysis/i,
+    })
+  ).toBeVisible();
+  await expect(page.getByText(/API:\s*Healthy/i)).toBeVisible({ timeout: 15000 });
 });

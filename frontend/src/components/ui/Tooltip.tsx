@@ -29,7 +29,7 @@ export function Tooltip({ content, children, placement = 'top', className = '' }
           id={tooltipId}
           role="tooltip"
           className={cn(
-            'sakuga-header-tip pointer-events-none absolute left-1/2 z-50 w-max max-w-xs -translate-x-1/2 rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] px-3 py-1.5 text-center text-xs font-bold text-[#211F1B]',
+            'pointer-events-none absolute left-1/2 z-50 w-max max-w-xs -translate-x-1/2 rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] px-3 py-1.5 text-center text-xs font-medium text-[#202824] shadow-md',
             placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
           )}
         >

@@ -10,26 +10,15 @@ import { cn } from '../../lib/utils';
 
 type SurfaceMode = 'dark' | 'light';
 
-function surfaceClasses(surface: SurfaceMode) {
-  if (surface === 'light') {
-    return {
-      label: 'text-[#5A5244]',
-      field:
-        'border-[#AA8950]/55 bg-[#FAF6EC] text-[#211F1B] placeholder:text-[#7A7162] hover:border-[#AA8950] focus:border-[#294C36] focus:ring-1 focus:ring-[#294C36]/35',
-      hint: 'text-[#5A5244]',
-      error: 'text-[#A94C36]',
-      icon: 'text-[#AA8950]',
-      toggle: 'text-[#5A5244] hover:text-[#203B2B]',
-    };
-  }
+function surfaceClasses(_surface: SurfaceMode) {
   return {
-    label: 'text-[#C9D2C4]',
+    label: 'text-[#202824]',
     field:
-      'border-[#AA8950]/40 bg-[#14231B] text-[#FAF6EC] placeholder:text-[#8F9B8A] hover:border-[#AA8950]/80 focus:border-[#E9A6B7] focus:ring-1 focus:ring-[#E9A6B7]/35',
-    hint: 'text-[#8F9B8A]',
-    error: 'text-[#e89888]',
-    icon: 'text-[#AA8950]',
-    toggle: 'text-[#8F9B8A] hover:text-[#E9A6B7]',
+      'border-[#DCE5DE] bg-[#FFFFFF] text-[#202824] placeholder:text-[#58605B]/65 hover:border-[#858D87] focus:border-[#315C47] focus:ring-2 focus:ring-[#315C47]/20',
+    hint: 'text-[#58605B]',
+    error: 'text-[#D96B65]',
+    icon: 'text-[#58605B]',
+    toggle: 'text-[#58605B] hover:text-[#202824]',
   };
 }
 
@@ -69,7 +58,7 @@ export function Input({
   label,
   id,
   type = 'text',
-  surface = 'dark',
+  surface = 'light',
   error,
   hint,
   leftIcon: LeftIcon,
@@ -85,13 +74,7 @@ export function Input({
   return (
     <div className={className}>
       {label && (
-        <label
-          htmlFor={inputId}
-          className={cn(
-            'mb-1.5 block text-xs font-semibold tracking-wider uppercase',
-            styles.label
-          )}
-        >
+        <label htmlFor={inputId} className={cn('mb-1.5 block text-xs font-medium', styles.label)}>
           {label}
         </label>
       )}
@@ -110,11 +93,11 @@ export function Input({
           type={type}
           aria-invalid={Boolean(error)}
           className={cn(
-            'w-full rounded-md border py-2.5 text-sm transition outline-none disabled:cursor-not-allowed disabled:opacity-50',
+            'w-full rounded-lg border py-2.5 text-sm transition outline-none disabled:cursor-not-allowed disabled:bg-[#EFEFEB] disabled:opacity-60',
             LeftIcon ? 'pl-9' : 'pl-3.5',
             rightAddon ? 'pr-10' : 'pr-3.5',
             styles.field,
-            error && '!border-[#A94C36]',
+            error && '!border-[#D96B65]',
             inputClassName
           )}
           {...rest}
@@ -128,7 +111,7 @@ export function Input({
 
 export function PasswordInput({
   label = 'Password',
-  surface = 'dark',
+  surface = 'light',
   disabled = false,
   ...rest
 }: Omit<InputProps, 'type' | 'rightAddon'>) {
@@ -172,7 +155,7 @@ export function SearchInput({
   label = 'Search',
   value = '',
   onClear,
-  surface = 'dark',
+  surface = 'light',
   disabled = false,
   ...rest
 }: SearchInputProps) {
@@ -218,7 +201,7 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 export function Textarea({
   label,
   id,
-  surface = 'dark',
+  surface = 'light',
   error,
   hint,
   className = '',
@@ -232,13 +215,7 @@ export function Textarea({
   return (
     <div className={className}>
       {label && (
-        <label
-          htmlFor={areaId}
-          className={cn(
-            'mb-1.5 block text-xs font-semibold tracking-wider uppercase',
-            styles.label
-          )}
-        >
+        <label htmlFor={areaId} className={cn('mb-1.5 block text-xs font-medium', styles.label)}>
           {label}
         </label>
       )}
@@ -247,9 +224,9 @@ export function Textarea({
         rows={rows}
         aria-invalid={Boolean(error)}
         className={cn(
-          'w-full rounded-md border px-3.5 py-2.5 text-sm transition outline-none disabled:cursor-not-allowed disabled:opacity-50',
+          'w-full rounded-lg border px-3.5 py-2.5 text-sm transition outline-none disabled:cursor-not-allowed disabled:bg-[#EFEFEB] disabled:opacity-60',
           styles.field,
-          error && '!border-[#A94C36]'
+          error && '!border-[#D96B65]'
         )}
         {...rest}
       />

@@ -62,7 +62,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             accessToken: session.access_token,
             error: null,
           });
-        } else {
+        } else if (get().status === 'initializing') {
           set({ status: 'unauthenticated', user: null, accessToken: null });
         }
       })

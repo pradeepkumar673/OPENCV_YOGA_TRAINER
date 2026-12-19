@@ -35,6 +35,6 @@ test.describe('Step 10 Post-Session Check-In & History Route', () => {
 
     await page.goto('/history');
     await expect(page).toHaveURL(/\/sign-in$/);
-    await expect(page.getByRole('heading', { name: /Account & Session Access/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Welcome to SanaMotion AI/i })).toBeVisible();
   });
 });

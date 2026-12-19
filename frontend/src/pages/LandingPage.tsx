@@ -1,58 +1,95 @@
-import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import {
-  Activity,
-  ArrowRight,
-  Camera,
-  HeartPulse,
-  RefreshCw,
-  Search,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
-import heroSanctuaryArtUrl from '../assets/sanctuary/hero-forest-sanctuary.svg';
+import { Link } from 'react-router-dom';
+import { ArrowRight, RefreshCw } from 'lucide-react';
 import { useApiHealth } from '../hooks/useApiHealth';
-import { YOGA_COPY, type UiLanguage } from '../theme/yogaCopy';
-import { BotanicalCanopy } from '../components/fx/BotanicalCanopy';
-import { MoonlitPetals } from '../components/fx/MoonlitPetals';
+import { type UiLanguage } from '../theme/yogaCopy';
 import { PageShell } from '../components/layout/PageShell';
-import { Alert, Badge, Button, ErrorState, PoseCard, Skeleton } from '../components/ui';
 
-const DEMO_SAMPLE_POSES = [
+const HOW_IT_WORKS_STEPS = [
   {
-    sanskritName: 'Tadasana',
-    commonNameEn: 'Mountain Pose (Supported)',
-    commonNameTa: 'தாடாசனம் (மலை நிலை)',
-    difficulty: 'gentle' as const,
-    durationSeconds: 60,
-    cameraView: 'front' as const,
-    primaryMuscle: 'Quadriceps & Core',
-    provenanceLabel: 'Demo Seed',
-    suitabilityNote: 'Gentle standing posture awareness; chair-supported variant available.',
+    step: '01',
+    title: 'Health Assessment',
+    description:
+      'Complete a 6-step intake recording wellness goals, mobility baselines, and pain or red-flag screening.',
   },
   {
-    sanskritName: 'Marjaryasana-Bitilasana',
-    commonNameEn: 'Gentle Cat-Cow Mobility',
-    commonNameTa: 'பூனை-பசு இயக்கம்',
-    difficulty: 'gentle' as const,
-    durationSeconds: 75,
-    cameraView: 'side' as const,
-    primaryMuscle: 'Spinal Extensors',
-    provenanceLabel: 'Demo Seed',
-    suitabilityNote: 'Slow breath-led mobility; seated chair variant available for knee comfort.',
+    step: '02',
+    title: 'Personalized Therapy Plan',
+    description:
+      'Receive a structured weekly schedule of gentle, non-contraindicated poses tailored to your comfort level.',
   },
   {
-    sanskritName: 'Balasana',
-    commonNameEn: 'Supported Resting Pose',
-    commonNameTa: 'பாலாசனம் (ஓய்வு நிலை)',
-    difficulty: 'restorative' as const,
-    durationSeconds: 90,
-    cameraView: 'side' as const,
-    primaryMuscle: 'Upper Back & Glutes',
-    provenanceLabel: 'Demo Seed',
-    suitabilityNote: 'Restorative cool-down with bolster or chair-rest adaptation.',
+    step: '03',
+    title: 'Live AI Yoga Session',
+    description:
+      'Practice with real-time 33-landmark skeletal posture alignment, voice feedback, and live hold guidance.',
   },
-];
+] as const;
+
+const FEATURES = [
+  {
+    icon: 'skeleton',
+    title: '33-Landmark Pose Tracking',
+    description:
+      'Real-time joint angle analysis calculates spine neutrality, knee flexion, and shoulder symmetry at 30 FPS.',
+  },
+  {
+    icon: 'fact_check',
+    title: 'Condition-Aware Plans',
+    description:
+      'Deterministic clinical screening excludes contraindicated poses when red-flag symptoms or pain thresholds appear.',
+  },
+  {
+    icon: 'record_voice_over',
+    title: 'Bilingual Voice Guidance',
+    description:
+      'Clear spoken posture cues and on-screen captions available seamlessly in both English and தமிழ் (Tamil).',
+  },
+  {
+    icon: 'accessibility',
+    title: 'Muscle Activation Mapping',
+    description:
+      'Visual anatomical diagrams highlight target primary and stabilizing muscle groups during every exercise hold.',
+  },
+  {
+    icon: 'shield_lock',
+    title: 'Privacy-First On-Device Processing',
+    description:
+      'All webcam frames remain strictly local inside your browser. Zero video frames are uploaded or recorded.',
+  },
+  {
+    icon: 'monitoring',
+    title: 'Session Progress Tracking',
+    description:
+      'Review posture consistency scores, range-of-motion stability trends, and export one-page clinical reports.',
+  },
+] as const;
+
+const SUPPORTED_GOALS = [
+  {
+    title: 'Lower Back Discomfort',
+    description: 'Gentle lumbar decompression and core stabilization.',
+  },
+  {
+    title: 'Knee Mobility',
+    description: 'Controlled flexion, quad engagement, and joint support.',
+  },
+  {
+    title: 'Neck & Shoulder Tension',
+    description: 'Thoracic opening and upper trapezius relaxation.',
+  },
+  {
+    title: 'Stress Management',
+    description: 'Paced breathing and restorative nervous-system release.',
+  },
+  {
+    title: 'Flexibility & Range',
+    description: 'Gradual hamstring, hip flexor, and spine lengthening.',
+  },
+  {
+    title: 'General Recovery',
+    description: 'Low-impact posture awareness for everyday vitality.',
+  },
+] as const;
 
 export function LandingPage({
   language,
@@ -61,203 +98,165 @@ export function LandingPage({
   language: UiLanguage;
   onToggleLanguage: () => void;
 }) {
-  const navigate = useNavigate();
   const { healthState, refreshHealth } = useApiHealth();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchScope, setSearchScope] = useState<'poses' | 'conditions'>('poses');
-
-  function handleHeroSearch(event: FormEvent) {
-    event.preventDefault();
-    const cleaned = searchQuery.trim();
-    if (searchScope === 'poses') {
-      navigate(cleaned ? `/poses?q=${encodeURIComponent(cleaned)}` : '/poses');
-    } else {
-      navigate('/assessment');
-    }
-  }
 
   return (
-    <PageShell transparentHeader language={language} onToggleLanguage={onToggleLanguage}>
-      {/* SECTION 1 — ASYMMETRIC DARK FOREST SANCTUARY HERO */}
-      <section className="relative overflow-hidden bg-[#14231B] pt-28 pb-16 sm:pt-32 sm:pb-20 lg:min-h-[620px]">
-        <img
-          src={heroSanctuaryArtUrl}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-85 select-none"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#14231B] via-[#14231B]/82 to-[#14231B]/30"
-        />
-        <div aria-hidden="true" className="manga-speedlines pointer-events-none absolute inset-0" />
-        <MoonlitPetals />
-        <BotanicalCanopy variant="hero" />
-
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-end gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Badge variant="blossom">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{YOGA_COPY.nonDiagnosticBadge[language]}</span>
-                </Badge>
-                <span className="font-anime-script hidden text-lg text-[#F4C8D2]/90 sm:inline">
-                  Sanctuary Edition
-                </span>
-              </div>
-
-              <h1 className="font-display mt-5 text-4xl leading-[1.04] font-bold tracking-wide text-[#FAF6EC] uppercase italic sm:text-6xl">
-                {YOGA_COPY.heroHeadlineLine1[language]}
-                <span className="mt-1 block text-[#F4C8D2]">
-                  {YOGA_COPY.heroHeadlineLine2[language]}
-                </span>
-              </h1>
-
-              <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#C9D2C4] sm:text-base">
-                {YOGA_COPY.heroEyebrow[language]} — safety-gated 15–20-minute plans, local browser
-                MediaPipe posture feedback, bilingual Tamil/English spoken cues, and an interactive
-                muscle anatomy guide.
-              </p>
-
-              {/* Framed Search / Entry Card matching PC Specs visual rhythm */}
-              <div className="mt-7 rounded-xl border-2 border-[#211F1B] bg-[#14231B]/95 p-4 shadow-[6px_6px_0_#AA8950] backdrop-blur-sm">
-                <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Lookup mode">
-                  <button
-                    type="button"
-                    onClick={() => setSearchScope('poses')}
-                    aria-pressed={searchScope === 'poses'}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-semibold transition ${
-                      searchScope === 'poses'
-                        ? 'border-[#AA8950] bg-[#F1E8D2] text-[#211F1B]'
-                        : 'border-[#AA8950]/30 bg-[#203B2B] text-[#C9D2C4] hover:border-[#AA8950]/60'
-                    }`}
-                  >
-                    <HeartPulse className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Browse Poses</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSearchScope('conditions')}
-                    aria-pressed={searchScope === 'conditions'}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-semibold transition ${
-                      searchScope === 'conditions'
-                        ? 'border-[#AA8950] bg-[#F1E8D2] text-[#211F1B]'
-                        : 'border-[#AA8950]/30 bg-[#203B2B] text-[#C9D2C4] hover:border-[#AA8950]/60'
-                    }`}
-                  >
-                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Start Intake Check</span>
-                  </button>
-                </div>
-
-                <form
-                  onSubmit={handleHeroSearch}
-                  className="flex flex-col gap-3 sm:flex-row sm:items-center"
-                >
-                  <label htmlFor="hero-pose-search" className="sr-only">
-                    Search gentle yoga poses or conditions
-                  </label>
-                  <div className="relative flex-1">
-                    <Search
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#AA8950]"
-                    />
-                    <input
-                      id="hero-pose-search"
-                      type="search"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search gentle poses (e.g. Tadasana, Cat-Cow)…"
-                      className="w-full rounded-lg border border-[#AA8950]/35 bg-[#203B2B]/80 py-2.5 pr-3 pl-9 text-sm text-[#FAF6EC] placeholder:text-[#8F9B8A] focus:border-[#E9A6B7] focus:outline-none"
-                    />
-                  </div>
-                  <Button type="submit" rightIcon={ArrowRight}>
-                    {searchScope === 'poses' ? 'Explore Poses' : 'Begin Safety Intake'}
-                  </Button>
-                </form>
-              </div>
+    <PageShell language={language} onToggleLanguage={onToggleLanguage}>
+      {/* Hero Section */}
+      <section className="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+          {/* Hero Copy (Left 6 cols) */}
+          <div className="flex flex-col gap-6 lg:col-span-6">
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#315C47]/20 bg-[#DCE7DC] px-3 py-1 text-xs font-medium text-[#1B382A]">
+              <span className="h-2 w-2 rounded-full bg-[#65A47B]" aria-hidden="true" />
+              <span>ON-DEVICE AI POSE DETECTION</span>
             </div>
 
-            {/* Right Column: Live API Health & Sanctuary Readiness Card */}
-            <div className="lg:col-span-5">
-              <div
-                aria-live="polite"
-                className="codex-panel-border rounded-2xl bg-[#1A2E23]/95 p-5"
+            <h1 className="font-headline text-3xl leading-[1.15] font-semibold tracking-tight text-[#202824] sm:text-5xl">
+              {language === 'ta'
+                ? 'நிகழ்நேர AI தோரணை பகுப்பாய்வுடன் கூடிய தனிப்பயனாக்கப்பட்ட யோகா சிகிச்சை'
+                : 'Personalized Yoga Therapy Guided by Real-Time AI Posture Analysis'}
+            </h1>
+
+            <p className="max-w-xl text-base leading-relaxed text-[#58605B] sm:text-lg">
+              {language === 'ta'
+                ? 'மருத்துவ அடிப்படையிலான உடற்பயிற்சி திட்டங்கள், 33-புள்ளி எலும்புக்கூடு கண்காணிப்பு மற்றும் தமிழ் / ஆங்கில குரல் வழிகாட்டல்.'
+                : 'Evidence-informed yoga therapy plans tailored to your body, backed by calm computer-vision alignment tracking, bilingual English & Tamil voice cues, and complete on-device camera privacy.'}
+            </p>
+
+            <div className="flex flex-col gap-3 pt-1 sm:flex-row">
+              <Link
+                to="/onboarding"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#315C47] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#1B382A]"
               >
-                <div className="flex items-center justify-between gap-2 border-b border-[#AA8950]/25 pb-3">
-                  <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#AA8950] uppercase">
-                    <Activity className="h-4 w-4 text-[#E9A6B7]" aria-hidden="true" />
-                    <span>Sanctuary API Telemetry</span>
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={refreshHealth}
-                    loading={healthState.status === 'loading'}
-                    leftIcon={RefreshCw}
-                  >
-                    Refresh
-                  </Button>
-                </div>
+                <span>Start Health Assessment</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/session"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] px-6 py-3 text-sm font-medium text-[#202824] transition hover:bg-[#EFEFEB]"
+              >
+                <span>View Demo Session</span>
+              </Link>
+            </div>
 
-                {healthState.status === 'loading' && (
-                  <div className="mt-4 space-y-2.5">
-                    <Skeleton className="h-4 w-3/4" />
-                    <Skeleton className="h-4 w-1/2" />
-                    <Skeleton className="h-4 w-2/3" />
-                  </div>
-                )}
-
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-[#58605B]">
+              <p className="inline-flex items-center gap-1.5">
+                <span
+                  className="material-symbols-outlined text-[16px] text-[#315C47]"
+                  aria-hidden="true"
+                >
+                  lock
+                </span>
+                <span>On-device MediaPipe processing • No raw video saved</span>
+              </p>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE5DE] bg-[#FFFFFF] px-2.5 py-0.5">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    healthState.status === 'success'
+                      ? 'bg-[#65A47B]'
+                      : healthState.status === 'loading'
+                        ? 'bg-[#E9B45B]'
+                        : 'bg-[#D96B65]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>
+                  API:{' '}
+                  {healthState.status === 'success'
+                    ? 'Healthy'
+                    : healthState.status === 'loading'
+                      ? 'Checking…'
+                      : 'Offline'}
+                </span>
                 {healthState.status === 'error' && (
-                  <div className="mt-4">
-                    <ErrorState
-                      title="API Disconnected"
-                      message={healthState.message}
-                      onRetry={refreshHealth}
-                    />
+                  <button
+                    type="button"
+                    onClick={refreshHealth}
+                    aria-label="Retry API health check"
+                    className="ml-1 inline-flex items-center text-[#315C47] hover:underline"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                  </button>
+                )}
+              </span>
+            </div>
+          </div>
+
+          {/* Hero Visual Card (Right 6 cols): Warrior II Yoga with Skeletal Pose Tracking Overlay */}
+          <div className="lg:col-span-6">
+            <div className="relative overflow-hidden rounded-2xl border border-[#DCE5DE] bg-[#151D19] shadow-lg">
+              <img
+                src="/images/hero_yoga_practitioner.jpg"
+                alt="Woman practicing Warrior II yoga pose with real-time AI skeletal tracking overlay"
+                className="aspect-[4/3] w-full object-cover opacity-90"
+              />
+
+              {/* Subtle 33-Landmark Skeletal Tracking SVG Overlay */}
+              <svg
+                viewBox="0 0 600 450"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                aria-hidden="true"
+              >
+                <line
+                  x1="300"
+                  y1="40"
+                  x2="300"
+                  y2="410"
+                  stroke="#779B83"
+                  strokeWidth="1"
+                  strokeDasharray="4 4"
+                  opacity="0.55"
+                />
+                <g stroke="#65A47B" strokeWidth="2.5" strokeLinecap="round" opacity="0.9">
+                  <line x1="300" y1="95" x2="300" y2="148" />
+                  <line x1="300" y1="148" x2="298" y2="245" />
+                  <line x1="262" y1="148" x2="338" y2="148" />
+                  <line x1="262" y1="148" x2="205" y2="152" />
+                  <line x1="205" y1="152" x2="148" y2="150" />
+                  <line x1="338" y1="148" x2="395" y2="146" />
+                  <line x1="395" y1="146" x2="452" y2="145" />
+                  <line x1="274" y1="245" x2="322" y2="245" />
+                  <line x1="274" y1="245" x2="225" y2="310" stroke="#E9B45B" />
+                  <line x1="225" y1="310" x2="218" y2="385" stroke="#E9B45B" />
+                  <line x1="322" y1="245" x2="378" y2="318" />
+                  <line x1="378" y1="318" x2="420" y2="385" />
+                </g>
+                <g fill="#65A47B" stroke="#FFFFFF" strokeWidth="1.5">
+                  <circle cx="300" cy="95" r="5" />
+                  <circle cx="262" cy="148" r="5" />
+                  <circle cx="338" cy="148" r="5" />
+                  <circle cx="205" cy="152" r="4.5" />
+                  <circle cx="148" cy="150" r="4.5" />
+                  <circle cx="395" cy="146" r="4.5" />
+                  <circle cx="452" cy="145" r="4.5" />
+                  <circle cx="274" cy="245" r="5" />
+                  <circle cx="322" cy="245" r="5" />
+                  <circle cx="225" cy="310" r="6" fill="#E9B45B" />
+                  <circle cx="218" cy="385" r="4.5" />
+                  <circle cx="378" cy="318" r="5" />
+                  <circle cx="420" cy="385" r="4.5" />
+                </g>
+              </svg>
+
+              {/* Floating Pose Telemetry Overlay */}
+              <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#858D87]/60 bg-[#151D19]/90 px-4 py-3 text-[#F7F8F5] backdrop-blur-sm">
+                <div className="flex items-center gap-2.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#65A47B]" aria-hidden="true" />
+                  <div>
+                    <p className="font-mono text-[11px] tracking-wider opacity-80">
+                      POSE CONFIDENCE
+                    </p>
+                    <p className="font-mono text-sm font-medium tabular-nums">98.4% • Warrior II</p>
                   </div>
-                )}
-
-                {healthState.status === 'success' && (
-                  <dl className="mt-4 space-y-2 text-xs">
-                    <div className="flex items-center justify-between">
-                      <dt className="text-[#C9D2C4]">Status</dt>
-                      <dd className="font-numeric rounded bg-[#294C36] px-2 py-0.5 font-semibold text-[#FAF6EC] uppercase">
-                        {healthState.data.status}
-                      </dd>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <dt className="text-[#C9D2C4]">Service</dt>
-                      <dd className="font-numeric text-[#FAF6EC]">{healthState.data.service}</dd>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <dt className="text-[#C9D2C4]">Version</dt>
-                      <dd className="font-numeric text-[#FAF6EC]">v{healthState.data.version}</dd>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <dt className="text-[#C9D2C4]">Vision Privacy</dt>
-                      <dd className="inline-flex items-center gap-1 text-[#8fb474]">
-                        <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Browser-Local Only</span>
-                      </dd>
-                    </div>
-                  </dl>
-                )}
-
-                <div className="mt-4 flex flex-wrap gap-2 border-t border-[#AA8950]/20 pt-3">
-                  <Link
-                    to="/assessment"
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#AA8950]/70 bg-[#F1E8D2] px-3 py-1.5 text-xs font-bold text-[#211F1B] transition hover:bg-[#FAF6EC]"
-                  >
-                    Safety Intake
-                  </Link>
-                  <Link
-                    to="/session"
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#AA8950]/50 bg-[#203B2B] px-3 py-1.5 text-xs font-bold text-[#FAF6EC] transition hover:border-[#E9A6B7]"
-                  >
-                    Session Preview
-                  </Link>
+                </div>
+                <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
+                  <span className="rounded bg-[#E3F0E7] px-2.5 py-1 text-[#234730]">
+                    SPINE: 178°
+                  </span>
+                  <span className="rounded bg-[#FBF1DE] px-2.5 py-1 text-[#5C4011]">
+                    L KNEE: 94°
+                  </span>
                 </div>
               </div>
             </div>
@@ -265,53 +264,161 @@ export function LandingPage({
         </div>
       </section>
 
-      {/* SECTION 2 — PARCHMENT EDITORIAL STARTER POSES */}
-      <section className="parchment-surface py-16">
+      {/* How It Works */}
+      <section id="how-it-works" className="border-y border-[#DCE5DE] bg-[#FFFFFF] py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#AA8950]/35 pb-5">
-            <div>
-              <Badge variant="parchment">Demo Seed Preview</Badge>
-              <h2 className="font-display mt-2 text-2xl font-bold text-[#14231B] sm:text-3xl">
-                Gentle Starter Poses &amp; Modifications
-              </h2>
-              <p className="mt-1 max-w-2xl text-sm text-[#5A5244]">
-                Every pose carries explicit condition suitability, easier variants, and provenance
-                metadata. Live database filtering arrives in Step 05.
-              </p>
-            </div>
-            <Link
-              to="/poses"
-              className="inline-flex items-center gap-1.5 rounded-md border-2 border-[#211F1B] bg-[#203B2B] px-4 py-2 text-xs font-bold text-[#FAF6EC] shadow-[3px_3px_0_#AA8950] transition hover:bg-[#294C36]"
-            >
-              <span>Open Pose Library</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+          <div className="mb-10 max-w-2xl">
+            <h2 className="font-headline text-2xl font-semibold text-[#202824] sm:text-3xl">
+              How It Works
+            </h2>
+            <p className="mt-2 text-base text-[#58605B]">
+              Three guided clinical steps from health screening to live posture feedback.
+            </p>
           </div>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {DEMO_SAMPLE_POSES.map((pose) => (
-              <PoseCard
-                key={pose.sanskritName}
-                {...pose}
-                surface="light"
-                actions={
-                  <Link
-                    to="/poses"
-                    className="text-xs font-bold text-[#203B2B] underline underline-offset-2 hover:text-[#A94C36]"
-                  >
-                    Inspect Variants
-                  </Link>
-                }
-              />
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {HOW_IT_WORKS_STEPS.map((item) => (
+              <div
+                key={item.step}
+                className="flex flex-col gap-3 rounded-xl border border-[#DCE5DE] bg-[#F7F8F5] p-6"
+              >
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#DCE7DC] font-mono text-xs font-medium text-[#1B382A]">
+                  {item.step}
+                </span>
+                <h3 className="font-title text-lg font-semibold text-[#202824]">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-[#58605B]">{item.description}</p>
+              </div>
             ))}
           </div>
+        </div>
+      </section>
 
-          <div className="mt-8">
-            <Alert variant="info" title="Conservative Safety & Medical Disclosure">
-              Completing an assessment or practicing with posture guidance does not constitute
-              medical clearance. Stop immediately if you experience sharp pain, numbness, dizziness,
-              or breathlessness.
-            </Alert>
+      {/* Key Features */}
+      <section id="features" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <h2 className="font-headline text-2xl font-semibold text-[#202824] sm:text-3xl">
+              Intelligent Posture &amp; Wellness Guidance
+            </h2>
+            <p className="mt-2 text-base text-[#58605B]">
+              Designed to feel calm, unhurried, and respectful of your movement limits.
+            </p>
+          </div>
+          <Link
+            to="/poses"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#315C47] hover:underline"
+          >
+            <span>Browse All Therapeutic Poses</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((feat) => (
+            <div
+              key={feat.title}
+              className="flex flex-col gap-2.5 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6"
+            >
+              <span
+                className="material-symbols-outlined text-[24px] text-[#315C47]"
+                aria-hidden="true"
+              >
+                {feat.icon}
+              </span>
+              <h3 className="font-title text-base font-semibold text-[#202824]">{feat.title}</h3>
+              <p className="text-sm leading-relaxed text-[#58605B]">{feat.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Supported Conditions Grid */}
+      <section className="border-t border-[#DCE5DE] bg-[#FFFFFF] py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 max-w-2xl">
+            <h2 className="font-headline text-2xl font-semibold text-[#202824] sm:text-3xl">
+              Supported Wellness Goals
+            </h2>
+            <p className="mt-2 text-base text-[#58605B]">
+              Select your area of discomfort during onboarding to calibrate exercise intensity and
+              restrictions.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {SUPPORTED_GOALS.map((goal) => (
+              <Link
+                key={goal.title}
+                to="/onboarding"
+                className="flex items-start gap-3 rounded-xl border border-[#DCE5DE] bg-[#F7F8F5] p-5 transition-colors hover:border-[#315C47]"
+              >
+                <span
+                  className="material-symbols-outlined mt-0.5 text-[20px] text-[#315C47]"
+                  aria-hidden="true"
+                >
+                  check_circle
+                </span>
+                <div>
+                  <h3 className="font-title text-base font-semibold text-[#202824]">
+                    {goal.title}
+                  </h3>
+                  <p className="mt-1 text-sm text-[#58605B]">{goal.description}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Medical Disclaimer Banner */}
+      <section id="safety" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="flex items-start gap-4 rounded-xl border border-[#E9B45B] bg-[#FBF1DE] p-6">
+          <span
+            className="material-symbols-outlined shrink-0 text-[24px] text-[#5C4011]"
+            aria-hidden="true"
+          >
+            medical_services
+          </span>
+          <div className="flex flex-col gap-1">
+            <h3 className="font-title text-base font-semibold text-[#5C4011]">
+              Wellness Guidance Notice — Non-Diagnostic Support
+            </h3>
+            <p className="text-sm leading-relaxed text-[#5C4011]">
+              SanaMotion AI provides structured posture feedback and educational yoga therapy flows.
+              It does not diagnose conditions or replace clinical physiotherapy. Always stop
+              immediately if you experience sharp pain, tingling, or dizziness, and consult a
+              physician before beginning exercise following surgery or injury.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA Banner */}
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-[#DCE5DE] bg-[#FFFFFF] p-8 md:flex-row md:items-center md:p-10">
+          <div className="max-w-xl">
+            <h2 className="font-headline text-2xl font-semibold text-[#202824]">
+              Start your safe, guided practice
+            </h2>
+            <p className="mt-1.5 text-base text-[#58605B]">
+              Create your account and complete the 6-step health intake to generate your tailored
+              therapy plan.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/onboarding"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#315C47] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#1B382A]"
+            >
+              <span>Begin Assessment</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/sign-in"
+              className="inline-flex min-h-12 items-center justify-center rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] px-6 py-3 text-sm font-medium text-[#202824] transition hover:bg-[#EFEFEB]"
+            >
+              <span>Sign In</span>
+            </Link>
           </div>
         </div>
       </section>

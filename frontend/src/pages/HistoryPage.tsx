@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  CalendarClock,
   Download,
   ExternalLink,
   Flame,
@@ -24,7 +23,7 @@ import {
   type PersistedSessionDetail,
   type ProgressStateDto,
 } from '../api/sessions';
-import { PageShell } from '../components/layout/PageShell';
+import { WorkspaceShell } from '../components/layout/WorkspaceShell';
 import {
   Alert,
   Badge,
@@ -67,7 +66,6 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
   const [progressState, setProgressState] = useState<ProgressStateDto | null>(null);
   const [savingPreference, setSavingPreference] = useState(false);
 
-  // New standalone pain log form state
   const [newPainTiming, setNewPainTiming] = useState<'check_in' | 'pre_session' | 'post_session'>(
     'check_in'
   );
@@ -76,19 +74,16 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
   const [newPainNotes, setNewPainNotes] = useState('');
   const [creatingPainLog, setCreatingPainLog] = useState(false);
 
-  // Inline edit pain log state
   const [editingPainId, setEditingPainId] = useState<string | null>(null);
   const [editPainRating, setEditPainRating] = useState(0);
   const [editPainBodyArea, setEditPainBodyArea] = useState('');
   const [editPainNotes, setEditPainNotes] = useState('');
   const [savingPainEdit, setSavingPainEdit] = useState(false);
 
-  // Session list filters (status & local calendar date range)
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [fromDateFilter, setFromDateFilter] = useState<string>('');
   const [toDateFilter, setToDateFilter] = useState<string>('');
 
-  // Confirm delete session dialog
   const [deleteTargetSessionId, setDeleteTargetSessionId] = useState<string | null>(null);
   const [deletingSession, setDeletingSession] = useState(false);
 
@@ -135,9 +130,9 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
     ])
       .then(([sessionRes, painRes]) => {
         if (!active) return;
-        setSessions(sessionRes.sessions);
-        setProgressState(sessionRes.progressState);
-        setPainLogs(painRes);
+        setSessions(sessionRes.sessions ?? []);
+        setProgressState(sessionRes.progressState ?? null);
+        setPainLogs(Array.isArray(painRes) ? painRes : []);
         setError(null);
       })
       .catch((err) => {
@@ -262,546 +257,417 @@ export function HistoryPage({ language, onToggleLanguage }: HistoryPageProps) {
     }
   }
 
-  function handleExportPersonalData() {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      note: 'Personal non-diagnostic yoga session history & pain logs export.',
-      progressionRuleVersion: PROGRESSION_RULE_VERSION,
-      progressState,
-      sessions,
-      painLogs,
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  function exportCsvSummary() {
+    const header = [
+      'Session ID',
+      'Status',
+      'Started At',
+      'Valid Hold (s)',
+      'Wall Clock (s)',
+      'Completed Poses',
+      'Form Score (%)',
+      'Rule Version',
+    ];
+    const rows = sessions.map((s) => [
+      s.id,
+      s.status,
+      s.startedAt,
+      String(s.totalValidHoldSeconds),
+      String(s.totalWallClockSeconds),
+      `${s.completedPoseCount}/${s.plannedPoseCount}`,
+      s.overallFormScore !== null ? String(s.overallFormScore) : 'N/A',
+      s.ruleVersion,
+    ]);
+    const csv = [header, ...rows]
+      .map((line) => line.map((c) => `"${c.replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `yoga-session-history-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `yoga-session-history-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
     URL.revokeObjectURL(url);
-    showToast('Exported personal session & pain history as JSON.', 'success');
+    showToast('Session history CSV exported.', 'success');
   }
 
   return (
-    <PageShell language={language} onToggleLanguage={onToggleLanguage}>
-      <section className="forest-surface border-b border-[#AA8950]/25 py-12">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#AA8950] bg-[#14231B] text-[#E9A6B7]">
-                  <CalendarClock className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <Badge variant="gold">History, Streaks & Pain Logs</Badge>
-              </div>
-              <h1 className="font-display mt-4 text-3xl font-bold text-[#FAF6EC] sm:text-4xl">
-                Session History &amp; Pain Logs
-              </h1>
-              <p className="font-tamil mt-1 text-sm font-semibold text-[#E9A6B7]">
-                பயிற்சி மற்றும் வலி பதிவுகள்
-              </p>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#C9D2C4]">
-                Chronological record of completed sessions, pre/post pain check-ins, safety-stop
-                events, and conservative progression rules ({PROGRESSION_RULE_VERSION}).
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                surface="dark"
-                size="sm"
-                onClick={() => {
-                  setLoading(true);
-                  void loadAll();
-                }}
-              >
-                <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                Refresh
-              </Button>
-              <Button variant="secondary" size="sm" onClick={handleExportPersonalData}>
-                <Download className="h-4 w-4" aria-hidden="true" />
-                Export JSON Data
-              </Button>
-            </div>
-          </div>
+    <WorkspaceShell
+      title="Session History & Check-Ins"
+      subtitle="Recorded practice sessions, pain check-ins, and adaptive progression controls"
+      language={language}
+      onToggleLanguage={onToggleLanguage}
+      headerActions={
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setLoading(true);
+              void loadAll();
+            }}
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            Refresh
+          </Button>
+          <Button variant="outline" size="sm" onClick={exportCsvSummary}>
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            Export CSV
+          </Button>
+          <Link to="/session">
+            <Button variant="primary" size="sm">
+              Start Session
+            </Button>
+          </Link>
         </div>
-      </section>
+      }
+    >
+      {error && (
+        <Alert variant="error" title="History Load Notice">
+          {error}
+        </Alert>
+      )}
 
-      <section className="parchment-surface py-12">
-        <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6 lg:px-8">
-          {error && (
-            <Alert variant="error" title="History Load Notice">
-              {error}
-            </Alert>
+      {loading ? (
+        <div className="space-y-4">
+          <Skeleton className="h-32 w-full rounded-xl" />
+          <Skeleton className="h-48 w-full rounded-xl" />
+        </div>
+      ) : (
+        <>
+          {/* Adaptive Progression Card */}
+          {progressState && (
+            <section className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Flame className="h-4 w-4 text-[#315C47]" aria-hidden="true" />
+                    <h2 className="font-title text-base font-semibold text-[#202824]">
+                      Adaptive Difficulty &amp; Streak Summary
+                    </h2>
+                    <Badge variant="moss">Tier: {progressState.currentDifficultyTier}</Badge>
+                    <Badge variant="stone">Rule v{PROGRESSION_RULE_VERSION}</Badge>
+                  </div>
+                  <p className="mt-1.5 text-xs text-[#58605B]">
+                    Current Streak:{' '}
+                    <strong className="font-mono text-[#202824]">
+                      {progressState.currentStreakDays} day(s)
+                    </strong>{' '}
+                    • Longest:{' '}
+                    <strong className="font-mono text-[#202824]">
+                      {progressState.longestStreakDays} day(s)
+                    </strong>
+                    {progressState.lastAdjustmentReason &&
+                      ` • ${progressState.lastAdjustmentReason}`}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={savingPreference}
+                    onClick={() => void handlePreferenceAction('keep_current')}
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                    Keep Current Level
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={savingPreference}
+                    onClick={() => void handlePreferenceAction('reduce_difficulty')}
+                  >
+                    Reduce Difficulty Safely
+                  </Button>
+                </div>
+              </div>
+            </section>
           )}
 
-          {loading ? (
-            <div className="space-y-4">
-              <Skeleton className="h-36 w-full" />
-              <Skeleton className="h-48 w-full" />
-            </div>
-          ) : (
-            <>
-              {/* Streaks & Conservative Adaptive Progression */}
-              <div className="rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-6 text-[#211F1B] shadow-[4px_6px_0_rgba(170,137,80,0.42)]">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <Flame className="h-5 w-5 text-[#9D4029]" aria-hidden="true" />
-                    <h2 className="font-display text-xl font-bold text-[#14231B]">
-                      Streaks &amp; Conservative Adaptive Progression
-                    </h2>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge surface="light" variant="gold">
-                      Tier: {progressState?.currentDifficultyTier ?? 'gentle'}
-                    </Badge>
-                    {progressState?.progressionLockedBySafety && (
-                      <Badge surface="light" variant="vermilion">
-                        Upgrades Paused for Safety
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mt-4 grid gap-4 sm:grid-cols-3">
-                  <div className="rounded-lg bg-[#F1E8D2] p-4">
-                    <span className="block text-xs font-semibold uppercase text-[#5A5244]">
-                      Current Daily Streak
-                    </span>
-                    <span className="font-numeric text-2xl font-bold text-[#14231B]">
-                      {progressState?.currentStreakDays ?? 0} day(s)
-                    </span>
-                    <p className="mt-1 text-[11px] text-[#5A5244]">
-                      Counts completed sessions only; deduplicates same-day sessions in your
-                      timezone.
-                    </p>
-                  </div>
-                  <div className="rounded-lg bg-[#F1E8D2] p-4">
-                    <span className="block text-xs font-semibold uppercase text-[#5A5244]">
-                      Longest Streak
-                    </span>
-                    <span className="font-numeric text-2xl font-bold text-[#14231B]">
-                      {progressState?.longestStreakDays ?? 0} day(s)
-                    </span>
-                    <p className="mt-1 text-[11px] text-[#5A5244]">
-                      Total completed sessions: {progressState?.totalCompletedSessions ?? 0}.
-                    </p>
-                  </div>
-                  <div className="rounded-lg bg-[#F1E8D2] p-4">
-                    <span className="block text-xs font-semibold uppercase text-[#5A5244]">
-                      Rule Explanation (v{PROGRESSION_RULE_VERSION})
-                    </span>
-                    <p className="mt-1 text-xs leading-relaxed text-[#211F1B]">
-                      {progressState?.lastAdjustmentReason ||
-                        'Steady gentle tier until 2+ consecutive clean completed sessions with sufficient camera coverage (≥60%). Non-diagnostic wellness pacing only.'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#AA8950]/30 pt-4">
-                  <p className="flex items-center gap-2 text-xs text-[#5A5244]">
-                    <SlidersHorizontal className="h-4 w-4 text-[#294C36]" aria-hidden="true" />
-                    You can always keep your current intensity or step down a tier at any time.
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      surface="light"
-                      size="sm"
-                      disabled={savingPreference}
-                      onClick={() => void handlePreferenceAction('keep_current')}
-                    >
-                      Keep Current Difficulty
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={
-                        savingPreference || progressState?.currentDifficultyTier === 'restorative'
-                      }
-                      onClick={() => void handlePreferenceAction('reduce_difficulty')}
-                    >
-                      Reduce Difficulty Tier
-                    </Button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Recorded Sessions */}
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <h2 className="font-display text-2xl font-bold text-[#14231B]">
-                    Recorded Sessions ({sessions.length})
-                  </h2>
-
-                  <div className="flex flex-wrap items-end gap-3">
-                    <div className="min-w-[165px]">
-                      <Select
-                        surface="light"
-                        label="Filter Status"
-                        value={statusFilter}
-                        onChange={(val) => {
-                          setLoading(true);
-                          setStatusFilter(val);
-                        }}
-                        options={[
-                          { value: '', label: 'All statuses' },
-                          { value: 'completed', label: 'Completed' },
-                          { value: 'stopped_safety', label: 'Safety Stopped' },
-                          { value: 'abandoned', label: 'Ended Early' },
-                          { value: 'paused', label: 'Paused' },
-                          { value: 'in_progress', label: 'In Progress' },
-                        ]}
-                      />
-                    </div>
-                    <div>
-                      <Input
-                        surface="light"
-                        type="date"
-                        label="From Date"
-                        value={fromDateFilter}
-                        onChange={(e) => {
-                          setLoading(true);
-                          setFromDateFilter(e.target.value);
-                        }}
-                      />
-                    </div>
-                    <div>
-                      <Input
-                        surface="light"
-                        type="date"
-                        label="To Date"
-                        value={toDateFilter}
-                        onChange={(e) => {
-                          setLoading(true);
-                          setToDateFilter(e.target.value);
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {sessions.length === 0 ? (
-                  <EmptyState
-                    surface="light"
-                    title="No Recorded Sessions Yet"
-                    description="Complete or end a guided session on /session and confirm your post-session check-in to see persisted history here."
-                  />
-                ) : (
-                  <div className="space-y-4">
-                    {sessions.map((session) => {
-                      const statusMeta = SESSION_STATUS_META[session.status];
-                      return (
-                        <article
-                          key={session.id}
-                          className="rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-5 text-[#211F1B] shadow-[3px_5px_0_rgba(170,137,80,0.35)]"
-                        >
-                          <div className="flex flex-wrap items-start justify-between gap-3">
-                            <div>
-                              <div className="flex flex-wrap items-center gap-2">
-                                <Badge surface="light" variant={statusMeta.variant}>
-                                  {statusMeta.label}
-                                </Badge>
-                                <Badge surface="light" variant="stone">
-                                  Rule v{session.ruleVersion}
-                                </Badge>
-                                {session.sessionPlanTitle && (
-                                  <Badge surface="light" variant="gold">
-                                    Plan: {session.sessionPlanTitle}
-                                  </Badge>
-                                )}
-                                <span className="text-xs text-[#5A5244]">
-                                  {new Date(session.startedAt).toLocaleString()} ({session.timezone}
-                                  )
-                                </span>
-                              </div>
-
-                              <div className="mt-2 flex flex-wrap gap-4 text-xs text-[#211F1B]">
-                                <span>
-                                  Valid Hold: <strong>{session.totalValidHoldSeconds}s</strong> /
-                                  Wall Clock: <strong>{session.totalWallClockSeconds}s</strong>
-                                </span>
-                                <span>
-                                  Coverage:{' '}
-                                  <strong>
-                                    {session.trackingCoveragePct !== null
-                                      ? `${session.trackingCoveragePct}%`
-                                      : 'N/A'}
-                                  </strong>
-                                </span>
-                                <span>
-                                  Form Consistency:{' '}
-                                  <strong>
-                                    {session.overallFormScore !== null
-                                      ? `${session.overallFormScore}%`
-                                      : 'N/A'}
-                                  </strong>
-                                </span>
-                                <span>
-                                  Poses:{' '}
-                                  <strong>
-                                    {session.completedPoseCount}/{session.plannedPoseCount}
-                                  </strong>
-                                </span>
-                              </div>
-                            </div>
-
-                            <div className="flex flex-wrap gap-2">
-                              <Link to={`/history/${session.id}`}>
-                                <Button variant="outline" surface="light" size="sm">
-                                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                                  View Detail
-                                </Button>
-                              </Link>
-                              <Button
-                                variant="destructive"
-                                size="sm"
-                                onClick={() => setDeleteTargetSessionId(session.id)}
-                              >
-                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                Delete Session
-                              </Button>
-                            </div>
-                          </div>
-
-                          {session.postWorseningSymptoms && (
-                            <div className="mt-3">
-                              <Alert variant="warning" title="Worsening Symptoms Reported">
-                                Post-session check-in noted new or worsening symptoms. Upgrades are
-                                held conservatively until two comfortable sessions complete.
-                              </Alert>
-                            </div>
-                          )}
-
-                          {session.sessionPoses.length > 0 && (
-                            <div className="mt-3 flex flex-wrap gap-2">
-                              {session.sessionPoses.map((sp) => (
-                                <span
-                                  key={sp.id}
-                                  className="inline-flex items-center gap-1 rounded-md border border-[#AA8950]/45 bg-[#F2E9D5] px-2.5 py-1 text-[11px] text-[#211F1B]"
-                                >
-                                  <strong>#{sp.sequenceOrder}</strong>{' '}
-                                  {sp.pose?.commonNameEn ?? 'Pose'}
-                                  {sp.variant ? ` (${sp.variant.titleEn})` : ''} &bull;{' '}
-                                  {sp.validHoldSeconds}s/{sp.actualSeconds}s
-                                </span>
-                              ))}
-                            </div>
-                          )}
-
-                          {session.safetyEvents.length > 0 && (
-                            <div className="mt-3 rounded-lg border border-[#9D4029]/40 bg-[#9D4029]/10 p-3 text-xs text-[#6B2717]">
-                              <p className="flex items-center gap-1.5 font-semibold">
-                                <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                                Safety Events ({session.safetyEvents.length})
-                              </p>
-                              <ul className="mt-1 list-disc space-y-0.5 pl-5">
-                                {session.safetyEvents.map((se) => (
-                                  <li key={se.id}>
-                                    {se.eventType} ({se.severity}): {se.details}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-
-                          {session.notes && (
-                            <p className="mt-2 text-xs italic text-[#5A5244]">
-                              Notes: {session.notes}
-                            </p>
-                          )}
-                        </article>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Pre / Post & Standalone Pain Logs Manager */}
-              <div className="rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-6 text-[#211F1B] shadow-[4px_6px_0_rgba(170,137,80,0.42)]">
-                <h2 className="font-display text-2xl font-bold text-[#14231B]">
-                  Pain Logs (Pre / Post / Check-In)
-                </h2>
-                <p className="mt-1 text-xs text-[#5A5244]">
-                  Uses the same 0–10 intake pain rating scale. Edit or delete any of your own
-                  entries below.
-                </p>
-
-                <form
-                  onSubmit={(e) => void handleCreatePainLog(e)}
-                  className="mt-4 grid gap-3 rounded-lg border border-[#AA8950]/45 bg-[#F2E9D5] p-4 sm:grid-cols-4"
+          {/* Session Filters */}
+          <section className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
+            <div className="grid gap-4 sm:grid-cols-4">
+              <Select
+                label="Session Status"
+                value={statusFilter}
+                onChange={setStatusFilter}
+                options={[
+                  { value: '', label: 'All Statuses' },
+                  { value: 'completed', label: 'Completed' },
+                  { value: 'stopped_safety', label: 'Safety Stopped' },
+                  { value: 'abandoned', label: 'Ended Early' },
+                ]}
+              />
+              <Input
+                label="From Date"
+                type="date"
+                value={fromDateFilter}
+                onChange={(e) => setFromDateFilter(e.target.value)}
+              />
+              <Input
+                label="To Date"
+                type="date"
+                value={toDateFilter}
+                onChange={(e) => setToDateFilter(e.target.value)}
+              />
+              <div className="flex items-end">
+                <Button
+                  variant="outline"
+                  size="md"
+                  className="w-full"
+                  onClick={() => {
+                    setStatusFilter('');
+                    setFromDateFilter('');
+                    setToDateFilter('');
+                  }}
                 >
-                  <Select
-                    surface="light"
-                    label="Timing"
-                    value={newPainTiming}
-                    onChange={(v) =>
-                      setNewPainTiming(v as 'check_in' | 'pre_session' | 'post_session')
-                    }
-                    options={[
-                      { value: 'check_in', label: 'Daily Check-In' },
-                      { value: 'pre_session', label: 'Pre-Session' },
-                      { value: 'post_session', label: 'Post-Session' },
-                    ]}
-                  />
-                  <Select
-                    surface="light"
-                    label="Pain Rating (0–10)"
-                    value={String(newPainRating)}
-                    onChange={(v) => setNewPainRating(Number(v))}
-                    options={Array.from({ length: 11 }, (_, idx) => ({
-                      value: String(idx),
-                      label: `${idx} / 10`,
-                    }))}
-                  />
-                  <Input
-                    surface="light"
-                    label="Body Area (Optional)"
-                    value={newPainBodyArea}
-                    onChange={(e) => setNewPainBodyArea(e.target.value)}
-                    placeholder="e.g., lower_back"
-                  />
-                  <div className="flex items-end">
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      size="md"
-                      disabled={creatingPainLog}
-                      className="w-full"
-                    >
-                      <Plus className="h-4 w-4" aria-hidden="true" />
-                      {creatingPainLog ? 'Saving…' : 'Add Pain Entry'}
-                    </Button>
-                  </div>
-                  <div className="sm:col-span-4">
-                    <Input
-                      surface="light"
-                      label="Optional Notes"
-                      value={newPainNotes}
-                      onChange={(e) => setNewPainNotes(e.target.value)}
-                      placeholder="Comfort level or morning stiffness note"
-                    />
-                  </div>
-                </form>
+                  Clear Filters
+                </Button>
+              </div>
+            </div>
+          </section>
 
-                <div className="mt-5 space-y-3">
-                  {painLogs.length === 0 ? (
-                    <p className="text-xs text-[#5A5244]">No pain logs recorded yet.</p>
-                  ) : (
-                    painLogs.map((log) => (
-                      <div
-                        key={log.id}
-                        className="rounded-lg border border-[#AA8950]/45 bg-[#FFFDF8] p-4"
-                      >
-                        {editingPainId === log.id ? (
-                          <div className="grid gap-3 sm:grid-cols-4">
-                            <Select
-                              surface="light"
-                              label="Edit Rating (0–10)"
+          {/* Session List */}
+          <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
+            <div className="flex items-center justify-between">
+              <h2 className="font-title text-base font-semibold text-[#202824]">
+                Completed &amp; Logged Sessions ({sessions.length})
+              </h2>
+            </div>
+
+            {sessions.length === 0 ? (
+              <EmptyState
+                title="No matching sessions recorded"
+                description="Complete a guided practice session or clear your active date/status filters."
+              />
+            ) : (
+              <ul className="divide-y divide-[#DCE5DE]">
+                {sessions.map((s) => {
+                  const meta = SESSION_STATUS_META[s.status];
+                  return (
+                    <li
+                      key={s.id}
+                      className="flex flex-wrap items-center justify-between gap-4 py-4 text-xs"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant={meta.variant}>{meta.label}</Badge>
+                          <span className="font-medium text-[#202824]">
+                            {new Date(s.startedAt).toLocaleString()}
+                          </span>
+                          {s.safetyEvents.length > 0 && (
+                            <span className="inline-flex items-center gap-1 text-[#63221F]">
+                              <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                              {s.safetyEvents.length} safety event(s)
+                            </span>
+                          )}
+                        </div>
+                        <p className="font-mono text-[#58605B]">
+                          Valid hold: {s.totalValidHoldSeconds}s / Wall clock:{' '}
+                          {s.totalWallClockSeconds}s • Poses: {s.completedPoseCount}/
+                          {s.plannedPoseCount} • Form:{' '}
+                          {s.overallFormScore !== null ? `${s.overallFormScore}%` : 'N/A'}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link to={`/history/${s.id}`}>
+                          <Button variant="outline" size="sm">
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                            View Results
+                          </Button>
+                        </Link>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setDeleteTargetSessionId(s.id)}
+                          aria-label={`Delete session from ${new Date(s.startedAt).toLocaleDateString()}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-[#D96B65]" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          {/* Pain Check-In Logger & List */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <section className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 lg:col-span-5">
+              <h2 className="font-title text-base font-semibold text-[#202824]">
+                Log Body Check-In / Pain Rating
+              </h2>
+              <form onSubmit={handleCreatePainLog} className="mt-4 space-y-4">
+                <Select
+                  label="Check-In Timing"
+                  value={newPainTiming}
+                  onChange={(v) =>
+                    setNewPainTiming(v as 'check_in' | 'pre_session' | 'post_session')
+                  }
+                  options={[
+                    { value: 'check_in', label: 'Daily Check-In' },
+                    { value: 'pre_session', label: 'Pre-Session' },
+                    { value: 'post_session', label: 'Post-Session' },
+                  ]}
+                />
+
+                <div>
+                  <div className="flex items-center justify-between text-xs">
+                    <label htmlFor="new-pain-slider" className="font-medium text-[#202824]">
+                      Pain / Discomfort (0–10)
+                    </label>
+                    <span className="font-mono font-semibold text-[#315C47] tabular-nums">
+                      {newPainRating} / 10
+                    </span>
+                  </div>
+                  <input
+                    id="new-pain-slider"
+                    type="range"
+                    min={0}
+                    max={10}
+                    value={newPainRating}
+                    onChange={(e) => setNewPainRating(Number(e.target.value))}
+                    className="mt-2 w-full cursor-pointer accent-[#315C47]"
+                  />
+                </div>
+
+                <Input
+                  label="Body Area (Optional)"
+                  placeholder="e.g., Lower back, left knee"
+                  value={newPainBodyArea}
+                  onChange={(e) => setNewPainBodyArea(e.target.value)}
+                />
+
+                <Input
+                  label="Notes (Optional)"
+                  placeholder="e.g., Felt comfortable after Cat-Cow"
+                  value={newPainNotes}
+                  onChange={(e) => setNewPainNotes(e.target.value)}
+                />
+
+                <Button type="submit" loading={creatingPainLog} leftIcon={Plus} className="w-full">
+                  Save Pain Check-In
+                </Button>
+              </form>
+            </section>
+
+            <section className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 lg:col-span-7">
+              <h2 className="font-title text-base font-semibold text-[#202824]">
+                Pain Check-In Log ({painLogs.length})
+              </h2>
+
+              {painLogs.length === 0 ? (
+                <p className="mt-4 text-xs text-[#58605B]">
+                  No self-reported pain check-ins recorded yet.
+                </p>
+              ) : (
+                <ul className="mt-4 divide-y divide-[#DCE5DE]">
+                  {painLogs.map((log) => (
+                    <li key={log.id} className="py-3 text-xs">
+                      {editingPainId === log.id ? (
+                        <div className="space-y-3 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3">
+                          <div className="grid gap-3 sm:grid-cols-3">
+                            <Input
+                              label="Rating (0–10)"
+                              type="number"
+                              min={0}
+                              max={10}
                               value={String(editPainRating)}
-                              onChange={(v) => setEditPainRating(Number(v))}
-                              options={Array.from({ length: 11 }, (_, idx) => ({
-                                value: String(idx),
-                                label: `${idx} / 10`,
-                              }))}
+                              onChange={(e) => setEditPainRating(Number(e.target.value))}
                             />
                             <Input
-                              surface="light"
                               label="Body Area"
                               value={editPainBodyArea}
                               onChange={(e) => setEditPainBodyArea(e.target.value)}
                             />
                             <Input
-                              surface="light"
                               label="Notes"
                               value={editPainNotes}
                               onChange={(e) => setEditPainNotes(e.target.value)}
                             />
-                            <div className="flex items-end gap-2">
-                              <Button
-                                variant="primary"
-                                size="sm"
-                                disabled={savingPainEdit}
-                                onClick={() => void handleSavePainEdit(log.id)}
-                              >
-                                Save Changes
-                              </Button>
-                              <Button
-                                variant="outline"
-                                surface="light"
-                                size="sm"
-                                onClick={() => setEditingPainId(null)}
-                              >
-                                Cancel
-                              </Button>
-                            </div>
                           </div>
-                        ) : (
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div className="space-y-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <Badge surface="light" variant="gold">
-                                  {log.painRating} / 10
-                                </Badge>
-                                <Badge surface="light" variant="stone">
-                                  {log.timing}
-                                </Badge>
-                                {log.bodyArea && (
-                                  <span className="text-xs font-semibold text-[#14231B]">
-                                    {log.bodyArea}
-                                  </span>
-                                )}
-                                <span className="text-xs text-[#5A5244]">
-                                  {new Date(log.loggedAt).toLocaleString()}
-                                </span>
-                              </div>
-                              {log.notes && <p className="text-xs text-[#211F1B]">{log.notes}</p>}
+                          <div className="flex justify-end gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setEditingPainId(null)}
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              loading={savingPainEdit}
+                              onClick={() => void handleSavePainEdit(log.id)}
+                            >
+                              Save
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Badge variant={log.painRating >= 7 ? 'vermilion' : 'stone'}>
+                                {log.painRating}/10
+                              </Badge>
+                              <span className="font-medium text-[#202824] capitalize">
+                                {log.timing.replace('_', ' ')}
+                              </span>
+                              {log.bodyArea && (
+                                <span className="text-[#58605B]">• {log.bodyArea}</span>
+                              )}
                             </div>
+                            {log.notes && <p className="mt-1 text-[#58605B]">{log.notes}</p>}
+                            <p className="mt-0.5 text-[11px] text-[#58605B]">
+                              {new Date(log.loggedAt).toLocaleString()}
+                            </p>
+                          </div>
 
-                            <div className="flex gap-2">
-                              <Button
-                                variant="outline"
-                                surface="light"
-                                size="sm"
-                                onClick={() => startEditingPainLog(log)}
-                              >
-                                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                                Edit
-                              </Button>
-                              <Button
-                                variant="destructive"
-                                size="sm"
-                                onClick={() => void handleDeletePainLog(log.id)}
-                              >
-                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                Delete
-                              </Button>
-                            </div>
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => startEditingPainLog(log)}
+                              aria-label="Edit pain log"
+                            >
+                              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => void handleDeletePainLog(log.id)}
+                              aria-label="Delete pain log"
+                            >
+                              <Trash2 className="h-3.5 w-3.5 text-[#D96B65]" aria-hidden="true" />
+                            </Button>
                           </div>
-                        )}
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-      </section>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        </>
+      )}
 
       <Dialog
-        open={deleteTargetSessionId !== null}
-        heading="Delete Recorded Session?"
-        description="This deletes the selected session record along with any linked session pain logs and safety events."
-        cancelLabel="Cancel"
-        confirmLabel={deletingSession ? 'Deleting…' : 'Confirm Delete Session'}
+        open={Boolean(deleteTargetSessionId)}
+        heading="Delete Session Record?"
+        description="This permanently removes the session and its pose/safety logs."
+        confirmLabel={deletingSession ? 'Deleting…' : 'Delete Session'}
         confirmVariant="destructive"
         autoCloseOnConfirm={false}
         onConfirm={() => void handleConfirmDeleteSession()}
-        onClose={() => !deletingSession && setDeleteTargetSessionId(null)}
+        onClose={() => setDeleteTargetSessionId(null)}
       />
-    </PageShell>
+    </WorkspaceShell>
   );
 }

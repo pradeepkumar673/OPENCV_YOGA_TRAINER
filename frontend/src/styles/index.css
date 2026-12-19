@@ -17,72 +17,81 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
   --color-ring: var(--ring);
-  --font-sans: var(--font-sans);
-  --font-display: var(--font-display);
+
+  /* SanaMotion AI Stitch Design Tokens */
+  --color-sage-green: #779b83;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #dce7dc;
+  --color-on-primary-container: #1b382a;
+
+  --color-surface: #f7f8f5;
+  --color-surface-container: #ffffff;
+  --color-surface-container-low: #efefeb;
+  --color-surface-container-high: #e6eae3;
+  --color-on-surface: #202824;
+  --color-on-surface-variant: #58605b;
+
+  --color-outline: #858d87;
+  --color-outline-variant: #dce5de;
+
+  --color-success: #65a47b;
+  --color-on-success: #ffffff;
+  --color-success-container: #e3f0e7;
+  --color-on-success-container: #234730;
+
+  --color-warning: #e9b45b;
+  --color-on-warning: #38270a;
+  --color-warning-container: #fbf1de;
+  --color-on-warning-container: #5c4011;
+
+  --color-danger: #d96b65;
+  --color-on-danger: #ffffff;
+  --color-danger-container: #fae5e3;
+  --color-on-danger-container: #63221f;
+
+  --color-camera-canvas: #151d19;
+  --color-on-camera-canvas: #f7f8f5;
+
+  --font-headline: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
+  --font-title: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
+  --font-body: 'Instrument Sans', 'Noto Sans Tamil', system-ui, sans-serif;
+  --font-label: 'Instrument Sans', 'Noto Sans Tamil', system-ui, sans-serif;
+  --font-sans: 'Instrument Sans', 'Noto Sans Tamil', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
+  --font-mono: 'Red Hat Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Semantic Surface & Foreground Tokens */
-  --background: #14231b;
-  --foreground: #faf6ec;
-  --card: #1a2e23;
-  --card-foreground: #faf6ec;
-  --popover: #1a2e23;
-  --popover-foreground: #faf6ec;
-  --primary: #aa8950;
-  --primary-foreground: #14231b;
-  --secondary: #203b2b;
-  --secondary-foreground: #faf6ec;
-  --muted: #294c36;
-  --muted-foreground: #c9d2c4;
-  --accent: #294c36;
-  --accent-foreground: #faf6ec;
-  --border: rgba(170, 137, 80, 0.35);
-  --ring: #e9a6b7;
+  --background: #f7f8f5;
+  --foreground: #202824;
+  --card: #ffffff;
+  --card-foreground: #202824;
+  --popover: #ffffff;
+  --popover-foreground: #202824;
+  --primary: #315c47;
+  --primary-foreground: #ffffff;
+  --secondary: #dce7dc;
+  --secondary-foreground: #1b382a;
+  --muted: #efefeb;
+  --muted-foreground: #58605b;
+  --accent: #e6eae3;
+  --accent-foreground: #202824;
+  --border: #dce5de;
+  --ring: #315c47;
 
-  /* Core Sanctuary Forest & Parchment Palette (Adapted from PC Specs Reference) */
-  --color-dark-forest: #14231b;
-  --color-deep-forest: #203b2b;
-  --color-forest-green: #294c36;
-  --color-moss-green: #718a5d;
-  --color-parchment: #f1e8d2;
-  --color-aged-paper: #e5d7b9;
-  --color-warm-ivory: #faf6ec;
-  --color-ink-black: #211f1b;
-  --color-antique-gold: #aa8950;
-  --color-vermilion: #a94c36;
-  --color-blossom-pink: #e9a6b7;
-  --color-soft-petal: #f4c8d2;
-
-  /* Typography */
-  --font-display: 'Chakra Petch', 'Space Grotesk', 'Noto Sans Tamil', sans-serif;
-  --font-anime: 'Chakra Petch', 'Space Grotesk', sans-serif;
-  --font-anime-script: 'Kaushan Script', Georgia, cursive;
-  --font-manga-outline: 'Syne', 'Chakra Petch', sans-serif;
-  --font-sans: 'Space Grotesk', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
-  --font-tamil: 'Noto Sans Tamil', 'Latha', 'Vijaya', sans-serif;
-  --font-numeric: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-
-  /* Spacing, Radii, Shadows, Z-Index & Motion */
-  --space-section: 4rem;
-  --space-card: 1.25rem;
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 14px;
-  --shadow-forest: 0 18px 42px -16px rgba(10, 18, 13, 0.72);
-  --shadow-parchment: 0 14px 34px -14px rgba(33, 31, 27, 0.24);
-  --shadow-gold: 5px 6px 0 rgba(170, 137, 80, 0.48);
-  --z-sticky: 40;
-  --z-popover: 50;
-  --z-modal: 60;
-  --z-toast: 70;
-  --z-intro: 200;
-  --duration-fast: 150ms;
-  --duration-normal: 260ms;
-  --duration-slow: 520ms;
-  --ease-sanctuary: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-display: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
+  --font-sans: 'Instrument Sans', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+  --font-tamil: 'Noto Sans Tamil', 'Instrument Sans', 'Latha', sans-serif;
+  --font-numeric: 'Red Hat Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -90,177 +99,40 @@
   body {
     overflow-x: hidden;
     font-family: var(--font-sans);
-    background-color: var(--color-dark-forest);
-    color: var(--color-warm-ivory);
+    background-color: #f7f8f5;
+    color: #202824;
   }
 
   h1,
   h2,
   h3,
-  .font-display {
+  .font-display,
+  .font-headline,
+  .font-title {
     font-family: var(--font-display);
-    letter-spacing: 0.03em;
-  }
-
-  .font-anime {
-    font-family: var(--font-anime);
-    letter-spacing: 0.06em;
-  }
-
-  .font-anime-script {
-    font-family: var(--font-anime-script);
-    letter-spacing: 0.01em;
-  }
-
-  .font-manga-outline {
-    font-family: var(--font-manga-outline);
-    letter-spacing: 0.04em;
-  }
-
-  .font-tamil {
-    font-family: var(--font-tamil);
-  }
-
-  .font-numeric {
-    font-family: var(--font-numeric);
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-
-  :focus-visible {
-    outline: 2.5px solid var(--color-blossom-pink);
-    outline-offset: 2px;
   }
 }
 
-.forest-surface {
-  background-color: var(--color-deep-forest);
-  background-image:
-    radial-gradient(circle at 14% 16%, rgba(113, 138, 93, 0.14), transparent 46%),
-    radial-gradient(circle at 86% 84%, rgba(233, 166, 183, 0.08), transparent 44%);
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
 }
 
-.ink-wash-surface {
-  background-color: #192d21;
-  background-image:
-    radial-gradient(circle at 15% 18%, rgba(170, 137, 80, 0.1), transparent 46%),
-    radial-gradient(circle at 85% 82%, rgba(233, 166, 183, 0.06), transparent 44%);
+.font-tamil {
+  font-family: var(--font-tamil);
 }
 
-.parchment-surface {
-  background-color: var(--color-parchment);
-  color: var(--color-ink-black);
-  background-image: radial-gradient(circle at 80% 10%, rgba(250, 246, 236, 0.7), transparent 55%);
-}
-
-.parchment-card {
-  background-color: var(--color-warm-ivory);
-  color: var(--color-ink-black);
-  border: 2px solid var(--color-ink-black);
-  box-shadow: var(--shadow-gold);
-}
-
-.codex-panel-border {
-  border: 2px solid rgba(170, 137, 80, 0.65);
-  box-shadow:
-    inset 0 0 0 1px rgba(250, 246, 236, 0.08),
-    5px 6px 0 rgba(10, 18, 13, 0.85);
-}
-
-.manga-halftone {
-  background-image: radial-gradient(rgba(33, 31, 27, 0.09) 1.25px, transparent 1.25px);
-  background-size: 10px 10px;
-}
-
-.manga-halftone-dark {
-  background-image: radial-gradient(rgba(170, 137, 80, 0.11) 1.25px, transparent 1.25px);
-  background-size: 12px 12px;
-}
-
-.manga-speedlines {
-  background-image: repeating-linear-gradient(
-    -14deg,
-    rgba(250, 246, 236, 0.025) 0px,
-    rgba(250, 246, 236, 0.025) 2px,
-    transparent 2px,
-    transparent 26px
-  );
-}
-
-.nav-torn-paper {
-  background:
-    radial-gradient(ellipse at 20% 0%, rgba(250, 246, 236, 0.7), transparent 58%),
-    radial-gradient(ellipse at 82% 100%, rgba(196, 170, 118, 0.28), transparent 52%),
-    linear-gradient(180deg, #f1e8d2 0%, #ecdfc3 56%, #e6d8ba 100%);
-}
-
-.nav-editorial-link {
-  position: relative;
-}
-
-.nav-editorial-link::after {
-  content: '';
-  position: absolute;
-  left: 0.45rem;
-  right: 0.45rem;
-  bottom: 0.12rem;
-  height: 2px;
-  border-radius: 1px;
-  background: linear-gradient(
-    90deg,
-    var(--color-vermilion),
-    var(--color-antique-gold),
-    var(--color-forest-green)
-  );
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 220ms var(--ease-sanctuary);
-}
-
-.nav-editorial-link:hover::after,
-.nav-editorial-link:focus-visible::after {
-  transform: scaleX(1);
-}
-
-.nav-editorial-link[aria-current='page']::after {
-  transform: scaleX(0);
-}
-
-@keyframes sakugaHeaderTipPop {
-  0% {
-    opacity: 0;
-    transform: scale(0.85) translateY(-4px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-.sakuga-header-tip {
-  transform-origin: 50% 0%;
-  animation: sakugaHeaderTipPop var(--duration-normal) var(--ease-sanctuary) both;
-  box-shadow: 4px 5px 0 #aa8950;
-}
-
-@keyframes petalDrift {
-  0% {
-    transform: translate3d(0, -10px, 0) rotate(0deg);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.85;
-  }
-  85% {
-    opacity: 0.65;
-  }
-  100% {
-    transform: translate3d(38px, 140px, 0) rotate(120deg);
-    opacity: 0;
-  }
-}
-
-.sanctuary-petal {
-  animation: petalDrift 7.5s linear infinite;
+.font-numeric,
+.font-mono {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -271,5 +143,21 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #202824 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-clean {
+    box-shadow: none !important;
+    border-color: #dce5de !important;
   }
 }

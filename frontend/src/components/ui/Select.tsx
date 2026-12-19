@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { ChevronDown, Flower2 } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export interface SelectOption {
@@ -18,6 +18,7 @@ export interface SelectProps {
   surface?: 'dark' | 'light';
   id?: string;
   className?: string;
+  'aria-label'?: string;
 }
 
 export function Select({
@@ -28,44 +29,31 @@ export function Select({
   error,
   hint,
   disabled = false,
-  surface = 'dark',
   id,
   className = '',
+  'aria-label': ariaLabel,
 }: SelectProps) {
   const generatedId = useId();
   const selectId = id || generatedId;
-  const isLight = surface === 'light';
 
   return (
     <div className={cn('relative', className)}>
       {label && (
-        <label
-          htmlFor={selectId}
-          className={cn(
-            'mb-1.5 block text-xs font-semibold tracking-wider uppercase',
-            isLight ? 'text-[#5A5244]' : 'text-[#C9D2C4]'
-          )}
-        >
+        <label htmlFor={selectId} className="mb-1.5 block text-xs font-medium text-[#202824]">
           {label}
         </label>
       )}
       <div className="relative">
-        <Flower2
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#AA8950]"
-        />
         <select
           id={selectId}
           value={value}
           disabled={disabled}
+          aria-label={ariaLabel}
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={Boolean(error)}
           className={cn(
-            'w-full cursor-pointer appearance-none rounded-lg border-2 py-2.5 pr-9 pl-9 text-sm font-semibold transition outline-none disabled:cursor-not-allowed disabled:opacity-50',
-            isLight
-              ? 'border-[#211F1B] bg-[#FAF6EC] text-[#211F1B] shadow-[3px_3px_0_#AA8950] hover:bg-[#F1E8D2] focus-visible:ring-2 focus-visible:ring-[#294C36]/45'
-              : 'border-[#AA8950]/75 bg-[#14231B] text-[#FAF6EC] shadow-[3px_3px_0_#203B2B] hover:border-[#E9A6B7] focus-visible:ring-2 focus-visible:ring-[#E9A6B7]/45',
-            error && '!border-[#A94C36]'
+            'w-full cursor-pointer appearance-none rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] py-2.5 pr-9 pl-3.5 text-sm font-medium text-[#202824] transition outline-none hover:border-[#858D87] focus:border-[#315C47] focus:ring-2 focus:ring-[#315C47]/20 disabled:cursor-not-allowed disabled:bg-[#EFEFEB] disabled:opacity-60',
+            error && '!border-[#D96B65]'
           )}
         >
           {options.map((opt) => (
@@ -76,20 +64,15 @@ export function Select({
         </select>
         <ChevronDown
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#AA8950]"
+          className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#58605B]"
         />
       </div>
       {error && (
-        <p
-          role="alert"
-          className={cn('mt-1 text-xs', isLight ? 'text-[#A94C36]' : 'text-[#e89888]')}
-        >
+        <p role="alert" className="mt-1 text-xs text-[#D96B65]">
           {error}
         </p>
       )}
-      {!error && hint && (
-        <p className={cn('mt-1 text-xs', isLight ? 'text-[#5A5244]' : 'text-[#8F9B8A]')}>{hint}</p>
-      )}
+      {!error && hint && <p className="mt-1 text-xs text-[#58605B]">{hint}</p>}
     </div>
   );
 }

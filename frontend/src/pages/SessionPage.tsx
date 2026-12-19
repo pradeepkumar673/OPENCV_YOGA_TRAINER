@@ -1,9 +1,7 @@
-import { Camera } from 'lucide-react';
+import { ArrowLeft, Languages } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import type { GeneratedPlan } from '@yoga/shared';
-import { PageShell } from '../components/layout/PageShell';
 import { CameraPoseStage } from '../components/session/CameraPoseStage';
-import { Badge, Button } from '../components/ui';
 import type { UiLanguage } from '../theme/yogaCopy';
 
 interface SessionPageProps {
@@ -19,44 +17,50 @@ export function SessionPage({ language, onToggleLanguage }: SessionPageProps) {
       : null;
 
   return (
-    <PageShell language={language} onToggleLanguage={onToggleLanguage}>
-      <section className="forest-surface border-b border-[#AA8950]/25 py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#AA8950] bg-[#14231B] text-[#E9A6B7]">
-                  <Camera className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <Badge variant="gold">Guided Live Coaching</Badge>
-                <Badge variant="blossom">EN / தமிழ் Voice & Captions</Badge>
-              </div>
-              <h1 className="font-display mt-4 text-3xl font-bold text-[#FAF6EC] sm:text-4xl">
-                Guided Yoga Session & Posture Sanctuary
-              </h1>
-              <p className="font-tamil mt-1 text-sm font-semibold text-[#E9A6B7]">
-                நேரடி கேமரா வழிகாட்டுதல் மற்றும் தமிழ் / ஆங்கில குரல் பயிற்சி
-              </p>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#C9D2C4]">
-                Follow step-by-step postures with valid-hold countdowns, calmer variant switching,
-                and single-cue Tamil/English spoken coaching backed by accessible text captions.
-              </p>
-            </div>
-
-            <Link to="/plan">
-              <Button variant="outline" surface="dark" size="md">
-                Open Session Planner
-              </Button>
-            </Link>
-          </div>
+    <div className="flex min-h-screen flex-col bg-[#F7F8F5] text-[#202824]">
+      {/* Compact Session Top Bar (LiveAISession.html) */}
+      <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-[#DCE5DE] bg-[#FFFFFF] px-4 lg:px-6">
+        <div className="flex items-center gap-3">
+          <Link
+            to="/dashboard"
+            aria-label="Back to dashboard"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DCE5DE] text-[#202824] transition hover:bg-[#EFEFEB]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <h1 className="font-title text-base font-semibold text-[#202824]">
+            {statePlan?.title || 'Live AI Yoga Session'}
+          </h1>
+          <span className="hidden items-center gap-1.5 rounded-full bg-[#E3F0E7] px-2.5 py-0.5 text-xs font-medium text-[#234730] sm:inline-flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#65A47B]" aria-hidden="true" />
+            AI Tracking Active
+          </span>
         </div>
-      </section>
 
-      <section className="parchment-surface py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <CameraPoseStage initialPlan={statePlan} />
+        <div className="flex items-center gap-2.5">
+          <span className="font-mono hidden text-xs font-medium text-[#58605B] tabular-nums sm:inline">
+            33 LANDMARKS
+          </span>
+          <button
+            type="button"
+            onClick={onToggleLanguage}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#202824] transition hover:bg-[#EFEFEB]"
+          >
+            <Languages className="h-3.5 w-3.5 text-[#315C47]" aria-hidden="true" />
+            <span>{language === 'en' ? 'EN / தமிழ்' : 'தமிழ் / EN'}</span>
+          </button>
+          <Link
+            to="/plan"
+            className="inline-flex items-center rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] px-3 py-1.5 text-xs font-medium text-[#202824] transition hover:bg-[#EFEFEB]"
+          >
+            Planner
+          </Link>
         </div>
-      </section>
-    </PageShell>
+      </header>
+
+      <main id="main-content" className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
+        <CameraPoseStage initialPlan={statePlan} />
+      </main>
+    </div>
   );
 }

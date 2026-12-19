@@ -13,14 +13,14 @@ test.describe('Step 09 Muscle Anatomy Map & Mobile Layout', () => {
     await expect(
       page.getByRole('img', { name: /Human muscle anatomy map \(front view\)/i })
     ).toBeVisible();
-    await expect(page.getByText(/Not EMG · Visual Only/i)).toBeVisible();
+    await expect(page.getByText(/Not EMG measurement/i)).toBeVisible();
 
     // Run synthetic fixture replay -> Estimated Position / Depth Proxy becomes available
     await page.getByRole('button', { name: /Run Synthetic Replay/i }).click();
-    await expect(page.getByText(/% target proximity/i)).toBeVisible();
+    await expect(page.getByText(/Pose Depth Proxy/i)).toBeVisible();
 
     // Toggle Front / Back views cleanly
-    await page.getByRole('button', { name: /Back View/i }).click();
+    await page.getByRole('button', { name: /^Back$/i }).click();
     await expect(
       page.getByRole('img', { name: /Human muscle anatomy map \(back view\)/i })
     ).toBeVisible();

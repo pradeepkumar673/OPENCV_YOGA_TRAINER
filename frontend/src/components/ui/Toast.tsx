@@ -10,10 +10,10 @@ interface ToastRecord {
 }
 
 const TONE_STYLES: Record<ToastTone, string> = {
-  info: 'border-[#AA8950] bg-[#14231B] text-[#FAF6EC]',
-  success: 'border-[#718A5D] bg-[#203B2B] text-[#FAF6EC]',
-  warning: 'border-[#AA8950] bg-[#262115] text-[#FAF6EC]',
-  error: 'border-[#A94C36] bg-[#2d1815] text-[#FAF6EC]',
+  info: 'border-[#DCE5DE] bg-[#FFFFFF] text-[#202824]',
+  success: 'border-[#65A47B] bg-[#E3F0E7] text-[#234730]',
+  warning: 'border-[#E9B45B] bg-[#FBF1DE] text-[#5C4011]',
+  error: 'border-[#D96B65] bg-[#FAE5E3] text-[#63221F]',
 };
 
 export function ToastProvider({
@@ -64,23 +64,23 @@ export function ToastProvider({
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="pointer-events-none fixed bottom-4 left-4 z-[70] flex max-w-sm flex-col gap-2"
+        className="pointer-events-none fixed right-4 bottom-4 z-[70] flex max-w-sm flex-col gap-2"
       >
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role="status"
             className={cn(
-              'pointer-events-auto flex items-start gap-2.5 rounded-lg border-2 px-3.5 py-2.5 text-xs font-medium shadow-[4px_5px_0_rgba(10,18,13,0.65)]',
+              'pointer-events-auto flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium shadow-lg',
               TONE_STYLES[toast.tone]
             )}
           >
             {toast.tone === 'success' ? (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#8fb474]" aria-hidden="true" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             ) : toast.tone === 'error' ? (
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#F4C8D2]" aria-hidden="true" />
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             ) : (
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#E9A6B7]" aria-hidden="true" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#315C47]" aria-hidden="true" />
             )}
             <span className="flex-1 leading-relaxed">{toast.message}</span>
             <button

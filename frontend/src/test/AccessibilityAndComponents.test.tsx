@@ -60,17 +60,18 @@ describe('Accessible shared UI components & all routes', () => {
   });
 
   it.each([
-    ['/', /BREATHE DEEPLY/i, false],
-    ['/sign-in', /Account & Session Access/i, false],
-    ['/onboarding', /Sanctuary Onboarding & Consent/i, true],
-    ['/assessment', /Health Intake & Red-Flag Screening/i, true],
-    ['/session', /Guided Yoga Session & Posture Sanctuary/i, false],
+    ['/', /Personalized Yoga Therapy Guided by Real-Time AI Posture Analysis/i, false],
+    ['/sign-in', /Welcome to SanaMotion AI/i, false],
+    ['/onboarding', /Onboarding & Consent/i, true],
+    ['/assessment', /Health Assessment & Safety Screening/i, true],
+    ['/health-profile', /Health Profile/i, true],
+    ['/session', /Live AI Yoga Session/i, false],
     ['/poses', /Yoga Therapy Pose Library/i, false],
-    ['/plan', /Session Planner & Variant Builder/i, true],
-    ['/dashboard', /Wellness Progress Dashboard/i, true],
-    ['/history', /Session History & Pain Logs/i, true],
-    ['/settings', /Preferences, Voice & Privacy Controls/i, true],
-    ['/report', /Physiotherapist-Ready Wellness Report/i, true],
+    ['/plan', /Personalized Yoga Therapy Plan/i, true],
+    ['/dashboard', /Welcome back/i, true],
+    ['/history', /Session History & Check-Ins/i, true],
+    ['/settings', /Settings/i, true],
+    ['/report', /Progress & Clinical Summary Reports/i, true],
     ['/design-system', /Design Tokens & Accessible UI Components/i, false],
   ])(
     'renders route %s consistently inside the shared shell',
@@ -85,29 +86,30 @@ describe('Accessible shared UI components & all routes', () => {
           );
       }
 
-      vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            status: 'ok',
-            service: 'ai-yoga-therapy-api',
-            version: '0.1.0',
-            environment: 'test',
-            timestamp: new Date().toISOString(),
-            uptimeSeconds: 1,
-            env: { ready: false, configured: [], missing: [] },
-            data: { profile: null, consents: [], intake: null, safetyGate: null },
-          }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        )
+      vi.spyOn(globalThis, 'fetch').mockImplementation(
+        async () =>
+          new Response(
+            JSON.stringify({
+              status: 'ok',
+              service: 'ai-yoga-therapy-api',
+              version: '0.1.0',
+              environment: 'test',
+              timestamp: new Date().toISOString(),
+              uptimeSeconds: 1,
+              env: { ready: false, configured: [], missing: [] },
+              data: { profile: null, consents: [], intake: null, safetyGate: null },
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
       );
 
       window.history.pushState({}, '', path);
       render(<App />);
 
-      expect(await screen.findByRole('heading', { name: headingPattern })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { level: 1, name: headingPattern })
+      ).toBeInTheDocument();
       expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
-      expect(await screen.findByText(/ai-yoga-therapy-api/i)).toBeInTheDocument();
-      expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     }
   );
 });

@@ -63,7 +63,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0A130E]/75 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-[#151D19]/60 p-4 backdrop-blur-xs"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
@@ -77,15 +77,15 @@ export function Dialog({
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
-        className={`w-full ${size === 'lg' ? 'max-w-2xl max-h-[85vh] overflow-y-auto' : 'max-w-md'} rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-6 text-[#211F1B] shadow-[6px_7px_0_#AA8950] outline-none`}
+        className={`w-full ${size === 'lg' ? 'max-w-2xl max-h-[85vh] overflow-y-auto' : 'max-w-md'} rounded-2xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 text-[#202824] shadow-xl outline-none`}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id={titleId} className="font-display text-xl font-bold text-[#14231B]">
+            <h2 id={titleId} className="font-headline text-xl font-semibold text-[#202824]">
               {heading}
             </h2>
             {description && (
-              <p id={descId} className="mt-1 text-xs text-[#5A5244]">
+              <p id={descId} className="mt-1 text-xs text-[#58605B]">
                 {description}
               </p>
             )}
@@ -94,16 +94,16 @@ export function Dialog({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-md border border-[#AA8950]/50 p-1 text-[#211F1B] transition hover:bg-[#E5D7B9]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DCE5DE] text-[#202824] transition hover:bg-[#EFEFEB]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        {children && <div className="mt-4 text-sm leading-relaxed text-[#211F1B]">{children}</div>}
+        {children && <div className="mt-4 text-sm leading-relaxed text-[#202824]">{children}</div>}
 
-        <div className="mt-6 flex flex-wrap justify-end gap-2.5 border-t border-[#AA8950]/30 pt-4">
-          <Button variant="outline" surface="light" size="sm" onClick={onClose}>
+        <div className="mt-6 flex flex-wrap justify-end gap-2.5 border-t border-[#DCE5DE] pt-4">
+          <Button variant="outline" size="sm" onClick={onClose}>
             {cancelLabel}
           </Button>
           {onConfirm && (

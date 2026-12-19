@@ -15,7 +15,7 @@ import {
 import { apiRequest } from '../api/client';
 import { useAuthStore } from '../store/useAuthStore';
 import { type UiLanguage } from '../theme/yogaCopy';
-import { PageShell } from '../components/layout/PageShell';
+import { WorkspaceShell } from '../components/layout/WorkspaceShell';
 import { Alert, Badge, Button, Select, Skeleton, Textarea, useToast } from '../components/ui';
 
 const LIMITATION_OPTIONS = [
@@ -203,395 +203,383 @@ export function AssessmentPage({
   const showClearanceSection = livePreviewGate.requiresClinicianClearance;
 
   return (
-    <PageShell language={language} onToggleLanguage={onToggleLanguage}>
-      <section className="forest-surface border-b border-[#AA8950]/25 py-10">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Badge variant="gold">Step 2 of Entry • Safety Gate</Badge>
-            <Badge variant="blossom">
-              Status:{' '}
-              {intakeStatusLabel === 'new'
-                ? 'Not Submitted'
-                : intakeStatusLabel === 'draft'
-                  ? 'Draft Resumed'
-                  : 'Submitted'}
-            </Badge>
-          </div>
-          <h1 className="font-display mt-3 text-3xl font-bold text-[#FAF6EC] sm:text-4xl">
-            Health Intake &amp; Red-Flag Screening
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#C9D2C4]">
-            Answer calmly and honestly. Any positive red-flag response or unconfirmed clinician
-            clearance automatically pauses session planning for your safety.
-          </p>
+    <WorkspaceShell
+      title="Health Assessment & Safety Screening"
+      subtitle="Step 2 of Entry • Deterministic Safety Gate & Red-Flag Check"
+      language={language}
+      onToggleLanguage={onToggleLanguage}
+      maxWidthClass="max-w-4xl"
+      headerActions={
+        <Badge variant="forest">
+          Status:{' '}
+          {intakeStatusLabel === 'new'
+            ? 'Not Submitted'
+            : intakeStatusLabel === 'draft'
+              ? 'Draft Resumed'
+              : 'Submitted'}
+        </Badge>
+      }
+    >
+      <Alert variant="warning" title="Important: Not Medical Clearance">
+        Completing this wellness questionnaire does <strong>not</strong> constitute medical
+        clearance or clinical diagnosis. Do not include unnecessary sensitive medical records.
+      </Alert>
+
+      {apiError && (
+        <Alert variant="error" title="Intake Error">
+          {apiError}
+        </Alert>
+      )}
+
+      {loading ? (
+        <div className="space-y-4">
+          <Skeleton className="h-24 w-full rounded-xl" />
+          <Skeleton className="h-48 w-full rounded-xl" />
         </div>
-      </section>
-
-      <section className="parchment-surface py-12">
-        <div className="mx-auto max-w-4xl space-y-6 px-4 sm:px-6">
-          <Alert variant="warning" title="Important: Not Medical Clearance">
-            Completing this wellness questionnaire does <strong>not</strong> constitute medical
-            clearance or clinical diagnosis. Do not include unnecessary sensitive medical records.
-          </Alert>
-
-          {apiError && (
-            <Alert variant="error" title="Intake Error">
-              {apiError}
-            </Alert>
-          )}
-
-          {loading ? (
-            <div className="space-y-4">
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-48 w-full" />
-            </div>
-          ) : (
-            <form
-              onSubmit={form.handleSubmit(onSubmit)}
-              noValidate
-              className="parchment-card space-y-6 rounded-xl p-6"
-            >
-              {/* 1. Primary Goal & Pain Rating */}
-              <div className="grid gap-6 md:grid-cols-2">
-                <Controller
-                  control={form.control}
-                  name="primaryGoal"
-                  render={({ field }) => (
-                    <Select
-                      label="Primary Wellness Goal"
-                      surface="light"
-                      value={field.value}
-                      onChange={field.onChange}
-                      options={[
-                        { value: 'mobility_comfort', label: 'Gentle Mobility & Comfort' },
-                        { value: 'stress_calm', label: 'Stress Relief & Calm Breathing' },
-                        { value: 'gentle_strength', label: 'Gentle Supported Strength' },
-                        { value: 'posture_awareness', label: 'Daily Posture Awareness' },
-                      ]}
-                    />
-                  )}
+      ) : (
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          noValidate
+          className="space-y-6 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 sm:p-8"
+        >
+          {/* 1. Primary Goal & Pain Rating */}
+          <div className="grid gap-6 md:grid-cols-2">
+            <Controller
+              control={form.control}
+              name="primaryGoal"
+              render={({ field }) => (
+                <Select
+                  label="Primary Wellness Goal"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={[
+                    { value: 'mobility_comfort', label: 'Gentle Mobility & Comfort' },
+                    { value: 'stress_calm', label: 'Stress Relief & Calm Breathing' },
+                    { value: 'gentle_strength', label: 'Gentle Supported Strength' },
+                    { value: 'posture_awareness', label: 'Daily Posture Awareness' },
+                  ]}
                 />
+              )}
+            />
 
-                <div>
+            <div className="rounded-lg border border-[#DCE5DE] bg-[#EFEFEB] p-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <label htmlFor="intake-pain-rating" className="text-xs font-medium text-[#58605B]">
+                  Current Pain Rating (0–10)
+                </label>
+                <span className="font-mono text-sm font-semibold text-[#315C47] tabular-nums">
+                  {describePainScale(watchedValues.currentPainRating ?? 0)}
+                </span>
+              </div>
+              <input
+                id="intake-pain-rating"
+                type="range"
+                min={0}
+                max={10}
+                step={1}
+                className="mt-3 w-full cursor-pointer accent-[#315C47]"
+                {...form.register('currentPainRating', { valueAsNumber: true })}
+              />
+              <div className="font-mono mt-1 flex justify-between text-[11px] text-[#58605B] tabular-nums">
+                <span>0 (None)</span>
+                <span>5 (Moderate)</span>
+                <span>10 (Severe)</span>
+              </div>
+            </div>
+          </div>
+
+          {/* 2. Selected Conditions */}
+          <div className="border-t border-[#DCE5DE] pt-5">
+            <h2 className="font-title text-base font-semibold text-[#202824]">
+              Conditions or Focus Areas (Select any that apply)
+            </h2>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {INTAKE_CONDITION_OPTIONS.map((opt) => {
+                const selected = watchedValues.selectedConditions ?? [];
+                const checked = selected.includes(opt.slug);
+                return (
                   <label
-                    htmlFor="intake-pain-rating"
-                    className="mb-1.5 block text-xs font-semibold tracking-wider text-[#5A5244] uppercase"
+                    key={opt.slug}
+                    className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 text-xs transition-colors ${
+                      checked
+                        ? 'border-[#315C47] bg-[#DCE7DC] text-[#1B382A]'
+                        : 'border-[#DCE5DE] bg-[#F7F8F5] text-[#202824] hover:bg-[#EFEFEB]'
+                    }`}
                   >
-                    Current Pain Rating (0–10 Scale)
-                  </label>
-                  <input
-                    id="intake-pain-rating"
-                    type="range"
-                    min={0}
-                    max={10}
-                    step={1}
-                    className="w-full accent-[#A94C36]"
-                    {...form.register('currentPainRating', { valueAsNumber: true })}
-                  />
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-[#5A5244]">
-                    <span>0 (None)</span>
-                    <span className="font-numeric font-bold text-[#14231B]">
-                      {describePainScale(watchedValues.currentPainRating ?? 0)}
-                    </span>
-                    <span>10 (Worst)</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* 2. Selected Conditions */}
-              <div className="border-t border-[#AA8950]/30 pt-4">
-                <h2 className="font-display text-base font-bold text-[#14231B]">
-                  Conditions or Focus Areas (Select any that apply)
-                </h2>
-                <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                  {INTAKE_CONDITION_OPTIONS.map((opt) => {
-                    const selected = watchedValues.selectedConditions ?? [];
-                    const checked = selected.includes(opt.slug);
-                    return (
-                      <label
-                        key={opt.slug}
-                        className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#AA8950]/45 bg-[#F1E8D2] p-3 text-xs text-[#211F1B]"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(e) => {
-                            const next = e.target.checked
-                              ? [...selected, opt.slug]
-                              : selected.filter((s) => s !== opt.slug);
-                            form.setValue('selectedConditions', next, { shouldValidate: true });
-                            if (opt.slug === 'pregnancy') {
-                              form.setValue('isPregnant', e.target.checked);
-                            }
-                            if (opt.slug === 'post-surgery-recovery') {
-                              form.setValue('isPostSurgery', e.target.checked);
-                            }
-                          }}
-                          className="mt-0.5 h-4 w-4 accent-[#203B2B]"
-                        />
-                        <span>
-                          <strong className="block">{opt.labelEn}</strong>
-                          <span className="font-tamil text-[#5A5244]">{opt.labelTa}</span>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 3. Pregnancy / Post-Surgery Context & Clinician Clearance */}
-              <div className="space-y-3 rounded-xl border border-[#AA8950]/50 bg-[#E5D7B9]/70 p-4">
-                <h2 className="font-display text-base font-bold text-[#14231B]">
-                  Pregnancy &amp; Post-Surgery Context
-                </h2>
-                <div className="flex flex-wrap gap-5 text-xs text-[#211F1B]">
-                  <label className="inline-flex items-center gap-2 font-semibold">
                     <input
                       type="checkbox"
-                      className="h-4 w-4 accent-[#203B2B]"
-                      {...form.register('isPregnant')}
-                    />
-                    <span>Currently pregnant</span>
-                  </label>
-                  <label className="inline-flex items-center gap-2 font-semibold">
-                    <input
-                      type="checkbox"
-                      className="h-4 w-4 accent-[#203B2B]"
-                      {...form.register('isPostSurgery')}
-                    />
-                    <span>Recovering from surgery</span>
-                  </label>
-                </div>
-
-                {showClearanceSection && (
-                  <label className="flex items-start gap-2.5 rounded-lg border border-[#A94C36]/45 bg-[#FAF6EC] p-3 text-xs text-[#211F1B]">
-                    <input
-                      type="checkbox"
-                      className="mt-0.5 h-4 w-4 accent-[#A94C36]"
-                      {...form.register('clinicianClearanceConfirmed')}
+                      checked={checked}
+                      onChange={(e) => {
+                        const next = e.target.checked
+                          ? [...selected, opt.slug]
+                          : selected.filter((s) => s !== opt.slug);
+                        form.setValue('selectedConditions', next, { shouldValidate: true });
+                        if (opt.slug === 'pregnancy') {
+                          form.setValue('isPregnant', e.target.checked);
+                        }
+                        if (opt.slug === 'post-surgery-recovery') {
+                          form.setValue('isPostSurgery', e.target.checked);
+                        }
+                      }}
+                      className="mt-0.5 h-4 w-4 rounded border-[#DCE5DE] accent-[#315C47]"
                     />
                     <span>
-                      <strong>Clinician Clearance Confirmation:</strong> I confirm that my doctor,
-                      obstetrician, surgeon, or physiotherapist has explicitly cleared me for gentle
-                      yoga movement. (If uncertain or awaiting clearance, leave unchecked —
-                      automated personalised session generation will stay paused safely.)
+                      <strong className="block text-sm font-medium">{opt.labelEn}</strong>
+                      <span className="font-tamil text-[#58605B]">{opt.labelTa}</span>
                     </span>
                   </label>
-                )}
-              </div>
+                );
+              })}
+            </div>
+          </div>
 
-              {/* 4. Movement Limitations */}
-              <div className="border-t border-[#AA8950]/30 pt-4">
-                <h2 className="font-display text-base font-bold text-[#14231B]">
-                  Movement Limitations
-                </h2>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  {LIMITATION_OPTIONS.map((lim) => {
-                    const current = watchedValues.movementLimitations ?? [];
-                    const active = current.includes(lim.value);
-                    return (
-                      <label
-                        key={lim.value}
-                        className={`inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-semibold ${
-                          active
-                            ? 'border-[#203B2B] bg-[#203B2B] text-[#FAF6EC]'
-                            : 'border-[#AA8950]/50 bg-[#F1E8D2] text-[#211F1B]'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={active}
-                          onChange={(e) => {
-                            const next = e.target.checked
-                              ? [...current, lim.value]
-                              : current.filter((v) => v !== lim.value);
-                            form.setValue('movementLimitations', next);
-                          }}
-                          className="h-3.5 w-3.5 accent-[#E9A6B7]"
-                        />
-                        <span>{lim.label}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-
-                <div className="mt-3">
-                  <Textarea
-                    label="Optional Movement Note (Avoid personal identifiers)"
-                    surface="light"
-                    maxLength={240}
-                    placeholder="e.g., Right knee prefers chair support..."
-                    error={form.formState.errors.limitationNote?.message}
-                    {...form.register('limitationNote')}
-                  />
-                </div>
-              </div>
-
-              {/* 5. Deterministic Red-Flag Screening */}
-              <div className="space-y-3 rounded-xl border-2 border-[#A94C36]/55 bg-[#FAF6EC] p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display inline-flex items-center gap-2 text-base font-bold text-[#14231B]">
-                    <ShieldAlert className="h-4 w-4 text-[#A94C36]" aria-hidden="true" />
-                    <span>Red-Flag Safety Screening</span>
-                  </h2>
-                  <Badge variant="stone" surface="light">
-                    Demo Rules
-                  </Badge>
-                </div>
-                <p className="text-xs text-[#5A5244]">
-                  Answering <strong>Yes</strong> to any item stops automated session planning so you
-                  can consult a healthcare professional safely.
-                </p>
-
-                <div className="space-y-2.5">
-                  {RED_FLAG_DEFINITIONS.map((def, idx) => {
-                    const currentAnswer = watchedValues.redFlags?.[idx]?.positive ?? false;
-                    return (
-                      <div
-                        key={def.code}
-                        className="flex flex-col justify-between gap-3 rounded-lg border border-[#AA8950]/40 bg-[#F1E8D2]/70 p-3 sm:flex-row sm:items-center"
-                      >
-                        <div className="text-xs text-[#211F1B]">
-                          <p className="font-bold">{def.labelEn}</p>
-                          <p className="font-tamil text-[#5A5244]">{def.labelTa}</p>
-                        </div>
-
-                        <div
-                          className="flex shrink-0 gap-2"
-                          role="radiogroup"
-                          aria-label={def.labelEn}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => form.setValue(`redFlags.${idx}.positive`, false)}
-                            aria-pressed={!currentAnswer}
-                            className={`cursor-pointer rounded border px-3 py-1 text-xs font-bold ${
-                              !currentAnswer
-                                ? 'border-[#203B2B] bg-[#203B2B] text-[#FAF6EC]'
-                                : 'border-[#AA8950]/60 bg-[#FAF6EC] text-[#211F1B]'
-                            }`}
-                          >
-                            No
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => form.setValue(`redFlags.${idx}.positive`, true)}
-                            aria-pressed={currentAnswer}
-                            className={`cursor-pointer rounded border px-3 py-1 text-xs font-bold ${
-                              currentAnswer
-                                ? 'border-[#A94C36] bg-[#A94C36] text-[#FAF6EC]'
-                                : 'border-[#AA8950]/60 bg-[#FAF6EC] text-[#211F1B]'
-                            }`}
-                          >
-                            Yes
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 6. Non-Medical Clearance Acknowledgment */}
-              <div className="border-t border-[#AA8950]/30 pt-4">
-                <label className="flex items-start gap-2.5 text-xs text-[#211F1B]">
-                  <input
-                    type="checkbox"
-                    className="mt-0.5 h-4 w-4 accent-[#203B2B]"
-                    {...form.register('nonMedicalClearanceAcknowledged')}
-                  />
-                  <span>
-                    <strong>Acknowledgment:</strong> I understand this app is an educational
-                    wellness prototype, and completing this questionnaire is <strong>not</strong>{' '}
-                    medical clearance.
-                  </span>
-                </label>
-                {form.formState.errors.nonMedicalClearanceAcknowledged && (
-                  <p role="alert" className="mt-1 text-xs text-[#A94C36]">
-                    {form.formState.errors.nonMedicalClearanceAcknowledged.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <Button
-                  variant="outline"
-                  surface="light"
-                  onClick={() => void handleSaveDraft()}
-                  loading={savingDraft}
-                  leftIcon={Save}
-                >
-                  Save Draft
-                </Button>
-                <Button type="submit" loading={submitting} leftIcon={ClipboardCheck}>
-                  Submit Intake &amp; Evaluate Safety Gate
-                </Button>
-              </div>
-            </form>
-          )}
-
-          {/* Authoritative Safety Gate Outcome Card */}
-          <div
-            data-testid="safety-gate-outcome"
-            aria-live="polite"
-            className="rounded-xl border-2 border-[#211F1B] bg-[#14231B] p-6 text-[#FAF6EC] shadow-[5px_6px_0_#AA8950]"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display inline-flex items-center gap-2 text-xl font-bold">
-                {displayedEvaluation.eligibleForPlanning ? (
-                  <CheckCircle2 className="h-5 w-5 text-[#8fb474]" aria-hidden="true" />
-                ) : (
-                  <ShieldAlert className="h-5 w-5 text-[#F4C8D2]" aria-hidden="true" />
-                )}
-                <span>
-                  {displayedEvaluation.eligibleForPlanning
-                    ? 'Safety Gate: Eligible for Gentle Planning'
-                    : 'Safety Gate: Automated Planning Paused'}
-                </span>
-              </h2>
-              <Badge variant={displayedEvaluation.eligibleForPlanning ? 'moss' : 'vermilion'}>
-                {displayedEvaluation.gateStatus}
-              </Badge>
+          {/* 3. Pregnancy / Post-Surgery Context & Clinician Clearance */}
+          <div className="space-y-3 rounded-xl border border-[#DCE5DE] bg-[#EFEFEB] p-4">
+            <h2 className="font-title text-base font-semibold text-[#202824]">
+              Pregnancy &amp; Post-Surgery Context
+            </h2>
+            <div className="flex flex-wrap gap-6 text-sm text-[#202824]">
+              <label className="inline-flex cursor-pointer items-center gap-2 font-medium">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 rounded border-[#DCE5DE] accent-[#315C47]"
+                  {...form.register('isPregnant')}
+                />
+                <span>Currently pregnant</span>
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2 font-medium">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 rounded border-[#DCE5DE] accent-[#315C47]"
+                  {...form.register('isPostSurgery')}
+                />
+                <span>Recovering from surgery</span>
+              </label>
             </div>
 
-            <p className="mt-3 text-sm leading-relaxed text-[#FAF6EC]">
-              {language === 'ta'
-                ? displayedEvaluation.escalationMessageTa
-                : displayedEvaluation.escalationMessageEn}
-            </p>
-
-            {displayedEvaluation.reasons.length > 0 && (
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-[#F4C8D2]">
-                {displayedEvaluation.reasons.map((reason) => (
-                  <li key={reason}>{reason}</li>
-                ))}
-              </ul>
-            )}
-
-            <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-[#C9D2C4]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#AA8950]" aria-hidden="true" />
-              <span>{displayedEvaluation.disclaimer}</span>
-            </p>
-
-            {displayedEvaluation.eligibleForPlanning && intakeStatusLabel === 'submitted' && (
-              <div className="mt-4 flex flex-wrap gap-3">
-                <Link
-                  to="/plan"
-                  className="inline-flex items-center rounded-md border border-[#AA8950] bg-[#F1E8D2] px-4 py-2 text-xs font-bold text-[#211F1B] transition hover:bg-[#FAF6EC]"
-                >
-                  Open 15–20 Min Session Planner
-                </Link>
-                <Link
-                  to="/poses"
-                  className="inline-flex items-center rounded-md border border-[#AA8950]/50 px-4 py-2 text-xs font-semibold text-[#FAF6EC] transition hover:bg-[#192D21]"
-                >
-                  Browse Pose Library
-                </Link>
-              </div>
+            {showClearanceSection && (
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#D96B65] bg-[#FAE5E3] p-3.5 text-xs text-[#63221F]">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 h-4 w-4 rounded accent-[#D96B65]"
+                  {...form.register('clinicianClearanceConfirmed')}
+                />
+                <span>
+                  <strong>Clinician Clearance Confirmation:</strong> I confirm that my doctor,
+                  obstetrician, surgeon, or physiotherapist has explicitly cleared me for gentle
+                  yoga movement. (If uncertain or awaiting clearance, leave unchecked — automated
+                  personalised session generation will stay paused safely.)
+                </span>
+              </label>
             )}
           </div>
+
+          {/* 4. Movement Limitations */}
+          <div className="border-t border-[#DCE5DE] pt-5">
+            <h2 className="font-title text-base font-semibold text-[#202824]">
+              Movement Limitations
+            </h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {LIMITATION_OPTIONS.map((lim) => {
+                const current = watchedValues.movementLimitations ?? [];
+                const active = current.includes(lim.value);
+                return (
+                  <label
+                    key={lim.value}
+                    className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                      active
+                        ? 'border-[#315C47] bg-[#DCE7DC] text-[#1B382A]'
+                        : 'border-[#DCE5DE] bg-[#F7F8F5] text-[#202824] hover:bg-[#EFEFEB]'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={active}
+                      onChange={(e) => {
+                        const next = e.target.checked
+                          ? [...current, lim.value]
+                          : current.filter((v) => v !== lim.value);
+                        form.setValue('movementLimitations', next);
+                      }}
+                      className="h-3.5 w-3.5 accent-[#315C47]"
+                    />
+                    <span>{lim.label}</span>
+                  </label>
+                );
+              })}
+            </div>
+
+            <div className="mt-4">
+              <Textarea
+                label="Optional Movement Note (Avoid personal identifiers)"
+                maxLength={240}
+                placeholder="e.g., Right knee prefers chair support..."
+                error={form.formState.errors.limitationNote?.message}
+                {...form.register('limitationNote')}
+              />
+            </div>
+          </div>
+
+          {/* 5. Deterministic Red-Flag Screening */}
+          <div className="space-y-3 rounded-xl border border-[#DCE5DE] bg-[#F7F8F5] p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-title inline-flex items-center gap-2 text-base font-semibold text-[#202824]">
+                <ShieldAlert className="h-4 w-4 text-[#D96B65]" aria-hidden="true" />
+                <span>Safety Screening (Red-Flag Symptoms)</span>
+              </h2>
+              <Badge variant="stone">Deterministic Rules</Badge>
+            </div>
+            <p className="text-xs text-[#58605B]">
+              Answering <strong>Yes</strong> to any item stops automated session planning so you can
+              consult a healthcare professional safely.
+            </p>
+
+            <div className="space-y-2.5">
+              {RED_FLAG_DEFINITIONS.map((def, idx) => {
+                const currentAnswer = watchedValues.redFlags?.[idx]?.positive ?? false;
+                return (
+                  <div
+                    key={def.code}
+                    className="flex flex-col justify-between gap-3 rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] p-3.5 sm:flex-row sm:items-center"
+                  >
+                    <div className="text-xs text-[#202824]">
+                      <p className="text-sm font-medium">{def.labelEn}</p>
+                      <p className="font-tamil text-[#58605B]">{def.labelTa}</p>
+                    </div>
+
+                    <div className="flex shrink-0 gap-2" role="radiogroup" aria-label={def.labelEn}>
+                      <button
+                        type="button"
+                        onClick={() => form.setValue(`redFlags.${idx}.positive`, false)}
+                        aria-pressed={!currentAnswer}
+                        className={`cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs font-medium transition ${
+                          !currentAnswer
+                            ? 'border-[#315C47] bg-[#315C47] text-white'
+                            : 'border-[#DCE5DE] bg-[#FFFFFF] text-[#202824] hover:bg-[#EFEFEB]'
+                        }`}
+                      >
+                        No
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => form.setValue(`redFlags.${idx}.positive`, true)}
+                        aria-pressed={currentAnswer}
+                        className={`cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs font-medium transition ${
+                          currentAnswer
+                            ? 'border-[#D96B65] bg-[#D96B65] text-white'
+                            : 'border-[#DCE5DE] bg-[#FFFFFF] text-[#202824] hover:bg-[#EFEFEB]'
+                        }`}
+                      >
+                        Yes
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 6. Non-Medical Clearance Acknowledgment */}
+          <div className="border-t border-[#DCE5DE] pt-4">
+            <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#202824]">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 rounded border-[#DCE5DE] accent-[#315C47]"
+                {...form.register('nonMedicalClearanceAcknowledged')}
+              />
+              <span>
+                <strong>Acknowledgment:</strong> I understand this app is an educational wellness
+                prototype, and completing this questionnaire is <strong>not</strong> medical
+                clearance.
+              </span>
+            </label>
+            {form.formState.errors.nonMedicalClearanceAcknowledged && (
+              <p role="alert" className="mt-1 text-xs text-[#D96B65]">
+                {form.formState.errors.nonMedicalClearanceAcknowledged.message}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE5DE] pt-4">
+            <Button
+              variant="outline"
+              onClick={() => void handleSaveDraft()}
+              loading={savingDraft}
+              leftIcon={Save}
+            >
+              Save Draft
+            </Button>
+            <Button type="submit" loading={submitting} leftIcon={ClipboardCheck}>
+              Submit Intake &amp; Evaluate Safety Gate
+            </Button>
+          </div>
+        </form>
+      )}
+
+      {/* Authoritative Safety Gate Outcome Card */}
+      <div
+        data-testid="safety-gate-outcome"
+        aria-live="polite"
+        className={`rounded-xl border p-6 ${
+          displayedEvaluation.eligibleForPlanning
+            ? 'border-[#65A47B] bg-[#E3F0E7] text-[#234730]'
+            : 'border-[#D96B65] bg-[#FAE5E3] text-[#63221F]'
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-headline inline-flex items-center gap-2 text-lg font-semibold">
+            {displayedEvaluation.eligibleForPlanning ? (
+              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+            )}
+            <span>
+              {displayedEvaluation.eligibleForPlanning
+                ? 'Safety Gate: Eligible for Gentle Planning'
+                : 'Safety Gate: Consult a Doctor Before Practicing'}
+            </span>
+          </h2>
+          <Badge variant={displayedEvaluation.eligibleForPlanning ? 'moss' : 'vermilion'}>
+            {displayedEvaluation.gateStatus}
+          </Badge>
         </div>
-      </section>
-    </PageShell>
+
+        <p className="mt-3 text-sm leading-relaxed">
+          {language === 'ta'
+            ? displayedEvaluation.escalationMessageTa
+            : displayedEvaluation.escalationMessageEn}
+        </p>
+
+        {displayedEvaluation.reasons.length > 0 && (
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-xs">
+            {displayedEvaluation.reasons.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+        )}
+
+        <p className="mt-4 inline-flex items-center gap-1.5 text-xs opacity-90">
+          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+          <span>{displayedEvaluation.disclaimer}</span>
+        </p>
+
+        {displayedEvaluation.eligibleForPlanning && intakeStatusLabel === 'submitted' && (
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link
+              to="/plan"
+              className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#315C47] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#1B382A]"
+            >
+              Open 15–20 Min Session Planner
+            </Link>
+            <Link
+              to="/poses"
+              className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#315C47]/30 bg-white px-4 py-2 text-xs font-medium text-[#1B382A] transition hover:bg-[#F7F8F5]"
+            >
+              Browse Pose Library
+            </Link>
+          </div>
+        )}
+      </div>
+    </WorkspaceShell>
   );
 }

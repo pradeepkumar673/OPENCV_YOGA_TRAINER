@@ -212,11 +212,11 @@ describe('Step 08 Guided Session Player, Correction Queue Speech & Voice Setting
     );
 
     expect(
-      screen.getByRole('heading', { name: /Preferences, Voice & Privacy Controls/i })
+      screen.getByRole('heading', { name: /Voice Guidance & Audio Controls/i })
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Test Tamil/i }));
-    expect(await screen.findByText(/Text Caption Fallback Active/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Voice Check/i)).toBeInTheDocument();
     expect(
       screen.getByText(/மூச்சை மெதுவாக இழுத்து தோள்களைத் தளர்வாக வைத்திருக்கவும்/i)
     ).toBeInTheDocument();

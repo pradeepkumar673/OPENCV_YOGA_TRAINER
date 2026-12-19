@@ -9,7 +9,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (status === 'initializing') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#14231B] p-8">
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F8F5] p-8">
         <div className="w-full max-w-md space-y-3">
           <Skeleton className="h-6 w-48" />
           <Skeleton className="h-24 w-full" />

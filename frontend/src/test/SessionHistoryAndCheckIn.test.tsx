@@ -321,25 +321,28 @@ describe('Step 10 Post-Session Check-In & Session History UI', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText(/Recorded Sessions \(1\)/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Completed & Logged Sessions \(1\)/i)).toBeInTheDocument();
     expect(screen.getByText(/820s/i)).toBeInTheDocument();
     expect(screen.getByText(/2 day\(s\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Tier: gentle/i)).toBeInTheDocument();
 
     // Reduce difficulty interactively
-    await user.click(screen.getByRole('button', { name: /Reduce Difficulty Tier/i }));
+    await user.click(screen.getByRole('button', { name: /Reduce Difficulty Safely/i }));
     expect(await screen.findByText(/Tier: restorative/i)).toBeInTheDocument();
 
     // Edit pain log inline
-    await user.click(screen.getByRole('button', { name: /^Edit$/i }));
-    await user.selectOptions(screen.getByLabelText(/Edit Rating/i), '1');
-    await user.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await user.click(screen.getByRole('button', { name: /Edit pain log/i }));
+    await user.clear(screen.getByLabelText(/Rating \(0–10\)/i));
+    await user.type(screen.getByLabelText(/Rating \(0–10\)/i), '1');
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await waitFor(() => {
-      expect(screen.getAllByText('1 / 10').length).toBeGreaterThanOrEqual(2);
+      expect(screen.getByText('1/10')).toBeInTheDocument();
     });
 
     // Delete pain log cleanly
-    await user.click(screen.getByRole('button', { name: /^Delete$/i }));
-    expect(await screen.findByText(/No pain logs recorded yet/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Delete pain log/i }));
+    expect(
+      await screen.findByText(/No self-reported pain check-ins recorded yet/i)
+    ).toBeInTheDocument();
   });
 });

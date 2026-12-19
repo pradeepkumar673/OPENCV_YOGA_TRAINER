@@ -14,7 +14,6 @@ export interface PageShellProps {
 
 export function PageShell({
   children,
-  transparentHeader = false,
   language,
   onToggleLanguage,
   className = '',
@@ -37,16 +36,12 @@ export function PageShell({
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#14231B] text-[#FAF6EC]">
-      <Navbar
-        transparentOverHero={transparentHeader}
-        language={language}
-        onToggleLanguage={onToggleLanguage}
-      />
+    <div className="flex min-h-screen flex-col bg-[#F7F8F5] text-[#202824]">
+      <Navbar language={language} onToggleLanguage={onToggleLanguage} />
       {!isOnline && (
         <div
           role="status"
-          className="border-b border-[#AA8950]/50 bg-[#5C2418] px-4 py-2 text-center text-xs font-medium text-[#FAF6EC]"
+          className="border-b border-[#E9B45B] bg-[#FBF1DE] px-4 py-2 text-center text-xs font-medium text-[#5C4011]"
         >
           <span className="inline-flex items-center gap-2">
             <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />

@@ -158,22 +158,20 @@ describe('Step 13 Privacy Center, Camera Sign-Out Stop & Offline Recovery', () =
     );
 
     expect(await screen.findByText(/Camera Permission: granted/i)).toBeInTheDocument();
-    expect(screen.getByText(/Current stored items:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Sessions Saved/i)).toBeInTheDocument();
 
     // Revoke camera consent
-    await user.click(screen.getByRole('button', { name: /Revoke Consent/i }));
+    await user.click(screen.getByRole('button', { name: /^Revoke$/i }));
     await waitFor(() => expect(consentUpdatedTo).toBe(false));
 
     // Export JSON data
-    await user.click(screen.getByRole('button', { name: /Export Personal Data \(JSON\)/i }));
+    await user.click(screen.getByRole('button', { name: /Export Health Data \(JSON\)/i }));
     await waitFor(() => expect(exportCalled).toBe(true));
 
     // Delete account requires dialog confirmation
-    await user.click(screen.getByRole('button', { name: /Delete Account & Data/i }));
-    expect(
-      screen.getByRole('heading', { name: /Permanently Delete Account/i })
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Confirm Permanent Deletion/i }));
+    await user.click(screen.getByRole('button', { name: /Delete Account/i }));
+    expect(screen.getByRole('heading', { name: /Delete Account\?/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Confirm Deletion/i }));
     await waitFor(() => expect(deleteCalled).toBe(true));
   });
 

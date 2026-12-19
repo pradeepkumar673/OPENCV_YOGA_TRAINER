@@ -10,6 +10,6 @@ test.describe('Step 12 Wellness Report & Bilingual Protection', () => {
 
     await page.goto('/report');
     await expect(page).toHaveURL(/\/sign-in$/);
-    await expect(page.getByRole('heading', { name: /Account & Session Access/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Welcome to SanaMotion AI/i })).toBeVisible();
   });
 });

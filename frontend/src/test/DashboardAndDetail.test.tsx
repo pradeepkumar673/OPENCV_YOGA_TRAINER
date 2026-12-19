@@ -96,7 +96,7 @@ describe('Step 11 Dashboard Analytics, Responsive Tables & Session Detail', () =
 
     expect(await screen.findByText(/No User Pain Entries in Selected Range/i)).toBeInTheDocument();
     expect(screen.getByText(/No Sessions Recorded in Range/i)).toBeInTheDocument();
-    expect(screen.getAllByText('N/A').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('N/A')).toBeInTheDocument();
     expect(screen.getByText(/Automated Plan Generation Paused/i)).toBeInTheDocument();
     expect(screen.getByText(/Clinician confirmation required/i)).toBeInTheDocument();
   });
@@ -335,7 +335,7 @@ describe('Step 11 Dashboard Analytics, Responsive Tables & Session Detail', () =
     );
 
     expect(await screen.findByText('85%')).toBeInTheDocument();
-    expect(screen.getByText('91%')).toBeInTheDocument();
+    expect(screen.getByText(/91% coverage/i)).toBeInTheDocument();
     expect(screen.getByText(/Gentle Morning Routine/i)).toBeInTheDocument();
 
     // Switch Date Range Filter to 7d
@@ -355,11 +355,9 @@ describe('Step 11 Dashboard Analytics, Responsive Tables & Session Detail', () =
 
     // Navigate via View Detail link into SessionDetailPage
     await user.click(screen.getByRole('button', { name: /View Detail/i }));
-    expect(
-      await screen.findByRole('heading', { name: /Session Performance Detail/i })
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Session Results/i })).toBeInTheDocument();
     expect(screen.getByText('Cat-Cow')).toBeInTheDocument();
-    expect(screen.getByText(/Variant: Seated Cat-Cow/i)).toBeInTheDocument();
+    expect(screen.getByText(/Seated Cat-Cow/i)).toBeInTheDocument();
     expect(screen.getByText(/Comfortable session/i)).toBeInTheDocument();
   });
 });

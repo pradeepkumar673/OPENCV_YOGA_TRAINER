@@ -182,32 +182,32 @@ describe('Step 12 ReportPage, Tamil/English AI Explanations & PDF Export', () =>
     );
 
     expect(
-      await screen.findByRole('heading', { name: /Physiotherapist-Ready Wellness Report/i })
+      await screen.findByRole('heading', { name: /Progress & Clinical Summary Reports/i })
     ).toBeInTheDocument();
 
     // Generate one-page wellness PDF report
-    await user.type(screen.getByLabelText(/Optional Display Label/i), 'Arjun Summary');
+    await user.type(screen.getByLabelText(/Participant Label/i), 'Arjun Summary');
     await user.click(screen.getByRole('button', { name: /Generate One-Page PDF Report/i }));
 
-    expect(await screen.findByText(/Single-Page A4 PDF Ready/i)).toBeInTheDocument();
-    expect(screen.getByText('740s')).toBeInTheDocument();
-    expect(screen.getByText('86%')).toBeInTheDocument();
+    expect(await screen.findByText(/PDF Ready/i)).toBeInTheDocument();
+    expect(screen.getByText('12 min')).toBeInTheDocument();
 
     // Switch to Tamil explanations & generate Tamil template/AI output
-    await user.click(screen.getByRole('button', { name: 'தமிழ்' }));
-    await user.click(screen.getByRole('button', { name: /தமிழில் விளக்கம் உருவாக்கு/i }));
+    const tamilBtns = screen.getAllByRole('button', { name: 'தமிழ்' });
+    await user.click(tamilBtns[tamilBtns.length - 1]!);
+    await user.click(screen.getByRole('button', { name: /Explain Activity/i }));
 
     expect(await screen.findByText(/3 முழுமையான பயிற்சிகள்/i)).toBeInTheDocument();
     expect(screen.getByText(/நிலையான வார்ப்புரு விளக்கம்/i)).toBeInTheDocument();
 
     // Flag explanation via user report control
     await user.click(screen.getByRole('button', { name: /விளக்கத்தைப் புகாரளி/i }));
-    await user.click(screen.getByRole('button', { name: /Submit Report/i }));
+    await user.click(screen.getByRole('button', { name: /Submit Feedback Flag/i }));
     await waitFor(() => expect(feedbackSubmitted).toBe(true));
 
     // Delete generated private report
-    await user.click(screen.getByRole('button', { name: /நீக்கு/i }));
-    expect(await screen.findByText(/No Generated PDF Reports Yet/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Delete report/i }));
+    expect(await screen.findByText(/No Saved PDF Reports Yet/i)).toBeInTheDocument();
     expect(explainPayloads[0]?.language).toBe('ta');
   });
 });

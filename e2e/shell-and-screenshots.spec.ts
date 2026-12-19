@@ -2,29 +2,26 @@ import { expect, test } from '@playwright/test';
 
 const SCREENSHOT_DIR = 'test-results/step03-screenshots';
 
-test.describe('Step 03 Sanctuary UI, Intro, Navigation & Responsive Captures', () => {
-  test('plays/skips intro, verifies all routes, and captures desktop/tablet/mobile screenshots', async ({
+test.describe('Step 03 SanaMotion AI Stitch UI, Navigation & Responsive Captures', () => {
+  test('verifies landing, routes, mobile drawer, and captures desktop/tablet/mobile screenshots', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/?intro=1');
+    await page.goto('/');
 
-    const intro = page.getByTestId('sanctuary-intro');
-    await expect(intro).toBeVisible();
-    await page.screenshot({ path: `${SCREENSHOT_DIR}/01-intro-desktop.png` });
-
-    await page.getByRole('button', { name: /Skip Sanctuary intro/i }).click();
-    await expect(intro).toBeHidden();
-
-    await expect(page.getByRole('heading', { name: /BREATHE DEEPLY/i })).toBeVisible();
-    await expect(page.getByText('ai-yoga-therapy-api').first()).toBeVisible({ timeout: 15000 });
+    await expect(
+      page.getByRole('heading', {
+        name: /Personalized Yoga Therapy Guided by Real-Time AI Posture Analysis/i,
+      })
+    ).toBeVisible();
+    await expect(page.getByText(/API:\s*Healthy/i)).toBeVisible({ timeout: 15000 });
     await page.screenshot({ path: `${SCREENSHOT_DIR}/02-landing-desktop.png`, fullPage: true });
 
-    // Navigate through key routes on desktop
+    // Navigate through key public routes on desktop
     await page.getByRole('link', { name: 'Pose Library', exact: true }).first().click();
     await expect(page.getByRole('heading', { name: /Yoga Therapy Pose Library/i })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Codex', exact: true }).first().click();
+    await page.goto('/design-system');
     await expect(
       page.getByRole('heading', { name: /Design Tokens & Accessible UI Components/i })
     ).toBeVisible();
@@ -33,7 +30,11 @@ test.describe('Step 03 Sanctuary UI, Intro, Navigation & Responsive Captures', (
     // Tablet viewport
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /BREATHE DEEPLY/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', {
+        name: /Personalized Yoga Therapy Guided by Real-Time AI Posture Analysis/i,
+      })
+    ).toBeVisible();
     await page.screenshot({ path: `${SCREENSHOT_DIR}/04-landing-tablet.png` });
 
     // Mobile viewport + drawer test

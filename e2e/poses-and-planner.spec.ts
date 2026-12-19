@@ -10,7 +10,9 @@ test.describe('Step 05 Pose Library & Session Planner', () => {
 
     await page.goto('/poses');
     await expect(page.getByRole('heading', { name: /Yoga Therapy Pose Library/i })).toBeVisible();
-    await expect(page.getByText(/Demo Seed Catalog/i)).toBeVisible();
+    await expect(
+      page.getByText(/Non-Diagnostic Demo Pose Metadata|Viewing Demo Seed Preview/i)
+    ).toBeVisible();
     await expect(page.getByText(/Seated Neck & Shoulder Release/i)).toBeVisible();
 
     await page.getByLabel(/Search poses/i).fill('Bridge');

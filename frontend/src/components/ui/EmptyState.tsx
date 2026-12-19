@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Flower2 } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export interface EmptyStateProps {
@@ -12,30 +12,17 @@ export interface EmptyStateProps {
 export function EmptyState({
   title = 'No matching wellness records',
   description = 'Try clearing filters or updating your wellness profile preferences.',
-  surface = 'dark',
   action,
 }: EmptyStateProps) {
-  const isLight = surface === 'light';
-
   return (
     <div
       className={cn(
-        'rounded-xl border border-dashed p-8 text-center',
-        isLight
-          ? 'border-[#AA8950]/60 bg-[#FAF6EC] text-[#211F1B]'
-          : 'border-[#AA8950]/40 bg-[#14231B]/80 text-[#FAF6EC]'
+        'rounded-xl border border-dashed border-[#DCE5DE] bg-[#FFFFFF] p-8 text-center text-[#202824]'
       )}
     >
-      <Flower2 className="mx-auto h-9 w-9 text-[#E9A6B7]/85" aria-hidden="true" />
-      <h3 className="font-display mt-3 text-lg font-bold">{title}</h3>
-      <p
-        className={cn(
-          'mx-auto mt-1 max-w-md text-sm',
-          isLight ? 'text-[#5A5244]' : 'text-[#C9D2C4]'
-        )}
-      >
-        {description}
-      </p>
+      <Sparkles className="mx-auto h-8 w-8 text-[#779B83]" aria-hidden="true" />
+      <h3 className="font-title mt-3 text-base font-semibold text-[#202824]">{title}</h3>
+      <p className="mx-auto mt-1 max-w-md text-sm text-[#58605B]">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );

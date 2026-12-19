@@ -27,7 +27,7 @@ import {
   type GeneratedReportDto,
 } from '../api/reportsAndAi';
 import { fetchDashboardSummaryApi, type DashboardSummaryResponse } from '../api/sessions';
-import { PageShell } from '../components/layout/PageShell';
+import { WorkspaceShell } from '../components/layout/WorkspaceShell';
 import { Alert, Badge, Button, EmptyState, Input, Skeleton, useToast } from '../components/ui';
 import { useAuthStore } from '../store/useAuthStore';
 import type { UiLanguage } from '../theme/yogaCopy';
@@ -63,7 +63,6 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
   const [dashboardSummary, setDashboardSummary] = useState<DashboardSummaryResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // AI Explanation state
   const [explaining, setExplaining] = useState(false);
   const [explanationResult, setExplanationResult] = useState<AiExplainResponse | null>(null);
   const [flagOpen, setFlagOpen] = useState(false);
@@ -88,7 +87,7 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
     ])
       .then(([savedReports, summary]) => {
         if (!active) return;
-        setReports(savedReports);
+        setReports(Array.isArray(savedReports) ? savedReports : []);
         setDashboardSummary(summary);
         setErrorMsg(null);
       })
@@ -190,7 +189,7 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
     setFlagOpen(false);
     try {
       const snap = latestGenerated?.metricsSnapshot;
-      const ov = dashboardSummary?.analytics.overview;
+      const ov = dashboardSummary?.analytics?.overview;
       const facts = {
         target: 'dashboard_summary' as const,
         titleEn: `Activity Summary (${periodStart} to ${periodEnd})`,
@@ -244,391 +243,301 @@ export function ReportPage({ language, onToggleLanguage }: ReportPageProps) {
     }
   }
 
-  return (
-    <PageShell language={language} onToggleLanguage={onToggleLanguage}>
-      <section className="forest-surface border-b border-[#AA8950]/25 py-12">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#AA8950] bg-[#14231B] text-[#E9A6B7]">
-                  <FileText className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <Badge variant="gold">Clinical Handoff &amp; Explanations</Badge>
-                <Badge variant="stone">App v{APP_REPORT_VERSION}</Badge>
-              </div>
-              <h1 className="font-display mt-4 text-3xl font-bold text-[#FAF6EC] sm:text-4xl">
-                Physiotherapist-Ready Wellness Report
-              </h1>
-              <p className="font-tamil mt-1 text-sm font-semibold text-[#E9A6B7]">
-                {STATIC_UI_COPY.ta.reportTitle}
-              </p>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#C9D2C4]">
-                {copy.reportSubtitle}
-              </p>
-            </div>
+  const ov = dashboardSummary?.analytics?.overview;
 
-            <div className="flex items-center gap-2">
-              <Button
-                variant={contentLang === 'en' ? 'primary' : 'outline'}
-                surface="dark"
-                size="sm"
-                onClick={() => setContentLang('en')}
-              >
-                <Languages className="h-4 w-4" aria-hidden="true" />
-                English
-              </Button>
-              <Button
-                variant={contentLang === 'ta' ? 'primary' : 'outline'}
-                surface="dark"
-                size="sm"
-                onClick={() => setContentLang('ta')}
-              >
-                தமிழ்
-              </Button>
-            </div>
+  return (
+    <WorkspaceShell
+      title="Progress & Clinical Summary Reports"
+      subtitle="Consistency metrics, one-page PDF export, and grounded bilingual explanations"
+      language={language}
+      onToggleLanguage={onToggleLanguage}
+      headerActions={
+        <div className="flex items-center gap-2">
+          <Badge variant="stone">App v{APP_REPORT_VERSION}</Badge>
+          <div className="inline-flex rounded-lg border border-[#DCE5DE] bg-[#EFEFEB] p-0.5">
+            <button
+              type="button"
+              onClick={() => setContentLang('en')}
+              className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                contentLang === 'en' ? 'bg-[#FFFFFF] text-[#202824]' : 'text-[#58605B]'
+              }`}
+            >
+              English
+            </button>
+            <button
+              type="button"
+              onClick={() => setContentLang('ta')}
+              className={`font-tamil rounded-md px-2.5 py-1 text-xs font-medium ${
+                contentLang === 'ta' ? 'bg-[#FFFFFF] text-[#202824]' : 'text-[#58605B]'
+              }`}
+            >
+              தமிழ்
+            </button>
           </div>
         </div>
+      }
+    >
+      {/* Top 4 Progress Metrics (ProgressAnalytics.html) */}
+      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
+          <p className="text-xs font-medium text-[#58605B]">Completed Sessions</p>
+          <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+            {ov ? ov.completedSessionsCount : 0}
+          </p>
+        </article>
+        <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
+          <p className="text-xs font-medium text-[#58605B]">Valid Hold Time</p>
+          <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+            {ov ? `${Math.round(ov.totalValidHoldSeconds / 60)} min` : '0 min'}
+          </p>
+        </article>
+        <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
+          <p className="text-xs font-medium text-[#58605B]">Weekly Consistency</p>
+          <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+            {ov ? `${ov.weeklyConsistencyPct}%` : '0%'}
+          </p>
+        </article>
+        <article className="rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-5">
+          <p className="text-xs font-medium text-[#58605B]">Average Form Score</p>
+          <p className="font-mono mt-1.5 text-2xl font-semibold text-[#202824] tabular-nums">
+            {ov?.averageValidFormScore !== null && ov?.averageValidFormScore !== undefined
+              ? `${ov.averageValidFormScore}%`
+              : 'N/A'}
+          </p>
+        </article>
       </section>
 
-      <section className="parchment-surface py-12">
-        <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6 lg:px-8">
-          <Alert variant="info" title={copy.nonDiagnosticBannerTitle}>
-            {copy.nonDiagnosticBannerBody}
-          </Alert>
+      {errorMsg && (
+        <Alert variant="error" title="Report Generation Notice">
+          {errorMsg}
+        </Alert>
+      )}
 
-          {errorMsg && (
-            <Alert variant="error" title="Report Notice">
-              {errorMsg}
-            </Alert>
-          )}
-
-          {loading ? (
-            <div className="space-y-4">
-              <Skeleton className="h-48 w-full" />
-              <Skeleton className="h-40 w-full" />
-            </div>
-          ) : (
-            <>
-              {/* One-Page PDF Report Generator */}
-              <div className="rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-6 text-[#211F1B] shadow-[4px_6px_0_rgba(170,137,80,0.42)]">
-                <h2 className="font-display text-2xl font-bold text-[#14231B]">
-                  {copy.reportTitle}
-                </h2>
-                <p className="mt-1 text-xs text-[#5A5244]">
-                  {copy.methodologyHeading}: {copy.methodologyBody}
-                </p>
-
-                <form
-                  onSubmit={(e) => void handleGeneratePdf(e)}
-                  className="mt-5 grid gap-4 sm:grid-cols-3"
-                >
-                  <Input
-                    surface="light"
-                    label="Optional Display Label (on PDF)"
-                    maxLength={60}
-                    value={displayLabel}
-                    onChange={(e) => setDisplayLabel(e.target.value)}
-                    placeholder="e.g., Arjun Practice Log"
-                  />
-                  <Input
-                    surface="light"
-                    type="date"
-                    label="Period Start"
-                    value={periodStart}
-                    onChange={(e) => setPeriodStart(e.target.value)}
-                  />
-                  <Input
-                    surface="light"
-                    type="date"
-                    label="Period End"
-                    value={periodEnd}
-                    onChange={(e) => setPeriodEnd(e.target.value)}
-                  />
-
-                  <label className="flex items-start gap-2.5 rounded-lg border border-[#AA8950]/50 bg-[#F2E9D5] p-3 text-xs sm:col-span-3">
-                    <input
-                      type="checkbox"
-                      checked={disclaimerAck}
-                      onChange={(e) => setDisclaimerAck(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 accent-[#203B2B]"
-                    />
-                    <span>
-                      I understand this one-page report is a{' '}
-                      <strong>non-diagnostic wellness activity summary</strong> and not a clinical
-                      assessment, medical diagnosis, or treatment prescription.
-                    </span>
-                  </label>
-
-                  <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      size="md"
-                      disabled={generatingPdf || !disclaimerAck}
-                    >
-                      <FileText className="h-4 w-4" aria-hidden="true" />
-                      {generatingPdf ? 'Generating PDF…' : copy.generateReportBtn}
-                    </Button>
-                    {latestGenerated && (
-                      <>
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="md"
-                          onClick={() =>
-                            void triggerPdfDownload(
-                              latestGenerated.downloadUrl,
-                              `wellness-summary-${periodStart}-to-${periodEnd}`
-                            )
-                          }
-                        >
-                          <Download className="h-4 w-4" aria-hidden="true" />
-                          {copy.downloadPdfBtn}
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          surface="light"
-                          size="md"
-                          disabled={generatingPdf}
-                          onClick={() => void handleGeneratePdf()}
-                        >
-                          <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                          {copy.regenerateReportBtn}
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </form>
-
-                {latestGenerated && (
-                  <div className="mt-6 rounded-lg border border-[#294C36]/45 bg-[#FFFDF8] p-4 text-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-bold text-[#14231B]">
-                        Verified Export Snapshot (UTC:{' '}
-                        {latestGenerated.metricsSnapshot.generatedAtIso})
-                      </span>
-                      <Badge surface="light" variant="moss">
-                        Single-Page A4 PDF Ready
-                      </Badge>
-                    </div>
-                    <div className="mt-2 grid gap-3 sm:grid-cols-4">
-                      <div>
-                        <span className="text-[#5A5244]">Completed Sessions: </span>
-                        <strong>{latestGenerated.metricsSnapshot.completedSessionsCount}</strong>
-                      </div>
-                      <div>
-                        <span className="text-[#5A5244]">Valid Hold Time: </span>
-                        <strong>{latestGenerated.metricsSnapshot.totalValidHoldSeconds}s</strong>
-                      </div>
-                      <div>
-                        <span className="text-[#5A5244]">Avg Form Score: </span>
-                        <strong>
-                          {latestGenerated.metricsSnapshot.averageValidFormScore !== null
-                            ? `${latestGenerated.metricsSnapshot.averageValidFormScore}%`
-                            : 'N/A'}
-                        </strong>
-                      </div>
-                      <div>
-                        <span className="text-[#5A5244]">Safety Events: </span>
-                        <strong>{latestGenerated.metricsSnapshot.safetyEventCount}</strong>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                <p className="mt-4 flex items-center gap-2 text-xs text-[#5A5244]">
-                  <ShieldCheck className="h-4 w-4 text-[#294C36]" aria-hidden="true" />
-                  Stored privately under user-scoped bucket rules; downloads use short-lived signed
-                  or authorized links (never public bucket URLs).
-                </p>
-              </div>
-
-              {/* Plain-Language Bilingual Explanation Panel */}
-              <div className="rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-6 text-[#211F1B] shadow-[4px_6px_0_rgba(170,137,80,0.42)]">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="flex items-center gap-2 font-display text-xl font-bold text-[#14231B]">
-                      <Sparkles className="h-5 w-5 text-[#AA8950]" aria-hidden="true" />
-                      Plain-Language Practice Explanation ({contentLang === 'ta' ? 'தமிழ்' : 'EN'})
-                    </h2>
-                    <p className="mt-1 text-xs text-[#5A5244]">{copy.aiDisclaimer}</p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      disabled={explaining}
-                      onClick={() => void handleRequestExplanation(contentLang)}
-                    >
-                      {explaining
-                        ? 'Summarizing…'
-                        : contentLang === 'ta'
-                          ? 'தமிழில் விளக்கம் உருவாக்கு'
-                          : 'Generate Plain-Language Summary'}
-                    </Button>
-                  </div>
-                </div>
-
-                {explanationResult && (
-                  <div className="mt-4 space-y-3 rounded-lg border border-[#AA8950]/50 bg-[#F2E9D5] p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Badge
-                        surface="light"
-                        variant={explanationResult.isAiGenerated ? 'gold' : 'stone'}
-                      >
-                        {explanationResult.isAiGenerated
-                          ? STATIC_UI_COPY[explanationResult.language].aiGeneratedLabel
-                          : STATIC_UI_COPY[explanationResult.language].templateFallbackLabel}
-                      </Badge>
-
-                      <Button
-                        variant="outline"
-                        surface="light"
-                        size="sm"
-                        onClick={() => setFlagOpen((prev) => !prev)}
-                      >
-                        <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-                        {copy.flagExplanationLabel}
-                      </Button>
-                    </div>
-
-                    <p
-                      className={`text-sm leading-relaxed text-[#211F1B] ${
-                        explanationResult.language === 'ta' ? 'font-tamil' : ''
-                      }`}
-                    >
-                      {explanationResult.explanation}
-                    </p>
-
-                    {explanationResult.fallbackReason && (
-                      <p className="text-[11px] text-[#5A5244]">
-                        Fallback Notice: {explanationResult.fallbackReason}
-                      </p>
-                    )}
-
-                    {flagSubmitted && (
-                      <Alert variant="success" title="Feedback Logged">
-                        {copy.flaggedConfirmation}
-                      </Alert>
-                    )}
-
-                    {flagOpen && (
-                      <form
-                        onSubmit={(e) => void handleSubmitFlag(e)}
-                        className="mt-2 space-y-3 rounded-lg border border-[#AA8950]/50 bg-[#FFFDF8] p-3 text-xs"
-                      >
-                        <div>
-                          <label htmlFor="flag-reason-select" className="mb-1 block font-semibold">
-                            Reason for Reporting
-                          </label>
-                          <select
-                            id="flag-reason-select"
-                            value={flagReason}
-                            onChange={(e) =>
-                              setFlagReason(
-                                e.target.value as
-                                  | 'inaccurate_numbers'
-                                  | 'unsafe_or_medical_claim'
-                                  | 'unclear_language'
-                                  | 'other'
-                              )
-                            }
-                            className="w-full rounded border border-[#AA8950]/60 bg-[#FAF6EC] px-2.5 py-1.5"
-                          >
-                            <option value="unclear_language">Unclear wording / translation</option>
-                            <option value="inaccurate_numbers">Number mismatch</option>
-                            <option value="unsafe_or_medical_claim">
-                              Sounds overly medical or unsafe
-                            </option>
-                            <option value="other">Other concern</option>
-                          </select>
-                        </div>
-                        <Input
-                          surface="light"
-                          label="Optional Note"
-                          value={flagComment}
-                          onChange={(e) => setFlagComment(e.target.value)}
-                          placeholder="Tell us what needs improvement"
-                        />
-                        <Button type="submit" variant="destructive" size="sm">
-                          Submit Report
-                        </Button>
-                      </form>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Saved Private Reports */}
-              <div className="space-y-3">
-                <h2 className="font-display text-xl font-bold text-[#14231B]">
-                  Saved Private PDF Reports ({reports.length})
-                </h2>
-
-                {reports.length === 0 ? (
-                  <EmptyState
-                    surface="light"
-                    title="No Generated PDF Reports Yet"
-                    description="Acknowledge the non-diagnostic boundary above and click Generate One-Page PDF Report to create a clinician-ready handoff summary."
-                  />
-                ) : (
-                  <div className="space-y-3">
-                    {reports.map((rep) => (
-                      <div
-                        key={rep.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#211F1B] bg-[#FAF6EC] p-4 text-xs text-[#211F1B]"
-                      >
-                        <div className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Badge surface="light" variant="moss">
-                              {rep.periodStart.slice(0, 10)} → {rep.periodEnd.slice(0, 10)}
-                            </Badge>
-                            <span className="font-semibold">
-                              Generated {new Date(rep.generatedAt).toLocaleString()}
-                            </span>
-                          </div>
-                          <p className="text-[#5A5244]">
-                            Private path: <code>{rep.storageObjectPath}</code>
-                          </p>
-                        </div>
-
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            surface="light"
-                            size="sm"
-                            onClick={() =>
-                              void handleDownloadExistingReport(
-                                rep.id,
-                                rep.periodStart,
-                                rep.periodEnd
-                              )
-                            }
-                          >
-                            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                            {copy.downloadPdfBtn}
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => void handleDeleteReport(rep.id)}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            {copy.deleteReportBtn}
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </>
-          )}
+      {loading ? (
+        <div className="space-y-4">
+          <Skeleton className="h-36 w-full rounded-xl" />
+          <Skeleton className="h-44 w-full rounded-xl" />
         </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* PDF Generator Card */}
+          <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 lg:col-span-6">
+            <div className="flex items-center gap-2">
+              <FileText className="h-4 w-4 text-[#315C47]" aria-hidden="true" />
+              <h2 className="font-title text-base font-semibold text-[#202824]">
+                Generate One-Page Wellness PDF
+              </h2>
+            </div>
+
+            <form onSubmit={handleGeneratePdf} className="space-y-4">
+              <Input
+                label="Participant Label (Optional, non-identifying)"
+                placeholder="e.g., Practice Summary"
+                value={displayLabel}
+                onChange={(e) => setDisplayLabel(e.target.value)}
+              />
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input
+                  label="Period Start"
+                  type="date"
+                  value={periodStart}
+                  onChange={(e) => setPeriodStart(e.target.value)}
+                />
+                <Input
+                  label="Period End"
+                  type="date"
+                  value={periodEnd}
+                  onChange={(e) => setPeriodEnd(e.target.value)}
+                />
+              </div>
+
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-3 text-xs text-[#202824]">
+                <input
+                  type="checkbox"
+                  checked={disclaimerAck}
+                  onChange={(e) => setDisclaimerAck(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-[#315C47]"
+                />
+                <span>{copy.nonDiagnosticBannerBody}</span>
+              </label>
+
+              <Button type="submit" loading={generatingPdf} leftIcon={FileText} className="w-full">
+                {generatingPdf ? 'Generating PDF…' : copy.generateReportBtn}
+              </Button>
+            </form>
+
+            {latestGenerated && (
+              <Alert variant="success" title="PDF Ready">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    Report ID <code className="font-mono">{latestGenerated.report.id}</code>
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      void triggerPdfDownload(
+                        latestGenerated.downloadUrl,
+                        `wellness-summary-${periodStart}-to-${periodEnd}`
+                      )
+                    }
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    Download PDF
+                  </Button>
+                </div>
+              </Alert>
+            )}
+          </section>
+
+          {/* AI Practice Explanation Card */}
+          <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6 lg:col-span-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-[#315C47]" aria-hidden="true" />
+                <h2 className="font-title text-base font-semibold text-[#202824]">
+                  {copy.reportTitle} — AI Summary
+                </h2>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                loading={explaining}
+                onClick={() => void handleRequestExplanation(contentLang)}
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                Explain Activity
+              </Button>
+            </div>
+
+            <p className="text-xs text-[#58605B]">
+              Generates a grounded, non-diagnostic summary strictly from your verified session
+              metrics in English or தமிழ்.
+            </p>
+
+            {explanationResult ? (
+              <div className="space-y-3 rounded-lg border border-[#DCE5DE] bg-[#F7F8F5] p-4 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Badge variant={explanationResult.isAiGenerated ? 'gold' : 'stone'}>
+                    {explanationResult.isAiGenerated
+                      ? STATIC_UI_COPY[explanationResult.language].aiGeneratedLabel
+                      : STATIC_UI_COPY[explanationResult.language].templateFallbackLabel}
+                  </Badge>
+                  <button
+                    type="button"
+                    onClick={() => setFlagOpen((v) => !v)}
+                    className="inline-flex items-center gap-1 text-[#58605B] hover:text-[#202824]"
+                  >
+                    <Flag className="h-3 w-3" aria-hidden="true" />
+                    <span>{copy.flagExplanationLabel}</span>
+                  </button>
+                </div>
+                <p className="leading-relaxed text-[#202824]">{explanationResult.explanation}</p>
+                <p className="flex items-center gap-1.5 text-[11px] text-[#58605B]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#315C47]" aria-hidden="true" />
+                  <span>{explanationResult.nonDiagnosticNotice}</span>
+                </p>
+
+                {flagOpen && (
+                  <form
+                    onSubmit={handleSubmitFlag}
+                    className="space-y-2.5 border-t border-[#DCE5DE] pt-3"
+                  >
+                    <select
+                      aria-label="Reason for flagging"
+                      value={flagReason}
+                      onChange={(e) =>
+                        setFlagReason(
+                          e.target.value as
+                            | 'inaccurate_numbers'
+                            | 'unsafe_or_medical_claim'
+                            | 'unclear_language'
+                            | 'other'
+                        )
+                      }
+                      className="w-full rounded-lg border border-[#DCE5DE] bg-[#FFFFFF] px-3 py-2 text-xs"
+                    >
+                      <option value="unclear_language">Unclear language</option>
+                      <option value="inaccurate_numbers">Inaccurate numbers</option>
+                      <option value="unsafe_or_medical_claim">Unsafe or medical claim</option>
+                      <option value="other">Other</option>
+                    </select>
+                    <Input
+                      label="Optional Comment"
+                      value={flagComment}
+                      onChange={(e) => setFlagComment(e.target.value)}
+                    />
+                    <Button type="submit" size="sm">
+                      Submit Feedback Flag
+                    </Button>
+                  </form>
+                )}
+                {flagSubmitted && (
+                  <p className="text-xs font-medium text-[#234730]">{copy.flaggedConfirmation}</p>
+                )}
+              </div>
+            ) : (
+              <div className="rounded-lg border border-dashed border-[#DCE5DE] p-6 text-center text-xs text-[#58605B]">
+                <Languages className="mx-auto mb-2 h-5 w-5 text-[#779B83]" aria-hidden="true" />
+                Click &ldquo;Explain Activity&rdquo; to build a grounded practice summary.
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+
+      {/* Saved Reports List */}
+      <section className="space-y-4 rounded-xl border border-[#DCE5DE] bg-[#FFFFFF] p-6">
+        <h2 className="font-title text-base font-semibold text-[#202824]">
+          Saved Wellness Reports ({reports.length})
+        </h2>
+
+        {reports.length === 0 ? (
+          <EmptyState
+            title="No Saved PDF Reports Yet"
+            description="Generate your first one-page wellness summary above to download or share with a physiotherapist."
+          />
+        ) : (
+          <ul className="divide-y divide-[#DCE5DE]">
+            {reports.map((rep) => (
+              <li
+                key={rep.id}
+                className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs"
+              >
+                <div>
+                  <p className="font-medium text-[#202824]">
+                    {rep.periodStart.slice(0, 10)} → {rep.periodEnd.slice(0, 10)} ({rep.reportType})
+                  </p>
+                  <p className="text-[#58605B]">
+                    Generated {new Date(rep.generatedAt).toLocaleString()}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      void handleDownloadExistingReport(rep.id, rep.periodStart, rep.periodEnd)
+                    }
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    Download
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void handleDeleteReport(rep.id)}
+                    aria-label="Delete report"
+                  >
+                    <Trash2 className="h-3.5 w-3.5 text-[#D96B65]" aria-hidden="true" />
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
-    </PageShell>
+    </WorkspaceShell>
   );
 }

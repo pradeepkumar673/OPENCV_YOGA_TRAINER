@@ -9,26 +9,26 @@ const ALERT_VARIANTS: Record<
   { container: string; iconColor: string; Icon: LucideIcon; role: 'status' | 'alert' }
 > = {
   info: {
-    container: 'border-[#AA8950]/45 bg-[#203B2B]/85 text-[#FAF6EC]',
-    iconColor: 'text-[#AA8950]',
+    container: 'border-[#DCE5DE] bg-[#EFEFEB] text-[#202824]',
+    iconColor: 'text-[#315C47]',
     Icon: Info,
     role: 'status',
   },
   success: {
-    container: 'border-[#718A5D]/60 bg-[#203B2B]/90 text-[#e7f1df]',
-    iconColor: 'text-[#8fb474]',
+    container: 'border-[#65A47B] bg-[#E3F0E7] text-[#234730]',
+    iconColor: 'text-[#234730]',
     Icon: CheckCircle2,
     role: 'status',
   },
   warning: {
-    container: 'border-[#AA8950]/75 bg-[#262115] text-[#FAF6EC]',
-    iconColor: 'text-[#e5c98f]',
+    container: 'border-[#E9B45B] bg-[#FBF1DE] text-[#5C4011]',
+    iconColor: 'text-[#5C4011]',
     Icon: AlertTriangle,
     role: 'status',
   },
   error: {
-    container: 'border-[#A94C36]/75 bg-[#2d1815] text-[#FAF6EC]',
-    iconColor: 'text-[#e89888]',
+    container: 'border-[#D96B65] bg-[#FAE5E3] text-[#63221F]',
+    iconColor: 'text-[#63221F]',
     Icon: ShieldAlert,
     role: 'alert',
   },
@@ -56,16 +56,16 @@ export function Alert({
     <div
       role={cfg.role}
       className={cn(
-        'flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm',
+        'flex items-start justify-between gap-3 rounded-xl border px-4 py-3.5 text-sm',
         cfg.container,
         className
       )}
     >
       <div className="flex items-start gap-3">
-        <Icon aria-hidden="true" className={cn('mt-0.5 h-4 w-4 shrink-0', cfg.iconColor)} />
+        <Icon aria-hidden="true" className={cn('mt-0.5 h-5 w-5 shrink-0', cfg.iconColor)} />
         <div className="min-w-0">
-          {title && <p className="font-display text-base font-bold">{title}</p>}
-          {children && <div className="mt-0.5 text-xs leading-relaxed opacity-90">{children}</div>}
+          {title && <p className="font-title text-sm font-semibold">{title}</p>}
+          {children && <div className="mt-0.5 text-xs leading-relaxed opacity-95">{children}</div>}
         </div>
       </div>
       {onDismiss && (
@@ -75,7 +75,7 @@ export function Alert({
           aria-label="Dismiss alert"
           className="rounded p-1 opacity-75 transition hover:opacity-100"
         >
-          <X className="h-3.5 w-3.5" aria-hidden="true" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
       )}
     </div>
