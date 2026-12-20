@@ -58,7 +58,7 @@ export function SessionPage({ language, onToggleLanguage }: SessionPageProps) {
         </div>
       </header>
 
-      <main id="main-content" className="w-full flex-1 px-3 py-3 sm:px-5 sm:py-4">
+      <main id="main-content" className="w-full flex-1 px-2 py-2 sm:px-3 sm:py-3">
         <CameraPoseStage initialPlan={statePlan} />
       </main>
     </div>

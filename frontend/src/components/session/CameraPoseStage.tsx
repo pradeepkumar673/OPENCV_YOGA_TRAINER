@@ -1,13 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  AlertTriangle,
   Camera,
   CameraOff,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
   Eye,
   FlipHorizontal2,
+  ListChecks,
+  Maximize2,
+  Minimize2,
   Pause,
   Play,
   RefreshCw,
@@ -92,10 +97,44 @@ function readUnsyncedDraft(): UnsyncedSessionDraft | null {
   }
 }
 
+function buildStepByStepInstructions(
+  instructionsEn: string,
+  instructionsTa: string,
+  breathingCueEn: string,
+  breathingCueTa: string
+): Array<{ stepNumber: number; textEn: string; textTa: string }> {
+  const splitParts = (text: string) =>
+    text
+      .split(/(?<=[.!?।])\s+|;\s+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+  const enParts = splitParts(instructionsEn);
+  const taParts = splitParts(instructionsTa);
+  const steps = enParts.map((textEn, idx) => ({
+    stepNumber: idx + 1,
+    textEn,
+    textTa: taParts[idx] ?? (idx === 0 ? instructionsTa : ''),
+  }));
+
+  if (breathingCueEn.trim()) {
+    steps.push({
+      stepNumber: steps.length + 1,
+      textEn: `Breathe: ${breathingCueEn.trim()}`,
+      textTa: breathingCueTa.trim() ? `மூச்சு: ${breathingCueTa.trim()}` : '',
+    });
+  }
+
+  return steps;
+}
+
 export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
   const { showToast } = useToast();
   const accessToken = useAuthStore((s) => s.accessToken);
   const markSessionExpired = useAuthStore((s) => s.markSessionExpired);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showStepsOverlay, setShowStepsOverlay] = useState(true);
   const [confirmEndOpen, setConfirmEndOpen] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<'all' | 'camera' | 'anatomy'>('all');
   const [persistedSessionId, setPersistedSessionId] = useState<string | null>(null);
@@ -431,6 +470,41 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
   const showPreSessionBriefing =
     sessionSnapshot.status === 'ready' && !isLiveActive && !isRunningFixture;
 
+  const stepByStepList = buildStepByStepInstructions(
+    activeVariant ? activeVariant.instructionsEn : activePose.instructionsEn,
+    activeVariant ? activeVariant.instructionsTa : activePose.instructionsTa,
+    activePose.breathingCueEn,
+    activePose.breathingCueTa
+  );
+  const activeStepIndex =
+    stepByStepList.length > 0
+      ? Math.min(
+          stepByStepList.length - 1,
+          Math.floor((holdProgress.coveragePct / 100) * stepByStepList.length)
+        )
+      : 0;
+  const wrongJoints = jointEvaluations.filter((ev) => ev.status === 'red' || ev.status === 'amber');
+
+  useEffect(() => {
+    const handleFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', handleFsChange);
+    return () => document.removeEventListener('fullscreenchange', handleFsChange);
+  }, []);
+
+  async function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement && stageRef.current?.requestFullscreen) {
+        await stageRef.current.requestFullscreen();
+      } else if (document.fullscreenElement && document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+    } catch {
+      setIsFullscreen((prev) => !prev);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <Alert variant="info" title="On-Device Privacy Guarantee">
@@ -573,22 +647,25 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
             </div>
           )}
           <div className={showPreSessionBriefing ? 'space-y-2 md:col-span-8' : ''}>
-            <div className={showPreSessionBriefing ? 'grid gap-3 sm:grid-cols-2' : ''}>
-              <div>
-                <p className="font-bold text-[#14231B]">Posture Instructions</p>
-                <p className="mt-1 text-[#211F1B]">
-                  {activeVariant ? activeVariant.instructionsEn : activePose.instructionsEn}
-                </p>
-                <p className="font-tamil mt-1 text-[#5A5244]">
-                  {activeVariant ? activeVariant.instructionsTa : activePose.instructionsTa}
-                </p>
-              </div>
-              <div>
-                <p className="font-bold text-[#1C4731]">Breathing Guidance</p>
-                <p className="mt-1 text-[#211F1B]">{activePose.breathingCueEn}</p>
-                <p className="font-tamil mt-1 text-[#5A5244]">{activePose.breathingCueTa}</p>
-              </div>
-            </div>
+            <p className="font-bold text-[#14231B]">Step-by-Step Posture Guide</p>
+            <ol className="mt-1.5 space-y-1.5">
+              {stepByStepList.map((step) => (
+                <li
+                  key={step.stepNumber}
+                  className="flex items-start gap-2 rounded-md border border-[#AA8950]/25 bg-[#FAF7EF]/80 px-2.5 py-1.5"
+                >
+                  <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#183629] font-mono text-[10px] font-bold text-[#FAF7EF]">
+                    {step.stepNumber}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-medium text-[#211F1B]">{step.textEn}</p>
+                    {step.textTa && (
+                      <p className="font-tamil text-[11px] text-[#5A5244]">{step.textTa}</p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
 
@@ -961,93 +1038,343 @@ export function CameraPoseStage(options: UseCameraPoseStreamOptions) {
               </div>
             </div>
 
-            {/* Stable Aspect-Ratio Video + Skeleton Overlay Canvas */}
+            {/* Full-Screen Camera + Skeleton & HUD Overlay Stage */}
             <div
-              ref={containerRef}
-              className="relative aspect-video min-h-[340px] w-full overflow-hidden rounded-lg border border-[#AA8950]/50 bg-[#0A130E] lg:min-h-[58vh]"
+              ref={stageRef}
+              className={
+                isFullscreen ? 'fixed inset-0 z-50 flex flex-col bg-[#0A130E]' : 'relative w-full'
+              }
             >
-              <video
-                ref={videoRef}
-                playsInline
-                muted
-                className={`h-full w-full object-contain transition-opacity ${
-                  isLiveActive ? 'opacity-100' : 'opacity-0'
-                } ${mirrored ? '-scale-x-100' : ''}`}
-              />
-              <canvas
-                ref={canvasRef}
-                aria-label="Live 33-landmark pose skeleton overlay"
-                className="pointer-events-none absolute inset-0 h-full w-full"
-              />
+              <div
+                ref={containerRef}
+                className={`relative w-full overflow-hidden border border-[#AA8950]/50 bg-[#0A130E] ${
+                  isFullscreen
+                    ? 'h-full flex-1 rounded-none border-0'
+                    : 'min-h-[540px] rounded-lg lg:h-[calc(100vh-6rem)]'
+                }`}
+              >
+                <video
+                  ref={videoRef}
+                  playsInline
+                  muted
+                  className={`h-full w-full object-contain transition-opacity ${
+                    isLiveActive ? 'opacity-100' : 'opacity-0'
+                  } ${mirrored ? '-scale-x-100' : ''}`}
+                />
+                <canvas
+                  ref={canvasRef}
+                  aria-label="Live 33-landmark pose skeleton overlay"
+                  className="pointer-events-none absolute inset-0 h-full w-full"
+                />
 
-              {/* Live Timer & Completed Reps HUD Overlay on Camera */}
-              {(isSessionPlaying || isLiveActive || isRunningFixture) && (
-                <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 rounded-lg border border-[#B9A16A]/45 bg-[#10271D]/88 px-3 py-1.5 text-xs text-[#FAF7EF] backdrop-blur-xs">
-                    <Clock className="h-3.5 w-3.5 text-[#B9A16A]" aria-hidden="true" />
-                    <span className="font-mono font-semibold tabular-nums">
-                      {sessionSnapshot.status === 'resting'
-                        ? `Rest ${Math.ceil(sessionSnapshot.restRemainingMs / 1000)}s`
-                        : `${sessionSnapshot.poseRemainingSeconds}s`}
-                    </span>
-                    <span className="text-[#FAF7EF]/50">•</span>
-                    <span className="font-mono text-[11px] text-[#DCE7D2] tabular-nums">
-                      Completed {completedPosesCount}/{sessionSnapshot.totalPoses}
-                    </span>
+                {/* Top HUD Overlay: Active Pose (left) + Reps, Remaining Timer & Fullscreen (right) */}
+                <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-wrap items-start justify-between gap-2">
+                  <div className="pointer-events-auto max-w-md rounded-xl border border-[#B9A16A]/45 bg-[#10271D]/88 px-3.5 py-2 text-xs text-[#FAF7EF] backdrop-blur-xs">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded bg-[#183629] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#B9A16A]">
+                        Pose {sessionSnapshot.currentIndex + 1}/{sessionSnapshot.totalPoses}
+                      </span>
+                      <span className="rounded bg-[#183629] px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#DCE7D2] uppercase">
+                        {currentSlot.phase}
+                      </span>
+                      <Badge variant={formMeta.variant}>{formMeta.label}</Badge>
+                    </div>
+                    <p className="font-editorial mt-1 text-base font-bold text-[#FAF7EF]">
+                      {activePose.commonNameEn}
+                    </p>
+                    <p className="font-tamil text-[11px] text-[#B9A16A]">
+                      {activePose.commonNameTa}
+                    </p>
                   </div>
-                  <div className="rounded-lg border border-[#B9A16A]/45 bg-[#10271D]/88 px-3 py-1.5 text-[11px] font-medium text-[#FAF7EF] backdrop-blur-xs">
-                    Hold: {(currentSlot.validHoldMs / 1000).toFixed(1)}s
+
+                  <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-3 rounded-xl border border-[#B9A16A]/45 bg-[#10271D]/88 px-3.5 py-2 text-xs text-[#FAF7EF] backdrop-blur-xs">
+                      <div>
+                        <span className="block text-[9px] font-bold tracking-wider text-[#B9A16A] uppercase">
+                          Completed Reps
+                        </span>
+                        <span className="font-mono text-base font-bold tabular-nums">
+                          {completedPosesCount}/{sessionSnapshot.totalPoses}
+                        </span>
+                      </div>
+                      <div className="h-7 w-px bg-[#B9A16A]/30" />
+                      <div>
+                        <span className="block text-[9px] font-bold tracking-wider text-[#B9A16A] uppercase">
+                          Remaining
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-mono text-base font-bold tabular-nums">
+                          <Clock className="h-3.5 w-3.5 text-[#B9A16A]" aria-hidden="true" />
+                          {sessionSnapshot.status === 'resting'
+                            ? `Rest ${Math.ceil(sessionSnapshot.restRemainingMs / 1000)}s`
+                            : `${sessionSnapshot.poseRemainingSeconds}s`}
+                        </span>
+                      </div>
+                      <div className="h-7 w-px bg-[#B9A16A]/30" />
+                      <div>
+                        <span className="block text-[9px] font-bold tracking-wider text-[#B9A16A] uppercase">
+                          Valid Hold
+                        </span>
+                        <span className="font-mono text-sm font-semibold text-[#DCE7D2] tabular-nums">
+                          {(currentSlot.validHoldMs / 1000).toFixed(1)}s
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowStepsOverlay((prev) => !prev)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#B9A16A]/45 bg-[#10271D]/88 px-2.5 py-2 text-[11px] font-semibold text-[#FAF7EF] backdrop-blur-xs transition hover:border-[#B9A16A]"
+                      title="Toggle Step-by-Step Guide"
+                    >
+                      <ListChecks className="h-3.5 w-3.5 text-[#B9A16A]" aria-hidden="true" />
+                      <span className="hidden sm:inline">
+                        {showStepsOverlay ? 'Hide Steps' : 'Show Steps'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => void toggleFullscreen()}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#B9A16A]/45 bg-[#10271D]/88 px-2.5 py-2 text-[11px] font-semibold text-[#FAF7EF] backdrop-blur-xs transition hover:border-[#B9A16A]"
+                      aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
+                    >
+                      {isFullscreen ? (
+                        <Minimize2 className="h-3.5 w-3.5 text-[#B9A16A]" aria-hidden="true" />
+                      ) : (
+                        <Maximize2 className="h-3.5 w-3.5 text-[#B9A16A]" aria-hidden="true" />
+                      )}
+                      <span className="hidden sm:inline">
+                        {isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
+                      </span>
+                    </button>
                   </div>
                 </div>
-              )}
 
-              {/* Exercise Completed Banner + Next Exercise Action */}
-              {(sessionSnapshot.status === 'resting' || currentSlot.completed) &&
-                sessionSnapshot.status !== 'completed' && (
-                  <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#8A9C79] bg-[#10271D]/95 p-4 text-[#FAF7EF] shadow-lg backdrop-blur-xs">
-                    <div>
-                      <p className="text-[11px] font-semibold tracking-wider text-[#B9A16A] uppercase">
-                        Exercise Completed
-                      </p>
-                      <p className="font-editorial text-lg font-semibold">
-                        {activePose.commonNameEn} • {(currentSlot.validHoldMs / 1000).toFixed(1)}s
-                        held
+                {/* Live Wrong-Form Alert / Alignment Feedback Overlay */}
+                {(isSessionPlaying || isLiveActive || isRunningFixture) && (
+                  <div className="pointer-events-none absolute inset-x-3 top-24 z-20 flex justify-center">
+                    {overallFormStatus === 'red' || trackingQuality === 'tracking_lost' ? (
+                      <div
+                        role="status"
+                        aria-live="assertive"
+                        className="pointer-events-auto max-w-xl rounded-xl border-2 border-[#C96D61] bg-[#2D1210]/94 px-4 py-2.5 text-[#FAF7EF] shadow-xl backdrop-blur-xs"
+                      >
+                        <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-[#F4B3AA] uppercase">
+                          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>
+                            {trackingQuality === 'tracking_lost'
+                              ? 'Wrong Framing — Full Body Not Visible'
+                              : 'Wrong Form Detected — Correct Posture'}
+                          </span>
+                        </div>
+                        {wrongJoints.length > 0 ? (
+                          <ul className="mt-1.5 space-y-1 text-xs">
+                            {wrongJoints.slice(0, 2).map((ev) => (
+                              <li key={ev.jointName} className="leading-snug">
+                                <span className="font-semibold text-[#FAF7EF]">
+                                  {ev.bodyRegionLabel}
+                                  {ev.smoothedAngleDeg !== null ? ` (${ev.smoothedAngleDeg}°)` : ''}
+                                  :
+                                </span>{' '}
+                                <span className="text-[#F8DCD8]">{ev.cueEn}</span>
+                                {ev.cueTa && (
+                                  <span className="font-tamil block text-[11px] text-[#F4B3AA]">
+                                    {ev.cueTa}
+                                  </span>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="mt-1 text-xs text-[#F8DCD8]">
+                            Step slightly back so head, hips, knees, and ankles stay in view.
+                          </p>
+                        )}
+                      </div>
+                    ) : overallFormStatus === 'amber' ? (
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        className="pointer-events-auto max-w-xl rounded-xl border border-[#B9A16A] bg-[#261F10]/92 px-4 py-2 text-[#FAF7EF] shadow-lg backdrop-blur-xs"
+                      >
+                        <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-[#E5C98F] uppercase">
+                          <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Slight Drift — Adjust Gently</span>
+                        </div>
+                        {wrongJoints[0] && (
+                          <p className="mt-1 text-xs text-[#FAF7EF]/90">
+                            <span className="font-semibold">{wrongJoints[0].bodyRegionLabel}:</span>{' '}
+                            {wrongJoints[0].cueEn}
+                          </p>
+                        )}
+                      </div>
+                    ) : overallFormStatus === 'green' ? (
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-[#8A9C79] bg-[#10271D]/88 px-3.5 py-1 text-xs font-semibold text-[#DCE7D2] backdrop-blur-xs">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#8A9C79]" aria-hidden="true" />
+                        <span>Posture Aligned — Hold Steady</span>
+                      </div>
+                    ) : null}
+                  </div>
+                )}
+
+                {/* Step-by-Step Posture Guide Overlay (Bottom-Left) */}
+                {showStepsOverlay && (
+                  <aside
+                    aria-label="Step-by-step posture instructions overlay"
+                    className="pointer-events-auto absolute bottom-20 left-3 z-20 hidden max-w-xs rounded-xl border border-[#B9A16A]/45 bg-[#10271D]/88 p-3 text-xs text-[#FAF7EF] backdrop-blur-xs md:block"
+                  >
+                    <p className="text-[10px] font-bold tracking-wider text-[#B9A16A] uppercase">
+                      Step-by-Step Guide
+                    </p>
+                    <ol className="mt-1.5 space-y-1.5">
+                      {stepByStepList.map((step, idx) => {
+                        const isActiveStep = idx === activeStepIndex;
+                        return (
+                          <li
+                            key={step.stepNumber}
+                            className={`flex items-start gap-2 rounded-md px-2 py-1 transition ${
+                              isActiveStep
+                                ? 'border border-[#B9A16A]/60 bg-[#183629] text-[#FAF7EF]'
+                                : 'text-[#FAF7EF]/75'
+                            }`}
+                          >
+                            <span
+                              className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-bold ${
+                                isActiveStep
+                                  ? 'bg-[#B9A16A] text-[#10271D]'
+                                  : 'bg-[#183629] text-[#B9A16A]'
+                              }`}
+                            >
+                              {step.stepNumber}
+                            </span>
+                            <span className="leading-snug">{step.textEn}</span>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </aside>
+                )}
+
+                {/* Live Bilingual Caption & Quick Session Controls Overlay (Bottom-Center) */}
+                <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-col items-center gap-2">
+                  {isFullscreen && activeCaption && (
+                    <div className="pointer-events-auto max-w-2xl rounded-xl border border-[#B9A16A]/50 bg-[#0A130E]/90 px-4 py-2 text-center text-xs text-[#FAF7EF] backdrop-blur-xs">
+                      <p className="font-semibold">{activeCaption.textEn}</p>
+                      <p className="font-tamil mt-0.5 text-[11px] text-[#E9A6B7]">
+                        {activeCaption.textTa}
                       </p>
                     </div>
-                    {sessionSnapshot.currentIndex < sessionSnapshot.totalPoses - 1 ? (
-                      <Button variant="primary" size="sm" onClick={nextGuidedPose}>
-                        Move to Next Exercise
-                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  )}
+
+                  <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#B9A16A]/40 bg-[#10271D]/90 px-3 py-2 text-xs backdrop-blur-xs">
+                    {isSessionPlaying ? (
+                      <Button variant="outline" size="sm" onClick={pauseGuidedSession}>
+                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                        Pause
                       </Button>
                     ) : (
                       <Button
                         variant="primary"
                         size="sm"
-                        onClick={() => openPostSessionCheckIn('completed')}
+                        disabled={
+                          sessionSnapshot.status === 'completed' ||
+                          sessionSnapshot.status === 'stopped' ||
+                          safetyInterruption.state !== 'active'
+                        }
+                        onClick={handleStartOrResume}
                       >
-                        Finish &amp; Check-In
+                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                        {sessionSnapshot.status === 'paused' ? 'Resume' : 'Start Session'}
+                      </Button>
+                    )}
+
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={sessionSnapshot.currentIndex === 0}
+                      onClick={prevGuidedPose}
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      Prev
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={sessionSnapshot.currentIndex >= sessionSnapshot.totalPoses - 1}
+                      onClick={nextGuidedPose}
+                    >
+                      Next
+                      <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Button>
+
+                    {!isLiveActive ? (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={cameraStatus === 'requesting' || cameraStatus === 'unsupported'}
+                        onClick={() => void startCamera()}
+                      >
+                        <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                        Camera
+                      </Button>
+                    ) : (
+                      <Button variant="destructive" size="sm" onClick={stopCamera}>
+                        <CameraOff className="h-3.5 w-3.5" aria-hidden="true" />
+                        Stop Cam
                       </Button>
                     )}
                   </div>
-                )}
-
-              {!isLiveActive && !isRunningFixture && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-                  <Camera className="h-10 w-10 text-[#AA8950]" aria-hidden="true" />
-                  <p className="font-display mt-3 text-lg font-bold text-[#FAF6EC]">
-                    {cameraStatus === 'requesting'
-                      ? 'Requesting local camera access…'
-                      : cameraStatus === 'unsupported'
-                        ? 'Camera API unavailable in this browser'
-                        : 'Camera stopped — ready when you are'}
-                  </p>
-                  <p className="mt-1 max-w-md text-xs text-[#C9D2C4]">
-                    Click <strong>Start Local Camera</strong> to enable posture tracking on your
-                    device, or run the <strong>Synthetic 33-Landmark Replay</strong> below without a
-                    physical webcam.
-                  </p>
                 </div>
-              )}
+
+                {/* Exercise Completed Banner + Next Exercise Action */}
+                {(sessionSnapshot.status === 'resting' || currentSlot.completed) &&
+                  sessionSnapshot.status !== 'completed' && (
+                    <div className="absolute inset-x-4 bottom-20 z-30 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#8A9C79] bg-[#10271D]/95 p-4 text-[#FAF7EF] shadow-lg backdrop-blur-xs">
+                      <div>
+                        <p className="text-[11px] font-semibold tracking-wider text-[#B9A16A] uppercase">
+                          Exercise Completed
+                        </p>
+                        <p className="font-editorial text-lg font-semibold">
+                          {activePose.commonNameEn} • {(currentSlot.validHoldMs / 1000).toFixed(1)}s
+                          held
+                        </p>
+                      </div>
+                      {sessionSnapshot.currentIndex < sessionSnapshot.totalPoses - 1 ? (
+                        <Button variant="primary" size="sm" onClick={nextGuidedPose}>
+                          Move to Next Exercise
+                          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          onClick={() => openPostSessionCheckIn('completed')}
+                        >
+                          Finish &amp; Check-In
+                        </Button>
+                      )}
+                    </div>
+                  )}
+
+                {!isLiveActive && !isRunningFixture && (
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                    <Camera className="h-10 w-10 text-[#AA8950]" aria-hidden="true" />
+                    <p className="font-display mt-3 text-lg font-bold text-[#FAF6EC]">
+                      {cameraStatus === 'requesting'
+                        ? 'Requesting local camera access…'
+                        : cameraStatus === 'unsupported'
+                          ? 'Camera API unavailable in this browser'
+                          : 'Camera stopped — ready when you are'}
+                    </p>
+                    <p className="mt-1 max-w-md text-xs text-[#C9D2C4]">
+                      Click <strong>Start Local Camera</strong> to enable posture tracking on your
+                      device, or run the <strong>Synthetic 33-Landmark Replay</strong> below without
+                      a physical webcam.
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Error / Permission States */}
