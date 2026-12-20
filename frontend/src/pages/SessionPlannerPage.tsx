@@ -14,6 +14,7 @@ import { fetchPoses } from '../api/poses';
 import { useAuthStore } from '../store/useAuthStore';
 import { type UiLanguage } from '../theme/yogaCopy';
 import { WorkspaceShell } from '../components/layout/WorkspaceShell';
+import { PoseReferenceIllustration } from '../components/ui/PoseReferenceIllustration';
 import {
   Alert,
   Badge,
@@ -434,12 +435,19 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
                         })),
                       ];
 
+                      const catalogPose = catalogBySlug.get(item.poseSlug);
+
                       return (
                         <article
                           key={`${item.sequenceOrder}-${item.poseSlug}`}
                           className="flex flex-col justify-between gap-4 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6"
                         >
                           <div className="space-y-3">
+                            <PoseReferenceIllustration
+                              poseSlug={item.poseSlug}
+                              imageUrl={catalogPose?.referenceImageUrl}
+                              title={item.commonNameEn}
+                            />
                             <div className="flex items-start justify-between gap-3">
                               <div>
                                 <div className="flex flex-wrap items-center gap-2">
