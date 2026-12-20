@@ -5,14 +5,14 @@ import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 function drawStyle(len: number, delayMs: number, durMs = 420): CSSProperties {
   return {
     '--kolam-len': String(len),
-    '--kolam-delay': `${Math.round(delayMs * 0.42)}ms`,
-    '--kolam-dur': `${Math.round(durMs * 0.45)}ms`,
+    '--kolam-delay': `${Math.round(delayMs * 0.72)}ms`,
+    '--kolam-dur': `${Math.round(durMs * 0.78)}ms`,
   } as CSSProperties;
 }
 
 function dotStyle(delayMs: number): CSSProperties {
   return {
-    '--kolam-delay': `${Math.round(delayMs * 0.42)}ms`,
+    '--kolam-delay': `${Math.round(delayMs * 0.72)}ms`,
   } as CSSProperties;
 }
 
@@ -49,7 +49,7 @@ export function KolamRouteTransition() {
     });
     const timer = window.setTimeout(() => {
       setTransitionKey((current) => (current === key ? null : current));
-    }, 680);
+    }, 1180);
 
     return () => {
       window.cancelAnimationFrame(raf);
@@ -75,8 +75,8 @@ export function KolamRouteTransition() {
   const fallingLeaves = Array.from({ length: 24 }, (_, idx) => {
     const leftPct = (idx * 4.2 + (idx % 3) * 1.4) % 98;
     const sizePx = 14 + (idx % 4) * 4;
-    const delayMs = (idx % 6) * 28;
-    const durMs = 460 + (idx % 4) * 45;
+    const delayMs = (idx % 7) * 42;
+    const durMs = 880 + (idx % 4) * 65;
     const driftPx = ((idx % 2 === 0 ? 1 : -1) * (24 + (idx % 4) * 16)).toFixed(0);
     const rotStart = -35 + (idx % 5) * 16;
     const rotEnd = rotStart + (idx % 2 === 0 ? 140 : -140);
@@ -104,7 +104,7 @@ export function KolamRouteTransition() {
       data-testid="kolam-route-transition"
       className="no-print pointer-events-none fixed inset-0 z-[60] flex items-center justify-center overflow-hidden bg-[#2B1B12]/94 backdrop-blur-[3px] select-none"
       style={{
-        animation: 'kolamVeilFade 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        animation: 'kolamVeilFade 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
       }}
     >
       <svg

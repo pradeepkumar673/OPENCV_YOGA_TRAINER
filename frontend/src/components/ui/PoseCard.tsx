@@ -18,6 +18,9 @@ export interface PoseCardProps {
   primaryMuscle: string;
   provenanceLabel: string;
   suitabilityNote: string;
+  instructionsEn?: string;
+  instructionsTa?: string;
+  breathingCueEn?: string;
   surface?: 'dark' | 'light';
   actions?: ReactNode;
   className?: string;
@@ -35,6 +38,9 @@ export function PoseCard({
   primaryMuscle,
   provenanceLabel,
   suitabilityNote,
+  instructionsEn,
+  instructionsTa,
+  breathingCueEn,
   surface = 'light',
   actions,
   className = '',
@@ -84,6 +90,11 @@ export function PoseCard({
           <p className="font-tamil mt-0.5 line-clamp-1 text-[11px] text-[#FAF7EF]/75">
             {commonNameTa}
           </p>
+          {instructionsEn && (
+            <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-[#FAF7EF]/85">
+              {instructionsEn}
+            </p>
+          )}
         </div>
 
         <dl className="mt-2.5 space-y-1 border-t border-[#B9A16A]/25 pt-2 text-[11px]">
@@ -170,7 +181,24 @@ export function PoseCard({
         </div>
       </dl>
 
-      <div className="mt-2.5 rounded-md border border-[#B9A16A]/35 bg-[#F3EBD8]/75 p-2.5 text-[10px] leading-relaxed text-[#242923]/85">
+      {instructionsEn && (
+        <div className="mt-2.5 rounded-md border border-[#8A9C79]/35 bg-white/70 p-2.5 text-[10px] leading-relaxed text-[#242923]">
+          <p className="text-[9px] font-bold tracking-wider text-[#183629] uppercase">
+            How to Practice
+          </p>
+          <p className="mt-1">{instructionsEn}</p>
+          {instructionsTa && (
+            <p className="font-tamil mt-1 text-[10px] text-[#242923]/75">{instructionsTa}</p>
+          )}
+          {breathingCueEn && (
+            <p className="mt-1 border-t border-[#B9A16A]/25 pt-1 text-[10px] text-[#183629]">
+              <strong>Breath:</strong> {breathingCueEn}
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="mt-2 rounded-md border border-[#B9A16A]/35 bg-[#F3EBD8]/75 p-2.5 text-[10px] leading-relaxed text-[#242923]/85">
         {suitabilityNote}
       </div>
 
@@ -197,7 +225,7 @@ export function PoseCard({
         <ConfidentialFolder
           stage={false}
           width={296}
-          height={375}
+          height={412}
           paper="#FAF7EF"
           title={commonNameEn}
           subtitle={sanskritName}

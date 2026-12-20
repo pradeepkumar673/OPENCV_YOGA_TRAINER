@@ -484,6 +484,24 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
                               </div>
                             </div>
 
+                            {catalogPose && (
+                              <div className="rounded-lg border border-[#8A9C79]/30 bg-white/65 p-3 text-xs text-[#242923]">
+                                <p className="text-[10px] font-bold tracking-wider text-[#183629] uppercase">
+                                  Posture Instructions
+                                </p>
+                                <p className="mt-1 leading-relaxed">
+                                  {catalogPose.variants.find(
+                                    (v) => v.slug === item.selectedVariant?.slug
+                                  )?.instructionsEn ?? catalogPose.instructionsEn}
+                                </p>
+                                <p className="font-tamil mt-1 text-[11px] text-[#242923]/75">
+                                  {catalogPose.variants.find(
+                                    (v) => v.slug === item.selectedVariant?.slug
+                                  )?.instructionsTa ?? catalogPose.instructionsTa}
+                                </p>
+                              </div>
+                            )}
+
                             <div className="flex items-start gap-2 rounded-lg border border-[#242923]/12 bg-[#F3EBD8] p-3 text-xs text-[#242923]/75">
                               <ShieldAlert
                                 className="mt-0.5 h-4 w-4 shrink-0 text-[#183629]"

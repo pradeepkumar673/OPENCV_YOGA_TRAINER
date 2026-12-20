@@ -299,6 +299,9 @@ export function PoseLibraryPage({ language, onToggleLanguage }: PoseLibraryPageP
                   pose.isDemoSeed ? 'Demo Seed · Non-clinical' : pose.provenanceStatus
                 }
                 suitabilityNote={suitabilityNote}
+                instructionsEn={pose.instructionsEn}
+                instructionsTa={pose.instructionsTa}
+                breathingCueEn={pose.breathingCueEn}
                 actions={
                   <Button variant="text-light" size="sm" onClick={() => setActivePose(pose)}>
                     Inspect Form &amp; {pose.variants.length} Variant

@@ -141,11 +141,11 @@
   0% {
     opacity: 0;
   }
-  12% {
+  18% {
     opacity: 1;
   }
-  84% {
-    opacity: 0.98;
+  78% {
+    opacity: 0.96;
   }
   100% {
     opacity: 0;
@@ -194,17 +194,22 @@
 @keyframes kolamLeafFall {
   0% {
     opacity: 0;
-    transform: translate3d(0, -10vh, 0) rotate(var(--leaf-rot-start, -20deg)) scale(0.85);
+    transform: translate3d(0, -8vh, 0) rotate(var(--leaf-rot-start, -20deg)) scale(0.84);
   }
-  18% {
+  16% {
+    opacity: 0.9;
+  }
+  50% {
     opacity: 0.92;
+    transform: translate3d(calc(var(--leaf-drift, 48px) * 0.42), 48vh, 0)
+      rotate(calc((var(--leaf-rot-start, -20deg) + var(--leaf-rot-end, 145deg)) * 0.5)) scale(0.95);
   }
-  75% {
-    opacity: 0.88;
+  82% {
+    opacity: 0.78;
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--leaf-drift, 48px), 108vh, 0) rotate(var(--leaf-rot-end, 145deg))
+    transform: translate3d(var(--leaf-drift, 48px), 104vh, 0) rotate(var(--leaf-rot-end, 145deg))
       scale(1);
   }
 }
@@ -212,7 +217,7 @@
 .kolam-leaf {
   opacity: 0;
   will-change: transform, opacity;
-  animation: kolamLeafFall var(--leaf-dur, 1300ms) cubic-bezier(0.25, 0.1, 0.25, 1)
+  animation: kolamLeafFall var(--leaf-dur, 1000ms) cubic-bezier(0.22, 0.61, 0.36, 1)
     var(--leaf-delay, 0ms) forwards;
 }
 
