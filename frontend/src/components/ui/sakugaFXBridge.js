@@ -621,6 +621,7 @@ export function attachGlobalSakugaDelegation() {
   const isExcluded = (node) =>
     !node ||
     typeof node.closest !== 'function' ||
+    Boolean(node.closest('[data-testid="torii-shrine-intro"]')) ||
     Boolean(node.closest('[data-testid="sanctuary-intro"]')) ||
     Boolean(node.closest('[data-testid="kolam-route-transition"]')) ||
     Boolean(node.closest('[data-sakuga-skip="true"]')) ||

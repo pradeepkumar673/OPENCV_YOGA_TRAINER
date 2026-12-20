@@ -62,6 +62,8 @@
   --font-sans: 'DM Sans', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
   --font-tamil: 'Noto Sans Tamil', 'DM Sans', sans-serif;
   --font-numeric: 'Red Hat Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-anime-script: 'Kaushan Script', Georgia, cursive;
+  --font-manga-outline: 'Syne', 'Chakra Petch', sans-serif;
 }
 
 @layer base {
@@ -96,6 +98,16 @@
 
 .font-tamil {
   font-family: var(--font-tamil);
+}
+
+.font-anime-script {
+  font-family: var(--font-anime-script);
+  letter-spacing: 0.01em;
+}
+
+.font-manga-outline {
+  font-family: var(--font-manga-outline);
+  letter-spacing: 0.04em;
 }
 
 .font-numeric,
