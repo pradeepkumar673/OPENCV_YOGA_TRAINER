@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Clock, Flower2, Play, RefreshCw, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Clock, Flower2, Play, RefreshCw } from 'lucide-react';
 import type { GeneratedPlan, PlanItemOverrideSchema, PoseDto } from '@yoga/shared';
 import type { z } from 'zod';
 import { ApiClientError } from '../api/client';
@@ -14,7 +14,6 @@ import { fetchPoses } from '../api/poses';
 import { useAuthStore } from '../store/useAuthStore';
 import { type UiLanguage } from '../theme/yogaCopy';
 import { WorkspaceShell } from '../components/layout/WorkspaceShell';
-import { PoseReferenceIllustration } from '../components/ui/PoseReferenceIllustration';
 import {
   Alert,
   Badge,
@@ -22,6 +21,7 @@ import {
   CardSkeleton,
   ErrorState,
   Input,
+  PoseCard,
   Select,
   useToast,
 } from '../components/ui';
@@ -408,7 +408,7 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
                     Today&apos;s Pose Sequence
                   </h2>
 
-                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {plan.items.map((item) => {
                       const phaseMeta = PHASE_META[item.phase] ?? {
                         label: item.phase,
@@ -436,108 +436,77 @@ export function SessionPlannerPage({ language, onToggleLanguage }: SessionPlanne
                       ];
 
                       const catalogPose = catalogBySlug.get(item.poseSlug);
+                      const matchedVariant = catalogPose?.variants.find(
+                        (v) => v.slug === item.selectedVariant?.slug
+                      );
+                      const primaryMuscle =
+                        catalogPose?.muscles.find((m) => m.involvementRole === 'primary')
+                          ?.muscleNameEn ??
+                        catalogPose?.muscles[0]?.muscleNameEn ??
+                        'Full body posture';
 
                       return (
-                        <article
+                        <PoseCard
                           key={`${item.sequenceOrder}-${item.poseSlug}`}
-                          className="flex flex-col justify-between gap-4 rounded-xl border border-[#242923]/12 bg-[#FAF7EF] p-6"
-                        >
-                          <div className="space-y-3">
-                            <PoseReferenceIllustration
-                              poseSlug={item.poseSlug}
-                              imageUrl={catalogPose?.referenceImageUrl}
-                              title={item.commonNameEn}
-                            />
-                            <div className="flex items-start justify-between gap-3">
-                              <div>
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-mono inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#183629] text-xs font-medium text-white">
-                                    {item.sequenceOrder}
-                                  </span>
-                                  <Badge variant={phaseMeta.variant}>{phaseMeta.label}</Badge>
-                                  <Badge variant="stone">{item.difficulty}</Badge>
-                                  {item.selectedVariant && (
-                                    <Badge variant="blossom">
-                                      Adapted: {item.selectedVariant.titleEn}
-                                    </Badge>
-                                  )}
-                                </div>
-                                <h3 className="font-title mt-2.5 text-lg font-semibold text-[#10271D]">
-                                  {item.commonNameEn}{' '}
-                                  <span className="text-sm font-normal text-[#242923]/75">
-                                    ({item.sanskritName})
-                                  </span>
-                                </h3>
-                                <p className="font-tamil text-xs text-[#242923]/75">
-                                  {item.commonNameTa}
-                                </p>
-                              </div>
-
-                              <div className="text-right text-xs text-[#242923]/75">
-                                <span className="font-mono text-base font-semibold text-[#10271D]">
-                                  {item.plannedSeconds}s
-                                </span>{' '}
-                                hold
-                                {item.restAfterSeconds > 0 && (
-                                  <span className="block">+ {item.restAfterSeconds}s rest</span>
-                                )}
-                              </div>
-                            </div>
-
-                            {catalogPose && (
-                              <div className="rounded-lg border border-[#8A9C79]/30 bg-white/65 p-3 text-xs text-[#242923]">
-                                <p className="text-[10px] font-bold tracking-wider text-[#183629] uppercase">
-                                  Posture Instructions
-                                </p>
-                                <p className="mt-1 leading-relaxed">
-                                  {catalogPose.variants.find(
-                                    (v) => v.slug === item.selectedVariant?.slug
-                                  )?.instructionsEn ?? catalogPose.instructionsEn}
-                                </p>
-                                <p className="font-tamil mt-1 text-[11px] text-[#242923]/75">
-                                  {catalogPose.variants.find(
-                                    (v) => v.slug === item.selectedVariant?.slug
-                                  )?.instructionsTa ?? catalogPose.instructionsTa}
-                                </p>
-                              </div>
-                            )}
-
-                            <div className="flex items-start gap-2 rounded-lg border border-[#242923]/12 bg-[#F3EBD8] p-3 text-xs text-[#242923]/75">
-                              <ShieldAlert
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#183629]"
-                                aria-hidden="true"
-                              />
-                              <span>{item.selectionExplanation}</span>
-                            </div>
-                          </div>
-
-                          <div className="grid gap-3 border-t border-[#242923]/12 pt-4 sm:grid-cols-2">
-                            <Select
-                              label="Easier Variant Adaptation"
-                              value={item.selectedVariant?.slug ?? ''}
-                              onChange={(nextVar) => {
-                                updateOverride(item.poseSlug, {
-                                  variantSlug: nextVar === '' ? null : nextVar,
-                                });
-                              }}
-                              options={variantOptions}
-                            />
-
-                            <Select
-                              label="Replace with Eligible Pose"
-                              value={item.poseSlug}
-                              onChange={(nextSlug) => {
-                                if (nextSlug !== item.poseSlug) {
+                          poseSlug={item.poseSlug}
+                          imageUrl={catalogPose?.referenceImageUrl}
+                          sanskritName={item.sanskritName}
+                          commonNameEn={item.commonNameEn}
+                          commonNameTa={item.commonNameTa}
+                          difficulty={item.difficulty}
+                          durationSeconds={item.plannedSeconds}
+                          cameraView={catalogPose?.requiredCameraView ?? 'either'}
+                          primaryMuscle={primaryMuscle}
+                          provenanceLabel={
+                            item.selectedVariant
+                              ? `Adapted: ${item.selectedVariant.titleEn}`
+                              : phaseMeta.label
+                          }
+                          topLeftLabel={`#${item.sequenceOrder} · ${phaseMeta.label}`}
+                          suitabilityNote={item.selectionExplanation}
+                          instructionsEn={
+                            matchedVariant?.instructionsEn ?? catalogPose?.instructionsEn
+                          }
+                          instructionsTa={
+                            matchedVariant?.instructionsTa ?? catalogPose?.instructionsTa
+                          }
+                          breathingCueEn={catalogPose?.breathingCueEn}
+                          actions={
+                            item.restAfterSeconds > 0 ? (
+                              <span className="font-mono text-[11px] font-medium text-[#183629]">
+                                +{item.restAfterSeconds}s rest
+                              </span>
+                            ) : undefined
+                          }
+                          footer={
+                            <div className="grid gap-3 sm:grid-cols-2">
+                              <Select
+                                label="Easier Variant"
+                                value={item.selectedVariant?.slug ?? ''}
+                                onChange={(nextVar) => {
                                   updateOverride(item.poseSlug, {
-                                    replacementPoseSlug: nextSlug,
-                                    variantSlug: undefined,
+                                    variantSlug: nextVar === '' ? null : nextVar,
                                   });
-                                }
-                              }}
-                              options={replacementOptions}
-                            />
-                          </div>
-                        </article>
+                                }}
+                                options={variantOptions}
+                              />
+
+                              <Select
+                                label="Replace Pose"
+                                value={item.poseSlug}
+                                onChange={(nextSlug) => {
+                                  if (nextSlug !== item.poseSlug) {
+                                    updateOverride(item.poseSlug, {
+                                      replacementPoseSlug: nextSlug,
+                                      variantSlug: undefined,
+                                    });
+                                  }
+                                }}
+                                options={replacementOptions}
+                              />
+                            </div>
+                          }
+                        />
                       );
                     })}
                   </div>

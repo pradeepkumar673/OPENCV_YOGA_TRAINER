@@ -21,8 +21,10 @@ export interface PoseCardProps {
   instructionsEn?: string;
   instructionsTa?: string;
   breathingCueEn?: string;
+  topLeftLabel?: string;
   surface?: 'dark' | 'light';
   actions?: ReactNode;
+  footer?: ReactNode;
   className?: string;
 }
 
@@ -41,8 +43,10 @@ export function PoseCard({
   instructionsEn,
   instructionsTa,
   breathingCueEn,
+  topLeftLabel,
   surface = 'light',
   actions,
+  footer,
   className = '',
 }: PoseCardProps) {
   const [folderOpen, setFolderOpen] = useState(false);
@@ -66,6 +70,12 @@ export function PoseCard({
               Posture Reference
             </span>
           </div>
+        )}
+
+        {topLeftLabel && (
+          <span className="absolute top-2 left-2 rounded-sm border border-[#B9A16A]/65 bg-[#10271D]/90 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#FAF7EF]">
+            {topLeftLabel}
+          </span>
         )}
 
         <div className="absolute top-2 right-2 flex flex-wrap gap-1">
@@ -262,6 +272,17 @@ export function PoseCard({
 
         {actions && <div className="flex items-center">{actions}</div>}
       </div>
+
+      {footer && (
+        <div
+          className={cn(
+            'mt-3 border-t pt-3',
+            isDark ? 'border-[#B9A16A]/25' : 'border-[#B9A16A]/35'
+          )}
+        >
+          {footer}
+        </div>
+      )}
     </article>
   );
 }
