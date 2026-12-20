@@ -71,12 +71,38 @@ export function KolamRouteTransition() {
     };
   });
 
+  const woodyLeafPalette = ['#8A9C79', '#6E8C58', '#C68B59', '#B9A16A', '#A65E38', '#D4A373'];
+  const fallingLeaves = Array.from({ length: 24 }, (_, idx) => {
+    const leftPct = (idx * 4.2 + (idx % 3) * 1.4) % 98;
+    const sizePx = 14 + (idx % 4) * 4;
+    const delayMs = (idx % 8) * 55;
+    const durMs = 1050 + (idx % 5) * 90;
+    const driftPx = ((idx % 2 === 0 ? 1 : -1) * (24 + (idx % 4) * 16)).toFixed(0);
+    const rotStart = -35 + (idx % 5) * 16;
+    const rotEnd = rotStart + (idx % 2 === 0 ? 140 : -140);
+    return {
+      idx,
+      leftPct,
+      sizePx,
+      color: woodyLeafPalette[idx % woodyLeafPalette.length]!,
+      style: {
+        left: `${leftPct}%`,
+        top: '-6vh',
+        '--leaf-delay': `${delayMs}ms`,
+        '--leaf-dur': `${durMs}ms`,
+        '--leaf-drift': `${driftPx}px`,
+        '--leaf-rot-start': `${rotStart}deg`,
+        '--leaf-rot-end': `${rotEnd}deg`,
+      } as CSSProperties,
+    };
+  });
+
   return (
     <div
       key={transitionKey}
       aria-hidden="true"
       data-testid="kolam-route-transition"
-      className="no-print pointer-events-none fixed inset-0 z-[60] flex items-center justify-center overflow-hidden bg-[#10271D]/94 backdrop-blur-[3px] select-none"
+      className="no-print pointer-events-none fixed inset-0 z-[60] flex items-center justify-center overflow-hidden bg-[#2B1B12]/94 backdrop-blur-[3px] select-none"
       style={{
         animation: 'kolamVeilFade 1450ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
       }}
@@ -91,7 +117,7 @@ export function KolamRouteTransition() {
         <defs>
           {/* Seamless edge-to-edge rice-flour Kolam pulli background grid */}
           <pattern id="kolam-full-bg" width="120" height="120" patternUnits="userSpaceOnUse">
-            <g stroke="#FFFDF7" strokeOpacity="0.26" strokeWidth="1.8" fill="none">
+            <g stroke="#F3E2C7" strokeOpacity="0.26" strokeWidth="1.8" fill="none">
               <path
                 d="M60 12 C78 36 84 48 60 60 C36 48 42 36 60 12 Z"
                 className="kolam-stroke"
@@ -117,7 +143,7 @@ export function KolamRouteTransition() {
               cx="60"
               cy="60"
               r="4"
-              fill="#1CA9E6"
+              fill="#C68B59"
               fillOpacity="0.55"
               className="kolam-dot"
               style={dotStyle(160)}
@@ -126,7 +152,7 @@ export function KolamRouteTransition() {
               cx="0"
               cy="0"
               r="3"
-              fill="#FFFDF7"
+              fill="#F3E2C7"
               fillOpacity="0.35"
               className="kolam-dot"
               style={dotStyle(200)}
@@ -135,7 +161,7 @@ export function KolamRouteTransition() {
               cx="120"
               cy="0"
               r="3"
-              fill="#FFFDF7"
+              fill="#F3E2C7"
               fillOpacity="0.35"
               className="kolam-dot"
               style={dotStyle(200)}
@@ -144,7 +170,7 @@ export function KolamRouteTransition() {
               cx="0"
               cy="120"
               r="3"
-              fill="#FFFDF7"
+              fill="#F3E2C7"
               fillOpacity="0.35"
               className="kolam-dot"
               style={dotStyle(200)}
@@ -153,7 +179,7 @@ export function KolamRouteTransition() {
               cx="120"
               cy="120"
               r="3"
-              fill="#FFFDF7"
+              fill="#F3E2C7"
               fillOpacity="0.35"
               className="kolam-dot"
               style={dotStyle(200)}
@@ -176,14 +202,14 @@ export function KolamRouteTransition() {
               xChannelSelector="R"
               yChannelSelector="G"
             />
-            <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#050D09" floodOpacity="0.6" />
+            <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#1B100A" floodOpacity="0.6" />
           </filter>
 
           {/* Finger-smudged white rice-flour gradient inside inner buds */}
           <linearGradient id="chalk-smudge" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#FFFDF7" stopOpacity="0.68" />
-            <stop offset="55%" stopColor="#FFFDF7" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="#FFFDF7" stopOpacity="0.05" />
+            <stop offset="0%" stopColor="#F3E2C7" stopOpacity="0.68" />
+            <stop offset="55%" stopColor="#F3E2C7" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#F3E2C7" stopOpacity="0.05" />
           </linearGradient>
         </defs>
 
@@ -202,8 +228,8 @@ export function KolamRouteTransition() {
             cx="300"
             cy="300"
             r="10.5"
-            fill="#1CA9E6"
-            stroke="#FFFDF7"
+            fill="#C68B59"
+            stroke="#F3E2C7"
             strokeWidth="3.2"
             className="kolam-dot"
             style={dotStyle(40)}
@@ -214,7 +240,7 @@ export function KolamRouteTransition() {
               cx={dot.cx}
               cy={dot.cy}
               r="2.7"
-              fill="#FFFDF7"
+              fill="#F3E2C7"
               className="kolam-dot"
               style={dotStyle(80 + i * 14)}
             />
@@ -223,7 +249,7 @@ export function KolamRouteTransition() {
             cx="300"
             cy="300"
             r="39"
-            stroke="#FFFDF7"
+            stroke="#F3E2C7"
             strokeWidth="3.5"
             className="kolam-stroke"
             style={drawStyle(250, 90, 320)}
@@ -232,7 +258,7 @@ export function KolamRouteTransition() {
           {/* Stage 2 (180–580ms): Shatkona 6-Pointed Star Triangles + Hatched Tips */}
           <polygon
             points="300,192 394,354 206,354"
-            stroke="#FFFDF7"
+            stroke="#F3E2C7"
             strokeWidth="4.2"
             fill="none"
             className="kolam-stroke"
@@ -240,7 +266,7 @@ export function KolamRouteTransition() {
           />
           <polygon
             points="300,408 394,246 206,246"
-            stroke="#FFFDF7"
+            stroke="#F3E2C7"
             strokeWidth="4.2"
             fill="none"
             className="kolam-stroke"
@@ -248,7 +274,7 @@ export function KolamRouteTransition() {
           />
 
           {angles6.map((deg, idx) => (
-            <g key={`hatch-${deg}`} transform={`rotate(${deg} 300 300)`} stroke="#FFFDF7">
+            <g key={`hatch-${deg}`} transform={`rotate(${deg} 300 300)`} stroke="#F3E2C7">
               <line
                 x1="292"
                 y1="208"
@@ -295,7 +321,7 @@ export function KolamRouteTransition() {
               <g key={`arch-${deg}`} transform={`rotate(${deg} 300 300)`}>
                 <path
                   d="M242,216 C246,162 354,162 358,216"
-                  stroke="#FFFDF7"
+                  stroke="#F3E2C7"
                   strokeWidth="4.2"
                   fill="none"
                   className="kolam-stroke"
@@ -303,7 +329,7 @@ export function KolamRouteTransition() {
                 />
                 <path
                   d="M266,192 C282,178 318,178 334,192"
-                  stroke="#FFFDF7"
+                  stroke="#F3E2C7"
                   strokeWidth="2.6"
                   fill="none"
                   className="kolam-stroke"
@@ -311,7 +337,7 @@ export function KolamRouteTransition() {
                 />
                 <path
                   d="M278,204 C290,194 310,194 322,204"
-                  stroke="#FFFDF7"
+                  stroke="#F3E2C7"
                   strokeWidth="2.4"
                   fill="none"
                   className="kolam-stroke"
@@ -320,14 +346,14 @@ export function KolamRouteTransition() {
                 <path
                   d="M300,164 C288,128 294,104 300,96 C306,104 312,128 300,164 Z"
                   fill="url(#chalk-smudge)"
-                  stroke="#FFFDF7"
+                  stroke="#F3E2C7"
                   strokeWidth="3.2"
                   className="kolam-stroke"
                   style={drawStyle(150, baseDelay + 200, 280)}
                 />
                 <path
                   d="M294,165 C270,146 258,126 262,118 C272,122 286,140 294,165 Z"
-                  stroke="#FFFDF7"
+                  stroke="#F3E2C7"
                   strokeWidth="3"
                   fill="none"
                   className="kolam-stroke"
@@ -335,7 +361,7 @@ export function KolamRouteTransition() {
                 />
                 <path
                   d="M306,165 C330,146 342,126 338,118 C328,122 314,140 306,165 Z"
-                  stroke="#FFFDF7"
+                  stroke="#F3E2C7"
                   strokeWidth="3"
                   fill="none"
                   className="kolam-stroke"
@@ -345,8 +371,8 @@ export function KolamRouteTransition() {
                   cx="300"
                   cy="171"
                   r="6.5"
-                  fill="#1CA9E6"
-                  stroke="#FFFDF7"
+                  fill="#C68B59"
+                  stroke="#F3E2C7"
                   strokeWidth="1.6"
                   className="kolam-dot"
                   style={dotStyle(baseDelay + 180)}
@@ -364,15 +390,15 @@ export function KolamRouteTransition() {
                   cx="300"
                   cy="174"
                   r="6.8"
-                  fill="#1CA9E6"
-                  stroke="#FFFDF7"
+                  fill="#C68B59"
+                  stroke="#F3E2C7"
                   strokeWidth="1.6"
                   className="kolam-dot"
                   style={dotStyle(baseDelay)}
                 />
                 <path
                   d="M300,164 C258,154 228,112 246,82 C258,64 278,74 282,92 C282,54 292,30 300,26 C308,30 318,54 318,92 C322,74 342,64 354,82 C372,112 342,154 300,164 Z"
-                  stroke="#FFFDF7"
+                  stroke="#F3E2C7"
                   strokeWidth="4.2"
                   fill="none"
                   className="kolam-stroke"
@@ -380,7 +406,7 @@ export function KolamRouteTransition() {
                 />
                 <path
                   d="M280,148 C262,130 256,104 266,92"
-                  stroke="#FFFDF7"
+                  stroke="#F3E2C7"
                   strokeWidth="2.8"
                   fill="none"
                   className="kolam-stroke"
@@ -388,7 +414,7 @@ export function KolamRouteTransition() {
                 />
                 <path
                   d="M320,148 C338,130 344,104 334,92"
-                  stroke="#FFFDF7"
+                  stroke="#F3E2C7"
                   strokeWidth="2.8"
                   fill="none"
                   className="kolam-stroke"
@@ -397,7 +423,7 @@ export function KolamRouteTransition() {
                 <path
                   d="M300,162 C276,138 278,104 300,88 C322,104 324,138 300,162 Z"
                   fill="url(#chalk-smudge)"
-                  stroke="#FFFDF7"
+                  stroke="#F3E2C7"
                   strokeWidth="3.4"
                   className="kolam-stroke"
                   style={drawStyle(180, baseDelay + 140, 300)}
@@ -406,7 +432,7 @@ export function KolamRouteTransition() {
                   cx="300"
                   cy="46"
                   r="2.6"
-                  fill="#FFFDF7"
+                  fill="#F3E2C7"
                   className="kolam-dot"
                   style={dotStyle(baseDelay + 280)}
                 />
@@ -414,7 +440,7 @@ export function KolamRouteTransition() {
                   cx="294"
                   cy="56"
                   r="2.4"
-                  fill="#FFFDF7"
+                  fill="#F3E2C7"
                   className="kolam-dot"
                   style={dotStyle(baseDelay + 300)}
                 />
@@ -422,7 +448,7 @@ export function KolamRouteTransition() {
                   cx="306"
                   cy="56"
                   r="2.4"
-                  fill="#FFFDF7"
+                  fill="#F3E2C7"
                   className="kolam-dot"
                   style={dotStyle(baseDelay + 300)}
                 />
@@ -430,7 +456,7 @@ export function KolamRouteTransition() {
                   cx="290"
                   cy="67"
                   r="2.4"
-                  fill="#FFFDF7"
+                  fill="#F3E2C7"
                   className="kolam-dot"
                   style={dotStyle(baseDelay + 320)}
                 />
@@ -438,7 +464,7 @@ export function KolamRouteTransition() {
                   cx="300"
                   cy="66"
                   r="2.4"
-                  fill="#FFFDF7"
+                  fill="#F3E2C7"
                   className="kolam-dot"
                   style={dotStyle(baseDelay + 320)}
                 />
@@ -446,7 +472,7 @@ export function KolamRouteTransition() {
                   cx="310"
                   cy="67"
                   r="2.4"
-                  fill="#FFFDF7"
+                  fill="#F3E2C7"
                   className="kolam-dot"
                   style={dotStyle(baseDelay + 320)}
                 />
@@ -454,7 +480,7 @@ export function KolamRouteTransition() {
                   cx="295"
                   cy="77"
                   r="2.2"
-                  fill="#FFFDF7"
+                  fill="#F3E2C7"
                   className="kolam-dot"
                   style={dotStyle(baseDelay + 340)}
                 />
@@ -462,7 +488,7 @@ export function KolamRouteTransition() {
                   cx="305"
                   cy="77"
                   r="2.2"
-                  fill="#FFFDF7"
+                  fill="#F3E2C7"
                   className="kolam-dot"
                   style={dotStyle(baseDelay + 340)}
                 />
@@ -471,6 +497,33 @@ export function KolamRouteTransition() {
           })}
         </g>
       </svg>
+
+      {/* Falling tree leaves drifting across the woody Kolam backdrop */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {fallingLeaves.map((leaf) => (
+          <svg
+            key={leaf.idx}
+            viewBox="0 0 24 28"
+            width={leaf.sizePx}
+            height={Math.round(leaf.sizePx * 1.15)}
+            className="kolam-leaf absolute"
+            style={leaf.style}
+          >
+            <path
+              d="M12 2 C19 8 18 19 12 26 C6 19 5 8 12 2 Z"
+              fill={leaf.color}
+              fillOpacity="0.88"
+            />
+            <path
+              d="M12 4 L12 24"
+              stroke="#F3E2C7"
+              strokeOpacity="0.45"
+              strokeWidth="1"
+              strokeLinecap="round"
+            />
+          </svg>
+        ))}
+      </div>
     </div>
   );
 }
