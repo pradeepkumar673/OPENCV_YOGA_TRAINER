@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { KolamRouteTransition } from './components/editorial/KolamRouteTransition';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import { attachGlobalSakugaDelegation } from './components/ui/sakugaFXBridge.js';
 import { ToastProvider } from './components/ui/Toast';
 import { AssessmentPage } from './pages/AssessmentPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -27,6 +28,7 @@ export function App() {
   const initializeAuth = useAuthStore((s) => s.initialize);
 
   useEffect(() => initializeAuth(), [initializeAuth]);
+  useEffect(() => attachGlobalSakugaDelegation(), []);
 
   return (
     <BrowserRouter>

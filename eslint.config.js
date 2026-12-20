@@ -15,6 +15,7 @@ export default tseslint.config(
       'playwright-report/**',
       'test-results/**',
       'frontend/public/mediapipe/**',
+      'frontend/src/vendor/sakuga-vfx/**',
     ],
   },
   js.configs.recommended,
@@ -39,7 +40,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['frontend/**/*.{ts,tsx}'],
+    files: ['frontend/**/*.{ts,tsx,js,jsx}'],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',

@@ -1,6 +1,7 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Loader2, type LucideIcon } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { fireSakugaEffect } from './sakugaFXBridge.js';
 
 export type ButtonVariant =
   'primary' | 'secondary' | 'outline' | 'outline-light' | 'text' | 'text-light' | 'destructive';
@@ -50,6 +51,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize;
   surface?: SurfaceMode;
   loading?: boolean;
+  disableFx?: boolean;
   leftIcon?: LucideIcon;
   rightIcon?: LucideIcon;
 }
@@ -62,21 +64,40 @@ export function Button({
   type = 'button',
   loading = false,
   disabled = false,
+  disableFx = false,
   leftIcon: LeftIcon,
   rightIcon: RightIcon,
   className = '',
+  onClick,
+  onPointerDown,
   ...rest
 }: ButtonProps) {
+  const btnRef = useRef<HTMLButtonElement | null>(null);
   const isDisabled = disabled || loading;
   const resolved = resolveVariantKey(variant, surface);
 
   return (
     <button
+      ref={btnRef}
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
+      data-sakuga-variant={variant}
+      data-sakuga-handled="true"
+      onPointerDown={(e) => {
+        if (!isDisabled && !disableFx) {
+          fireSakugaEffect(btnRef.current, 'press');
+        }
+        onPointerDown?.(e);
+      }}
+      onClick={(e) => {
+        if (!isDisabled && !disableFx) {
+          fireSakugaEffect(btnRef.current, variant);
+        }
+        onClick?.(e);
+      }}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center rounded-md border font-medium tracking-wide transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#B9A16A] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
+        'inline-flex cursor-pointer items-center justify-center rounded-md border font-medium tracking-wide transition duration-150 active:translate-y-px focus-visible:ring-2 focus-visible:ring-[#B9A16A] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
         VARIANT_CLASSES[resolved],
         SIZE_CLASSES[size],
         className
@@ -101,6 +122,7 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   size?: ButtonSize;
   surface?: SurfaceMode;
   loading?: boolean;
+  disableFx?: boolean;
 }
 
 export function IconButton({
@@ -112,21 +134,40 @@ export function IconButton({
   type = 'button',
   loading = false,
   disabled = false,
+  disableFx = false,
   className = '',
+  onClick,
+  onPointerDown,
   ...rest
 }: IconButtonProps) {
+  const btnRef = useRef<HTMLButtonElement | null>(null);
   const isDisabled = disabled || loading;
   const resolved = resolveVariantKey(variant, surface);
 
   return (
     <button
+      ref={btnRef}
       type={type}
       disabled={isDisabled}
       aria-label={label}
       title={label}
       aria-busy={loading || undefined}
+      data-sakuga-variant={variant}
+      data-sakuga-handled="true"
+      onPointerDown={(e) => {
+        if (!isDisabled && !disableFx) {
+          fireSakugaEffect(btnRef.current, 'press');
+        }
+        onPointerDown?.(e);
+      }}
+      onClick={(e) => {
+        if (!isDisabled && !disableFx) {
+          fireSakugaEffect(btnRef.current, variant);
+        }
+        onClick?.(e);
+      }}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center rounded-md border transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#B9A16A] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
+        'inline-flex cursor-pointer items-center justify-center rounded-md border transition duration-150 active:translate-y-px focus-visible:ring-2 focus-visible:ring-[#B9A16A] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
         VARIANT_CLASSES[resolved],
         ICON_SIZE_CLASSES[size],
         className
